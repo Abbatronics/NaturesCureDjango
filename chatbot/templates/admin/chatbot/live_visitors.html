@@ -1,0 +1,29 @@
+{% extends 'admin/base_site.html' %}
+{% block content %}
+<div style="padding:20px; max-width:900px; margin:auto; font-family:sans-serif;">
+  <h2>👀 Live Visitors - <span id="total" style="color:#16a34a;">0</span> Online Now</h2>
+  <p>Customers: <b id="customers">0</b> | Auto-refresh every 5 seconds</p>
+  <p><a href="{% url 'agent_dashboard' %}" style="background:#16a34a; color:white; padding:8px 16px; border-radius:20px; text-decoration:none;">← Back to Agent Dashboard</a></p>
+  <table style="width:100%; border-collapse:collapse; margin-top:20px;">
+    <thead><tr style="background:#f1f5f9;"><th style="padding:10px; text-align:left;">Page</th><th>Device</th><th>IP</th><th>Last Seen</th><th>Type</th></tr></thead>
+    <tbody id="visitor-rows"></tbody>
+  </table>
+</div>
+<script>
+function loadVisitors(){
+  fetch('/chatbot/admin/live-visitors/api/')
+    .then(r=>r.json())
+    .then(d=>{
+      document.getElementById('total').innerText = d.total;
+      document.getElementById('customers').innerText = d.customers;
+      let html = '';
+      d.visitors.forEach(v=>{
+        html += `<tr style="border-bottom:1px solid #eee;"><td style="padding:10px;">${v.page}</td><td>${v.device}</td><td>${v.ip}</td><td>${v.last_seen}</td><td>${v.is_staff ? 'Staff' : 'Customer'}</td></tr>`;
+      });
+      document.getElementById('visitor-rows').innerHTML = html || '<tr><td colspan="5" style="padding:20px; text-align:center;">No visitors online</td></tr>';
+    });
+}
+loadVisitors();
+setInterval(loadVisitors, 5000);
+</script>
+{% endblock %}

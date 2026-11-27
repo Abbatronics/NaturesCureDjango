@@ -3,162 +3,864 @@
 <html lang="en">
 <head>
 <title>{% block title %}Natures Cure Pharmaceutical | Learn, Heal, Live Better{% endblock %}</title>
+<style>html{visibility:hidden;opacity:0}</style>
+<script>try{var _l=localStorage.getItem('nc_lang')||'EN';document.documentElement.setAttribute('data-lang',_l);}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<script src="{% static 'js/lang.js' %}"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',Segoe UI,Arial}
-body{background:#FAFAF8;color:#1A1A1A;line-height:1.6}
-.topbar{background:#0A3D21;color:#fff;padding:8px 40px;display:flex;justify-content:space-between;font-size:12px;letter-spacing:.4px}
-.header{background:#fff;padding:0 40px;display:flex;gap:22px;align-items:center;position:sticky;top:0;z-index:50;border-bottom:1px solid #EDEDED;height:72px}
-.logo-area{display:flex;align-items:center;gap:12px;text-decoration:none;color:#1A1A1A;white-space:nowrap}
-.logo-area img{width:auto;height:48px;object-fit:contain}
-.logo-area b{font-size:19px;line-height:1;letter-spacing:-.3px}
-.logo-area small{display:block;font-size:10px;letter-spacing:1.5px;color:#0A7A42;font-weight:800}
-.header-search{flex:1;display:flex;background:#F6F6F3;border-radius:30px;border:1px solid #E0E0E0;overflow:hidden}
-.header-search input{flex:1;padding:12px 16px;border:none;background:transparent;outline:none}
-.header-search button{background:#0A7A42;color:#fff;border:none;padding:0 18px;cursor:pointer;font-weight:700}
-.nav-links{display:flex;gap:22px;align-items:center}
-.nav-links a{color:#333;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
-.nav-links a.active{color:#0A7A42}
-.lang-switch{display:flex;border:1px solid #DDD;border-radius:20px;overflow:hidden}
-.lang-switch button{border:none;padding:7px 12px;background:#fff;cursor:pointer;font-weight:700;font-size:13px}
-.lang-switch button.active{background:#0A7A42;color:#fff}
-.btn-login{background:#fff;border:1px solid #0A7A42;color:#0A7A42;padding:9px 16px;border-radius:25px;font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none}
-.btn-cart{background:#0A7A42;color:#fff;border:none;padding:10px 18px;border-radius:25px;font-weight:700;cursor:pointer;white-space:nowrap}
-.subnav{background:#fff;padding:11px 40px;display:flex;gap:26px;border-bottom:1px solid #EDEDED;overflow-x:auto}
-.subnav a{font-size:13px;font-weight:600;color:#555;text-decoration:none;white-space:nowrap}
-.section{padding:50px 40px;max-width:1300px;margin:0 auto}
-.footer{background:#0A1F14;color:#B9C4BC;padding:50px 40px 20px}
-.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1.3fr;gap:30px;max-width:1300px;margin:0 auto}
-.footer h3{color:#fff;margin-bottom:14px;font-size:16px}
-.footer p,.footer a{color:#B9C4BC;font-size:14px;line-height:2;text-decoration:none;display:block}
-.footer a:hover{color:#fff}
-.footer-logo{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-.footer-logo img{width:48px;height:48px;border-radius:10px;background:#fff;object-fit:contain;padding:4px}
-.socials{display:flex;gap:10px;margin-top:14px}
-.socials a{width:38px;height:38px;background:#1A3326;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
-.socials a i{font-size:18px;color:#fff}
-.socials a{animation:dance 2s ease-in-out infinite}
-.socials a:nth-child(2){animation-delay:0.2s}.socials a:nth-child(3){animation-delay:0.4s}.socials a:nth-child(4){animation-delay:0.6s}.socials a:nth-child(5){animation-delay:0.8s}
-@keyframes dance{0%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-6px) rotate(-5deg)}50%{transform:translateY(0) rotate(5deg)}75%{transform:translateY(-3px) rotate(-3deg)}}
-.newsletter{display:flex;margin-top:12px;background:#fff;border-radius:30px;overflow:hidden}
-.newsletter input{flex:1;padding:11px 14px;border:none;outline:none}
-.newsletter button{background:#0A7A42;color:#fff;border:none;padding:0 16px;cursor:pointer;font-weight:700}
-.footer-bottom{max-width:1300px;margin:30px auto 0;padding-top:18px;border-top:1px solid #2A4434;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px}
-.cart-drawer{position:fixed;right:-380px;top:0;width:360px;max-width:90vw;height:100%;background:#fff;z-index:99;transition:.3s;display:flex;flex-direction:column}
-.cart-drawer.open{right:0}.cart-head{padding:18px;display:flex;justify-content:space-between;background:#0A7A42;color:#fff}
-.cart-items{flex:1;overflow:auto;padding:15px}.cart-item{display:flex;gap:10px;margin-bottom:15px;border-bottom:1px solid #eee;padding-bottom:10px}
-.cart-item img{width:60px;height:60px;object-fit:cover;border-radius:10px}
-.cart-footer{padding:15px;border-top:1px solid #eee}.checkout-btn{width:100%;padding:13px;background:#0A7A42;color:#fff;border:none;border-radius:10px;font-weight:800;cursor:pointer}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:90}.overlay.show{display:block}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:100;padding:15px}.modal.show{display:flex}
-.modal-box{background:#fff;width:540px;max-width:100%;border-radius:18px;padding:24px;max-height:90vh;overflow:auto}
-.modal-box input,.modal-box select,.modal-box textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px}
-.modal-box button{width:100%;padding:13px;background:#0A7A42;color:#fff;border:none;border-radius:10px;font-weight:800;margin-top:10px;cursor:pointer}
-.close{float:right;cursor:pointer;font-size:22px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#111;color:#fff;padding:12px 20px;border-radius:25px;z-index:200;transition:.3s;text-align:center;max-width:90vw}
-.toast.show{transform:translateX(-50%) translateY(0)}
-#leaves{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:5}
-.fall-item{position:absolute;top:-60px;animation:fall linear forwards;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
-@keyframes fall{0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:1}25%{transform:translateY(25vh) translateX(30px) rotate(90deg)}50%{transform:translateY(50vh) translateX(-30px) rotate(180deg)}75%{transform:translateY(75vh) translateX(25px) rotate(270deg)}100%{transform:translateY(110vh) translateX(-10px) rotate(360deg);opacity:0}}
-.real-capsule{width:46px;height:18px;border-radius:20px;display:flex;overflow:hidden;border:1px solid rgba(0,0,0,.15);position:relative;box-shadow:inset 0 2px 3px rgba(255,255,255,.8), 0 2px 6px rgba(0,0,0,.2)}
-.real-capsule::after{content:"";position:absolute;top:2px;left:6px;width:14px;height:4px;background:rgba(255,255,255,.9);border-radius:10px;opacity:.9}
-.cap-green{flex:1;background:linear-gradient(180deg,#2ee66b,#0A7A42)}.cap-white{flex:1;background:linear-gradient(180deg,#fff,#e8e8e8)}.cap-orange{flex:1;background:linear-gradient(180deg,#FFB340,#FF6A00)}.cap-red{flex:1;background:linear-gradient(180deg,#FF6B6B,#D92D20)}.cap-yellow{flex:1;background:linear-gradient(180deg,#FFE27A,#FFC107)}
-.softgel{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 30% 30%, #fff 0%, #FFC107 25%, #FF8A00 65%, #E65100 100%);box-shadow:inset -2px -3px 6px rgba(0,0,0,.25), 0 4px 8px rgba(0,0,0,.2);position:relative}
-.softgel::after{content:"";position:absolute;top:5px;left:6px;width:9px;height:6px;background:#fff;border-radius:50%;opacity:.85}
-.leaf-real{width:26px;height:36px;background:linear-gradient(135deg,#4ADE80,#0A7A42);border-radius:0 70% 0 70%;transform:rotate(25deg);position:relative;box-shadow:inset 0 2px 4px rgba(255,255,255,.4)}
-.bulb-strip{display:flex;justify-content:space-between;padding:0 10px;margin:6px 0}
-.bulb{width:12px;height:12px;border-radius:50%;background:#FFC107;box-shadow:0 0 12px #FFC107, 0 0 22px #FFC107;animation:blink 0.9s infinite alternate}
-@keyframes blink{from{opacity:1}to{opacity:.25}}
-.live-popup{position:fixed;left:16px;bottom:16px;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 14px;display:flex;gap:10px;align-items:center;z-index:120;max-width:320px;transform:translateY(120px);transition:.5s}
-.live-popup.show{transform:translateY(0)}
-.live-popup img{width:42px;height:42px;border-radius:50%;object-fit:cover}
-.float-spin{position:fixed;right:16px;bottom:16px;background:#FFC107;color:#111;border:none;padding:14px 18px;border-radius:30px;font-weight:900;cursor:pointer;z-index:120;box-shadow:0 8px 20px rgba(0,0,0,.2)}
-.voice-bar{background:#0A3D21;color:#fff;border-radius:16px;padding:14px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 40px;max-width:1300px;margin-left:auto;margin-right:auto}
-.voice-bar button{background:#FFC107;border:none;padding:10px 18px;border-radius:25px;font-weight:900;cursor:pointer}
-@media(max-width:950px){.header{flex-wrap:wrap;height:auto;padding:12px 20px}.header-search{order:3;width:100%}.nav-links{display:none}}
 {% block extra_css %}{% endblock %}
-</style>
 </head>
 <body>
 
-<div class="topbar"><span>KANO CITY — SAME DAY DELIVERY | PAY ON DELIVERY</span><span>100% ORIGINAL • NAFDAC APPROVED</span></div>
-
-<div class="voice-bar" id="voiceBar">
-  <span>🔊 <b>Welcome to Nature's Cure!</b> Make we help your body shine — press play to hear am.</span>
-  <div style="display:flex;gap:8px"><button onclick="playGreeting()">▶ PLAY VOICE</button><button onclick="document.getElementById('voiceBar').style.display='none'" style="background:#fff">✕</button></div>
+<div class="aliex-topbar">
+  <div class="aliex-header">
+    <a href="{% url 'home' %}" class="aliex-logo">
+      <img src="{% static 'Natures-cure-logo.jpg' %}" width="200" height="60" alt="Nature's Cure Logo">
+    </a>
+    <div class="aliex-search-wrap">
+      <form class="aliex-search" method="GET" action="/store/shop/" id="searchForm" autocomplete="off">
+        <input name="q" id="searchInput" placeholder="Vitamin C, Collagen, Omega 3..." data-i18n-placeholder="search_placeholder" onfocus="showSearchDrop()" oninput="liveSearch(this.value)">
+        <button type="button" class="search-cam" onclick="openCameraSearch()" title="Search by image"><i class="fa-solid fa-expand"></i></button>
+        <button type="submit" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </form>
+      <div class="search-drop" id="searchDrop">
+        <div id="liveResults"></div>
+        <div id="historySection">
+          <div class="search-drop-head"><b data-i18n="search_history">Search history</b><button type="button" onclick="clearHistory()" data-i18n="clear_all">Clear all</button></div>
+          <div class="history-tags" id="historyTags">
+            <div class="history-tag" onclick="goSearch('Vitamin C')">Vitamin C <span onclick="event.stopPropagation();removeTag(this)">×</span></div>
+            <div class="history-tag" onclick="goSearch('Collagen')">Collagen <span onclick="event.stopPropagation();removeTag(this)">×</span></div>
+            <div class="history-tag" onclick="goSearch('Omega 3')">Omega 3 <span onclick="event.stopPropagation();removeTag(this)">×</span></div>
+          </div>
+          <div class="discover-tabs">
+            <button type="button" class="active" onclick="switchTab(this,'discover')" data-i18n="discover_more">Discover more</button>
+            <button type="button" onclick="switchTab(this,'other')" data-i18n="other_rec">Other recommendations</button>
+          </div>
+          <div class="discover-list" id="discoverList">
+            <a href="/store/shop/?q=Vitamin+C"><i class="fa-solid fa-magnifying-glass"></i> Vitamin C 1000mg</a>
+            <a href="/store/shop/?q=Collagen"><i class="fa-solid fa-magnifying-glass"></i> Collagen Peptides</a>
+            <a href="/store/shop/?q=Omega+3"><i class="fa-solid fa-magnifying-glass"></i> Omega 3 Fish Oil</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="aliex-right">
+      <a href="#" onclick="openAppDownload(); return false;"><i class="fa-brands fa-google-play" style="color: rgb(33, 123, 55); font-size: 30px; "></i><span data-i18n="download_app">Download the<br><b>Nature's Cure app</b></span></a>
+      <div class="aliex-lang" onclick="openLangModal()" style="display:flex;align-items:center;gap:9px;cursor:pointer">
+        {% if user.is_authenticated %}
+          <img id="headerFlagImg" src="https://flagcdn.com/w40/{{ user.country_code|lower }}.png" style="width:26px;height:18px;object-fit:cover;border-radius:3px;border:1px solid #EEE" alt="{{ user.country_code }}">
+          <span style="font-size:13px;line-height:1.3"><span id="headerLangLabel">EN</span> / <span id="headerCountryCode">{{ user.country_code }}</span><br><b style="font-size:14px"><span id="headerCurrency">{{ user.currency }}</span> <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></b></span>
+        {% else %}
+          <img id="headerFlagImg" src="https://flagcdn.com/w40/ng.png" style="width:26px;height:18px;object-fit:cover;border-radius:3px;border:1px solid #EEE" alt="NG">
+          <span style="font-size:13px;line-height:1.3"><span id="headerLangLabel">EN</span> / <span id="headerCountryCode">NG</span><br><b style="font-size:14px"><span id="headerCurrency">NGN</span> <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></b></span>
+        {% endif %}
+      </div>
+      <div class="account-wrap" id="accountWrap">
+        <div class="account-btn" onclick="toggleAccount(event)">
+          <i class="fa-solid fa-circle-user icon green"></i>
+          <span>
+            {% if user.is_authenticated %}
+              <span data-i18n="hi">Hi,</span> {{ user.full_name|default:user.email|truncatechars:8 }}<br><b data-i18n="account">Account <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></b>
+            {% else %}
+              <span data-i18n="hi">Hi,</span> <span data-i18n="sign_in">Sign in</span><br><b data-i18n="account">Account <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></b>
+            {% endif %}
+          </span>
+        </div>
+        <div class="account-dropdown">
+          <div class="drop-head">
+            {% if user.is_authenticated %}
+              <b>Welcome back, {{ user.full_name|default:user.email|truncatechars:15 }}</b>
+              <a href="/accounts/logout/">Sign Out</a>
+            {% else %}
+              <b>Welcome to NaturesCure</b><br>
+              <a href="/accounts/login/">Sign In / Register <i class="fa-solid fa-arrow-right" style="font-size:12px"></i></a>
+            {% endif %}
+          </div>
+          <a class="drop-link" href="/store/my-orders/"><i class="fa-solid fa-box"></i> My Orders</a>
+          <a class="drop-link" href="/store/cart/"><i class="fa-solid fa-cart-shopping"></i> My Cart</a>
+          <a class="drop-link" href="/store/shop/"><i class="fa-solid fa-heart"></i> Wish List</a>
+          <a class="drop-link" href="/store/shop/?tag=super"><i class="fa-solid fa-ticket"></i> My Coupons</a>
+          <a class="drop-link" href="{% url 'dashboard' %}#message-center"><i class="fa-solid fa-envelope"></i> Message Center {% if global_unread_count > 0 %}<span class="badge-red">{{ global_unread_count }}</span>{% endif %}</a>
+          <hr>
+          <a class="drop-link" href="/dashboard/"><i class="fa-solid fa-gear"></i> Settings</a>
+          <a class="drop-link" href="/store/my-orders/"><i class="fa-solid fa-truck-fast"></i> Track Order</a>
+          <a class="drop-link" href="/dashboard/"><i class="fa-solid fa-circle-question"></i> Help Center</a>
+        </div>
+      </div>
+      <a href="/store/cart/" class="aliex-cart-wrap"><span style="position:relative"><i class="fa-solid fa-cart-shopping icon"></i><span class="cart-badge" id="cartCount">0</span></span></a>
+    </div>
+  </div>
+    <div class="aliex-nav">
+    <div class="mega-wrap" id="megaWrap" onmouseenter="openMega()" onmouseleave="closeMegaDelayed()">
+      <button class="mega-btn" onclick="toggleMega()">
+        <i class="fa-solid fa-bars"></i> <span data-i18n="all_categories">All Categories</span> <i class="fa-solid fa-chevron-down" style="font-size:11px"></i>
+      </button>
+      <div class="mega-panel" id="megaPanel" onmouseenter="cancelClose()" onmouseleave="closeMegaDelayed()">
+        <div class="mega-left" id="megaLeft">
+          {% for cat in menu_categories %}
+          <div class="mega-cat {% if forloop.first %}active{% endif %}" onmouseenter="showMegaCat('cat-{{ cat.id }}', this)">
+            {% if 'vitamin' in cat.name|lower %}<i class="fa-solid fa-pills"></i>
+            {% elif 'immun' in cat.name|lower %}<i class="fa-solid fa-shield-halved"></i>
+            {% elif 'skin' in cat.name|lower or 'beaut' in cat.name|lower %}<i class="fa-solid fa-spray-can-sparkles"></i>
+            {% elif 'digest' in cat.name|lower or 'probiotic' in cat.name|lower %}<i class="fa-solid fa-stomach"></i>
+            {% elif 'energy' in cat.name|lower %}<i class="fa-solid fa-bolt"></i>
+            {% elif 'women' in cat.name|lower %}<i class="fa-solid fa-person-dress"></i>
+            {% elif 'men' in cat.name|lower %}<i class="fa-solid fa-person"></i>
+            {% elif 'kid' in cat.name|lower or 'child' in cat.name|lower %}<i class="fa-solid fa-baby"></i>
+            {% elif 'collagen' in cat.name|lower %}<i class="fa-solid fa-star"></i>
+            {% elif 'omega' in cat.name|lower or 'fish' in cat.name|lower %}<i class="fa-solid fa-fish"></i>
+            {% else %}<i class="fa-solid fa-capsules"></i>{% endif %}
+            {{ cat.name }} <i class="fa-solid fa-chevron-right mega-arrow"></i>
+          </div>
+          {% empty %}
+          <div style="padding:16px;font-size:13px;color:#888">No categories yet - add for Admin</div>
+          {% endfor %}
+        </div>
+        <div class="mega-right" id="megaRight">
+          {% for cat in menu_categories %}
+          <div id="cat-{{ cat.id }}" class="mega-cat-content" style="{% if not forloop.first %}display:none{% endif %}">
+            <h4>Recommended</h4>
+            <div class="mega-grid">
+              {% for p in cat.products.all|slice:":8" %}
+              <a class="mega-item" href="/store/shop/?q={{ p.name|urlencode }}">
+                {% if p.image %}<img src="{{ p.image.url }}" width="60" height="60" alt="{{ p.name }}">{% else %}<img src="{% static 'Natures-cure-logo.jpg' %}" width="60" height="60">{% endif %}
+                <span>{{ p.name }}</span>
+              </a>
+              {% empty %}
+              <p style="font-size:13px;color:#888">No products for {{ cat.name }} yet - add for Admin</p>
+              {% endfor %}
+            </div>
+            <h4 style="margin:18px 0 10px;font-size:15px">Sub Categories</h4>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              {% for child in cat.children.all %}
+              <a href="/store/shop/?cat={{ child.slug }}" style="background:#F0FFF4;border:1px solid #EDEDED;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;text-decoration:none;color:#0A7A42">{{ child.name }}</a>
+              {% empty %}
+              <span style="font-size:13px;color:#888">No sub categories yet</span>
+              {% endfor %}
+            </div>
+            <h4 class="mega-brand-title">Shop By Brand</h4>
+            <div class="mega-brands">
+              <a class="mega-brand" href="/store/shop/?q=Natures+Cure">Natures Cure</a>
+              <a class="mega-brand" href="/store/shop/?cat={{ cat.slug }}">{{ cat.name }}</a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <a href="/store/shop/?tag=bundle" class="{% if request.GET.tag == 'bundle' %}nav-active{% endif %}" data-i18n="my_shop">My Shop</a>
+    <a href="/store/beauty/?tag=business" class="{% if request.GET.tag == 'business' %}nav-active{% endif %}" data-i18n="beau">Beauty & Personal Care</a>
+    <a href="/store/wholesales/?tag=choice" class="{% if request.GET.tag == 'choice' %}nav-active{% endif %}" data-i18n="wholesales">Wholesales</a>
+    <a href="/store/flash-sale/?tag=super" class="{% if request.GET.tag == 'super' %}nav-active{% endif %}" data-i18n="super_deals">SuperDeals</a>
+    <a href="/" class="{% if not request.GET.tag %}nav-active{% endif %}"><span data-i18n="more">More</span> <i class="fa-solid fa-chevron-down" style="font-size:11px"></i></a>
+  </div>
 </div>
 
-<div style="background:#FFF8E1;border:2px solid #FFC107;border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:14px 40px;max-width:1300px;margin-left:auto;margin-right:auto">
-  <div><b>💡 TODAY'S HEALTH TIP — Day 1</b><br><span style="color:#555;font-size:14px">Drink one glass of water before you chop — e go help your belle digest food well.</span><br><span style="font-size:22px">🔥 ⭐ ⭐ ⭐ ⭐ ⭐ ⭐</span></div>
-  <div style="display:flex;gap:8px"><button onclick="claimTip()" style="background:#0A7A42;color:#fff;border:none;padding:11px 18px;border-radius:25px;font-weight:800;cursor:pointer">✅ CLAIM TODAY'S TIP</button><button onclick="shareTip()" style="background:#fff;border:1px solid #DDD;padding:11px 16px;border-radius:25px;font-weight:700;cursor:pointer">Share</button></div>
+<div id="langModal" class="lang-modal-backdrop" onclick="if(event.target===this) closeLangModal()">
+  <div class="lang-modal-box">
+    <h3 id="langModalShipToTitle" data-i18n="ship_to">Ship to</h3>
+    <div class="lang-select-wrap">
+      <select id="shipToSelect" class="lang-select" onchange="onShipToChange(this.value)">
+        <option value="NG" data-currency="NGN">Nigeria</option>
+        <option value="GH" data-currency="GHS">Ghana</option>
+        <option value="KE" data-currency="KES">Kenya</option>
+        <option value="ZA" data-currency="ZAR">South Africa</option>
+        <option value="GB" data-currency="GBP">United Kingdom</option>
+        <option value="US" data-currency="USD">United States</option>
+        <option value="CA" data-currency="CAD">Canada</option>
+        <option value="AE" data-currency="AED">UAE</option>
+      </select>
+    </div>
+    <label id="langModalLangTitle" data-i18n="language">Language</label>
+    <div class="lang-select-wrap">
+      <select id="langSelect" class="lang-select">
+        <option value="EN">English</option>
+        <option value="HA">Hausa</option>
+        <option value="YO">Yoruba</option>
+        <option value="IG">Igbo</option>
+      </select>
+    </div>
+    <label id="langModalCurrTitle" data-i18n="currency">Currency</label>
+    <div class="lang-select-wrap">
+      <select id="currencySelect" class="lang-select">
+        <option value="NGN">NGN ( Nigerian Naira )</option>
+        <option value="GHS">GHS ( Ghanaian Cedi )</option>
+        <option value="KES">KES ( Kenyan Shilling )</option>
+        <option value="ZAR">ZAR ( South African Rand )</option>
+        <option value="GBP">GBP ( British Pound )</option>
+        <option value="USD">USD ( US Dollar )</option>
+        <option value="CAD">CAD ( Canadian Dollar )</option>
+        <option value="AED">AED ( UAE Dirham )</option>
+        <option value="EUR">EUR ( Euro )</option>
+      </select>
+    </div>
+    <button class="lang-save" onclick="saveLangPref()" data-i18n="save">Save</button>
+  </div>
 </div>
 
-<header class="header">
-  <a href="{% url 'home' %}" class="logo-area"><img src="{% static 'Natures-cure-logo.jpg' %}" alt="Nature's Cure Logo"><span><b>NATURE'S CURE</b><small>PHARMACEUTICAL</small></span></a>
-  <form class="header-search" method="GET" action="{% url 'home' %}"><input name="q" placeholder="Search Vitamin C, Collagen, Omega 3..."><button type="submit">Search</button></form>
-  <nav class="nav-links"><a href="{% url 'home' %}" class="active">Home</a><a href="#learn">Learn</a><a href="#consult">Consultancy</a><a href="#subscribe">Subscription</a><a href="#shop">Shop</a></nav>
-  <div class="lang-switch"><button id="btnEN" class="active" onclick="setLang('en')">EN</button><button id="btnHA" onclick="setLang('ha')">HA</button></div>
-  {% if user.is_authenticated %}
-    <span style="font-size:13px;font-weight:700;white-space:nowrap">Hello, {{ user.full_name|default:user.email }}</span>
-    <a href="{% url 'account_logout' %}" class="btn-login">Log Out</a>
-
-    <a href="/dashboard/" class="btn-login">Dashboard</a>
-  {% else %}
-    <a href="/accounts/login/" class="btn-login">Log In</a>
-    <a href="{% url 'account_signup' %}" class="btn-login">Sign Up</a>
-
-  {% endif %}
-  <button class="btn-cart" onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
-</header>
-
-<div class="subnav"><a href="#learn">Health Guides</a><a href="#consult">Book a Video Consultation</a><a href="#subscribe">Monthly Subscription</a><a href="#bulk">Buy in Bulk</a><a href="#community">WhatsApp Community</a><a href="#articles">Health Articles</a><a href="#shop">Best Sellers</a></div>
-
-<!-- ONLY THIS PART GO CHANGE PER PAGE -->
 {% block content %}{% endblock %}
-<!-- END OF CHANGING PART -->
 
-<footer class="footer">
-  <div class="footer-top">
-    <div><div class="footer-logo"><img src="{% static 'Natures-cure-logo.jpg' %}"><b style="color:#fff">NATURE'S CURE</b></div><p>Learn, Heal, Live Better. 100% Original Supplements in Kano City.</p><div class="socials"><a href="#"><i class="fab fa-whatsapp"></i></a><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fab fa-facebook"></i></a><a href="#"><i class="fab fa-tiktok"></i></a><a href="#"><i class="fab fa-youtube"></i></a></div><div class="newsletter"><input placeholder="Your email for health tips"><button>Join</button></div></div>
-    <div><h3>Shop</h3><a href="#shop">Best Sellers</a><a href="#shop">Vitamins</a><a href="#shop">Collagen</a><a href="#shop">Omega 3</a></div>
-    <div><h3>Company</h3><a href="#learn">Learn</a><a href="#consult">Consult</a><a href="#subscribe">Subscribe</a><a href="#spin">Spin & Win</a></div>
+<footer class="footer" style="background:#111;color:#fff;padding:40px;margin-top:40px">
+  <div class="footer-top" style="max-width:1300px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px">
+    <div><div class="footer-logo" style="display:flex;gap:10px;align-items:center"><img src="{% static 'Natures-cure-logo.jpg' %}" style="width:48px;height:48px;border-radius:10px"><b>NATURE'S CURE</b></div><p style="margin:12px 0;color:#BBB">Learn, Heal, Live Better. 100% Original Supplements in Kano City.</p><div class="socials" style="display:flex;gap:12px;font-size:20px"><a href="#" style="color:#fff"><i class="fab fa-whatsapp"></i></a><a href="#" style="color:#fff"><i class="fab fa-instagram"></i></a><a href="#" style="color:#fff"><i class="fab fa-facebook"></i></a><a href="#" style="color:#fff"><i class="fab fa-tiktok"></i></a><a href="#" style="color:#fff"><i class="fab fa-youtube"></i></a></div><div class="newsletter" style="display:flex;margin-top:12px"><input placeholder="Your email for health tips" style="flex:1;padding:10px;border-radius:10px 0 0 10px;border:none"><button style="background:#0A7A42;color:#fff;border:none;padding:10px 16px;border-radius:0 10px 10px 0">Join</button></div></div>
+    <div><h3>Shop</h3><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Best Sellers</a><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Vitamins</a><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Collagen</a><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Omega 3</a></div>
+    <div><h3>Company</h3><a href="{% url 'home' %}#learn" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Learn</a><a href="{% url 'home' %}#consult" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Consult</a><a href="{% url 'home' %}#subscribe" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Subscribe</a></div>
     <div><h3>Contact</h3><p>Kano City, Nigeria</p><p>WhatsApp: 0800-000-0000</p><p>Same Day Delivery</p></div>
   </div>
-  <div class="footer-bottom"><span>© 2026 Natures Cure Pharmaceutical</span><span>NAFDAC APPROVED • PAY ON DELIVERY</span></div>
+  <div class="footer-bottom" style="max-width:1300px;margin:24px auto 0;display:flex;justify-content:space-between;border-top:1px solid #333;padding-top:16px;font-size:13px;color:#888"><span>© 2026 ABBATRONICS</span><span>NAFDAC APPROVED - PAY ON DELIVERY</span></div>
 </footer>
 
-<!-- CART DRAWER - FROM OLD INDEX -->
-<div class="overlay" id="overlay" onclick="closeCart()"></div>
-<div class="cart-drawer" id="cartDrawer"><div class="cart-head"><b>Your Cart</b><span onclick="closeCart()" style="cursor:pointer">✕</span></div><div class="cart-items" id="cartItems"><p style="color:#888">Cart empty for now.</p></div><div class="cart-footer"><button class="checkout-btn">Checkout →</button></div></div>
-
-<!-- LOGIN MODAL - FROM OLD INDEX -->
-<div class="modal" id="loginModal"><div class="modal-box"><span class="close" onclick="closeModal('loginModal')">✕</span><h2>Welcome Back</h2><p style="color:#666">Login to continue</p><input placeholder="Email or Phone"><input type="password" placeholder="Password"><button onclick="window.location.href='/accounts/login/'">Go to Login Page →</button><p style="text-align:center;margin-top:12px;font-size:13px">No account? <a href="/accounts/signup/">Sign Up</a></p></div></div>
-
 <div class="toast" id="toast">Added to cart!</div>
-
-<div class="live-popup" id="livePopup"><img src="https://i.pravatar.cc/100?img=12"><div><b>Aisha from Kano</b><br><span style="font-size:13px;color:#666">Just bought Vitamin C • 2 mins ago</span></div></div>
-
-<button class="float-spin" onclick="document.getElementById('spin').scrollIntoView({behavior:'smooth'})">🎡 SPIN & WIN</button>
-
+<div class="live-popup" id="livePopup"><img src="https://i.pravatar.cc/100?img=12"><div><b>Aisha from Kano</b><br><span class="live-popup-sub">Just bought Vitamin C - 2 mins ago</span></div></div>
 <div id="leaves"></div>
 
+<div id="loginModalTransparent" class="login-modal-backdrop" onclick="if(event.target===this) closeLoginModal()">
+  <div class="login-modal-box">
+    <button class="login-modal-close" onclick="closeLoginModal()">✕</button>
+    <h3>Please Login First <i class="fa-solid fa-lock" style="font-size:16px"></i></h3>
+    <p class="login-modal-sub">Login to add this to cart or continue</p>
+    <a href="/accounts/login/" class="login-modal-btn">Login</a>
+    <a href="/accounts/signup/" class="login-modal-btn-outline">Create Account</a>
+    <button class="login-modal-continue" onclick="closeLoginModal()">Continue Browsing <i class="fa-solid fa-arrow-right" style="font-size:12px"></i></button>
+  </div>
+</div>
+
+<style>
+#cameraResults .live-item{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #f0f0f0;text-decoration:none;color:#111}
+#cameraResults .live-item img{width:40px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0}
+#cameraResults .live-item b{font-size:12px;display:block;line-height:1.2}
+#cameraResults .live-item span{font-size:12px;color:#0A7A42;font-weight:800}
+#cameraResults .live-loading{padding:10px;font-size:13px;text-align:center;color:#555}
+</style>
+<div id="cameraModal" style="position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:10px" onclick="if(event.target===this) closeCameraSearch()">
+  <div style="background:#fff;width:100%;max-width:360px;max-height:80vh;overflow-y:auto;border-radius:14px;padding:12px;text-align:center;position:relative">
+    <button onclick="closeCameraSearch()" style="position:absolute;top:6px;right:8px;border:none;background:#eee;width:26px;height:26px;border-radius:50%;font-size:13px;cursor:pointer;z-index:2">✕</button>
+    <h3 style="margin:0;font-size:15px"><i class="fa-solid fa-camera"></i> Search by Image</h3>
+    <p style="font-size:11px;color:#666;margin:3px 0 6px">Snap product bottle or upload picture, we go find am for your database</p>
+    <div id="cameraPreview" style="width:100%;height:90px;background:#F5F5F5;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:6px 0">
+      <span style="color:#999"><i class="fa-solid fa-image" style="font-size:24px"></i><br><span style="font-size:11px">Your picture go show here</span></span>
+    </div>
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="previewCameraImage(this)">
+    <button onclick="document.getElementById('cameraInput').click()" style="width:100%;background:#111;color:#fff;border:none;padding:9px;border-radius:9px;font-weight:700;cursor:pointer;margin-bottom:5px;font-size:12px"><i class="fa-solid fa-camera"></i> Take Photo / Upload</button>
+    <input id="cameraHintInput" placeholder="Optional: type wetin dey for bottle e.g Moringa, Vitamin C" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #ddd;border-radius:9px;font-size:12px;margin-bottom:5px;outline:none" oninput="if(this.value.length>=2) liveCameraHint(this.value)">
+    <div id="cameraHintResults" style="text-align:left"></div>
+    <button id="cameraSearchBtn" onclick="doImageSearch()" style="width:100%;background:#0A7A42;color:#fff;border:none;padding:9px;border-radius:9px;font-weight:800;cursor:pointer;display:none;font-size:12px;margin-top:4px"><i class="fa-solid fa-magnifying-glass"></i> SEARCH THIS IMAGE</button>
+    <div id="cameraResults" style="margin-top:8px;text-align:left;max-height:160px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<div id="appDownloadModal" style="position:fixed;inset:0;z-index:10002;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px" onclick="if(event.target===this) closeAppDownload()">
+  <div style="background:#fff;width:100%;max-width:400px;border-radius:18px;padding:26px;text-align:center;position:relative;overflow:hidden">
+    <button onclick="closeAppDownload()" style="position:absolute;top:10px;right:12px;border:none;background:none;font-size:18px;cursor:pointer;z-index:2">✕</button>
+    <img src="{% static 'Natures-cure-logo.jpg' %}" style="width:190px;max-width:85%;height:auto;object-fit:contain;display:block;margin:0 auto;background:#fff;padding:6px;border-radius:12px">
+    <div style="margin:14px 0 4px">
+      <span class="coming-rocket"><i class="fa-solid fa-rocket"></i></span>
+      <span class="coming-gear"><i class="fa-solid fa-gear"></i></span>
+      <span class="coming-gear2"><i class="fa-solid fa-gear"></i></span>
+    </div>
+    <h3 class="coming-shimmer" style="margin:6px 0 4px;font-size:22px">COMING SOON!</h3>
+    <p style="font-size:13px;color:#666;margin:0">We are working on it <span class="coming-dot"></span> <span class="coming-dot"></span> <span class="coming-dot"></span><br><b style="color:#111">Nature's Cure App dey come — e go sweet pass website!</b></p>
+    <div class="coming-bar"><div class="coming-bar-fill"></div></div>
+    <p id="comingPercent" style="font-size:12px;color:#0A7A42;font-weight:800;margin:-6px 0 12px">Building your app... 75% done <i class="fa-solid fa-hammer"></i></p>
+    <div style="background:#FFF3CD;border:1px solid #FFE27A;padding:10px;border-radius:10px;font-size:13px;color:#664D03;margin-bottom:12px"><i class="fa-solid fa-screwdriver-wrench"></i> <b>We dey work on am day and night.</b><br>Join waitlist, we go notify you once e launch for Play Store & App Store.</div>
+    <button onclick="joinAppWaitlist('Android')" class="coming-pulse coming-float" style="display:flex;align-items:center;gap:12px;background:#111;color:#fff;border:none;width:100%;padding:12px 16px;border-radius:12px;margin-bottom:10px;cursor:pointer;text-align:left">
+      <i class="fa-brands fa-google-play" style="font-size:28px"></i>
+      <span style="text-align:left"><small style="font-size:11px;opacity:.8">COMING SOON ON</small><br><b style="font-size:16px">Google Play - Notify Me</b></span>
+    </button>
+    <button onclick="joinAppWaitlist('iPhone')" style="display:flex;align-items:center;gap:12px;background:#111;color:#fff;border:none;width:100%;padding:12px 16px;border-radius:12px;margin-bottom:12px;cursor:pointer;text-align:left">
+      <i class="fa-brands fa-apple" style="font-size:30px"></i>
+      <span style="text-align:left"><small style="font-size:11px;opacity:.8">COMING SOON ON</small><br><b style="font-size:16px">App Store - Notify Me</b></span>
+    </button>
+    <p id="waitlistMsg" style="font-size:13px;color:#0A7A42;font-weight:700;min-height:18px"></p>
+    <p style="font-size:12px;color:#999;margin:8px 0 0">Meanwhile, shop for website — same day delivery for Kano! <i class="fa-solid fa-motorcycle"></i></p>
+    <button onclick="closeAppDownload()" style="background:none;border:none;color:#666;cursor:pointer;font-size:13px;margin-top:8px">Continue Shopping <i class="fa-solid fa-arrow-right" style="font-size:12px"></i></button>
+  </div>
+</div>
+
+{% if user.is_authenticated %}
+<div id="spinModal" style="position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.55);display:none;align-items:center;justify-content:center;padding:20px" onclick="if(event.target===this) closeSpinModal()">
+  <div style="background:#1a0b2e;color:#fff;width:100%;max-width:420px;border-radius:18px;padding:24px;text-align:center;position:relative;border:3px solid #FFC107">
+    <button onclick="closeSpinModal()" style="position:absolute;top:10px;right:12px;background:none;border:none;color:#fff;font-size:18px;cursor:pointer">✕</button>
+    <h3 style="color:#fff">SPIN & WIN <i class="fa-solid fa-gift"></i></h3>
+    <p style="color:#FFE27A;font-size:13px">Welcome back! Spin free - everybody dey win today!</p>
+    <div style="width:240px;height:240px;margin:16px auto;position:relative">
+      <div style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #FF3B30;z-index:6"></div>
+      <div id="wheel" style="width:100%;height:100%;border-radius:50%;border:10px solid #FFC107;background:conic-gradient(#FF3B30 0 45deg,#fff 45deg 90deg,#0A7A42 90deg 135deg,#FFC107 135deg 180deg,#7C4DFF 180deg 225deg,#FF6B6B 225deg 270deg,#25D366 270deg 315deg,#FF9800 315deg 360deg);position:relative;transition:transform 3.2s cubic-bezier(.1,.7,.15,1);overflow:hidden">
+        <div class="wheel-label" style="transform:rotate(22.5deg) translateY(-68px) rotate(-22.5deg)">FREE<br>DELIVERY</div>
+        <div class="wheel-label" style="transform:rotate(67.5deg) translateY(-68px) rotate(-67.5deg)">10% OFF</div>
+        <div class="wheel-label" style="transform:rotate(112.5deg) translateY(-68px) rotate(-112.5deg)">FREE<br>CONSULT</div>
+        <div class="wheel-label" style="transform:rotate(157.5deg) translateY(-68px) rotate(-157.5deg)">₦500 OFF</div>
+        <div class="wheel-label" style="transform:rotate(202.5deg) translateY(-68px) rotate(-202.5deg)">15% OFF<br>GLOW</div>
+        <div class="wheel-label" style="transform:rotate(247.5deg) translateY(-68px) rotate(-247.5deg)">TRY<br>AGAIN</div>
+        <div class="wheel-label" style="transform:rotate(292.5deg) translateY(-68px) rotate(-292.5deg)">FREE<br>VIT C</div>
+        <div class="wheel-label" style="transform:rotate(337.5deg) translateY(-68px) rotate(-337.5deg)">20% OFF</div>
+      </div>
+      <div onclick="spinWheel()" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;background:radial-gradient(circle at 30% 30%, #fff, #FFC107);border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;z-index:5"><i class="fa-solid fa-gift" style="color:#111"></i></div>
+    </div>
+    <button onclick="spinWheel()" style="background:linear-gradient(180deg,#FFE27A,#FFC107);border:none;padding:14px 28px;border-radius:30px;font-weight:900;width:100%;cursor:pointer"><i class="fa-solid fa-rotate"></i> SPIN NOW - IT'S FREE!</button>
+    <p id="spinResult" style="margin-top:12px;font-weight:900;color:#FFC107;min-height:22px"></p>
+    <button onclick="closeSpinModal()" style="background:none;border:none;color:#fff;opacity:.7;cursor:pointer;font-size:13px;margin-top:6px">Maybe Later <i class="fa-solid fa-arrow-right" style="font-size:12px"></i></button>
+  </div>
+</div>
+{% endif %}
+
+<!-- NATURESCURE CHAT - PRIVATE PER USER + AI FIRST + REFRESH CLEARS -->
+<style>
+#nc-chat-btn { position: fixed; bottom: 20px; left: 20px; width: 60px; height: 60px; border-radius: 50%; background: #16a34a; color: white; border: none; font-size: 28px; cursor: pointer; z-index: 9999; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+#nc-chat-badge { position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; font-size: 12px; width: 22px; height: 22px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-weight: bold; }
+#nc-greeting-pill { position: fixed; bottom: 90px; left: 20px; right: auto; z-index: 9999; background: white; border-radius: 18px; padding: 12px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); display: none; max-width: 260px; cursor: pointer; animation: nc-slide 0.4s ease; }
+#nc-greeting-pill b { color: #16a34a; }
+#nc-greeting-pill p { margin: 4px 0 0; font-size: 14px; color: #333; }
+#nc-greeting-close { position: absolute; top: 4px; right: 8px; cursor: pointer; font-size: 14px; color: #999; }
+@keyframes nc-slide { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: translateY(0);} }
+#nc-chat-box { position: fixed; bottom: 90px; left: 20px; right: auto; width: 360px; max-width: calc(100vw - 40px); height: 520px; max-height: calc(100vh - 110px); background: white; border-radius: 16px; box-shadow: 0 4px 25px rgba(0,0,0,0.25); display: none; flex-direction: column; overflow: hidden; z-index: 9999; }
+#nc-chat-header { background: #16a34a; color: white; padding: 14px; font-weight: bold; flex-shrink: 0; }
+#nc-chat-messages { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.nc-msg-row { display:flex; gap:8px; align-items:flex-start; max-width:98%; }
+.nc-msg-row.me { justify-content:flex-end; }
+.nc-avatar { width:34px; height:34px; min-width:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:19px; background:#fff; border:1px solid #ddd; box-shadow:0 1px 4px rgba(0,0,0,.1); }
+.nc-avatar.ai { background:#111; }
+.nc-avatar.agent { background:#16a34a; }
+.nc-msg-bot { background: #f1f5f9; padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.5; word-wrap: break-word; overflow-wrap: anywhere; word-break: break-word; white-space: pre-wrap; }
+.nc-msg-bot.agent-bubble { background:#f0fdf4; border:2px solid #16a34a; }
+.nc-msg-user { background: #16a34a; color: white; padding: 10px 12px; border-radius: 12px; align-self: flex-end; max-width: 92%; font-size: 14px; word-wrap: break-word; overflow-wrap: anywhere; word-break: break-word; }
+.nc-msg-bot a { color: #16a34a; font-weight: bold; word-break: break-all; overflow-wrap: anywhere; }
+.nc-msg-label { font-size:11px; font-weight:800; color:#666; margin-bottom:3px; }
+.nc-msg-label.agent-label { color:#16a34a; }
+.nc-msg-label.ai-label { color:#111; }
+.nc-pay-btn { display: inline-block; margin-top: 10px; background: #16a34a; color: white !important; padding: 11px 18px; border-radius: 25px; text-decoration: none !important; font-weight: bold; font-size: 14px; text-align: center; word-break: normal; }
+.nc-pay-btn:hover { background: #15803d; }
+#nc-chat-input-area { display: flex; padding: 10px; border-top: 1px solid #eee; flex-shrink: 0; gap: 8px; }
+#nc-chat-input { flex: 1; min-width: 0; padding: 10px; border: 1px solid #ddd; border-radius: 20px; outline: none; }
+#nc-chat-send { background: #16a34a; color: white; border: none; padding: 10px 16px; border-radius: 20px; cursor: pointer; flex-shrink: 0; }
+.nc-agent-btn { background:#fff; border:2px solid #16a34a; color:#16a34a; padding:8px 12px; border-radius:20px; font-size:12px; font-weight:800; cursor:pointer; margin:0 12px 10px; }
+.nc-agent-btn.live { background:#16a34a; color:#fff; }
+.nc-end-btn { background:#fee2e2; border:1px solid #ef4444; color:#991b1b; padding:6px 10px; border-radius:20px; font-size:11px; font-weight:700; cursor:pointer; }
+</style>
+
+<div id="nc-greeting-pill" onclick="openNcChat()">
+  <span id="nc-greeting-close" onclick="event.stopPropagation(); closeNcPill()">✕</span>
+  <b>🤖 NaturesCure AI</b>
+  <p>Hello and welcome to NaturesCure. How may I assist you today?</p>
+</div>
+
+<button id="nc-chat-btn" onclick="openNcChat()">💬<span id="nc-chat-badge">1</span></button>
+
+<div id="nc-chat-box">
+  <div id="nc-chat-header">💬 NaturesCure Assistant <span style="float:right;cursor:pointer" onclick="closeNcChat()">✕</span></div>
+  <div id="nc-chat-messages"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <button id="ncTalkAgentBtn" class="nc-agent-btn" onclick="requestAgent()">🧑‍💼 Talk to Human Agent</button>
+    <button class="nc-end-btn" onclick="endNcChat()">✕ End Chat & Clear</button>
+  </div>
+  <div id="nc-chat-input-area">
+    <input id="nc-chat-input" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendNcMsg()">
+    <button id="nc-chat-send" onclick="sendNcMsg()">Send</button>
+  </div>
+</div>
+
 <script>
-// --- ALL OLD JS - NO CHANGE ---
-function openCart(){document.getElementById('cartDrawer').classList.add('open');document.getElementById('overlay').classList.add('show')}
-function closeCart(){document.getElementById('cartDrawer').classList.remove('open');document.getElementById('overlay').classList.remove('show')}
-function openModal(id){document.getElementById(id).classList.add('show')}
-function closeModal(id){document.getElementById(id).classList.remove('show')}
-function showToast(msg){const t=document.getElementById('toast');t.textContent=msg||'Added to cart!';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
-function playGreeting(){alert('Voice greeting playing...')}
-function claimTip(){showToast('Tip claimed! Come back tomorrow 🔥')}
-function shareTip(){showToast('Tip link copied! Share am')}
-function setLang(l){document.getElementById('btnEN').classList.toggle('active',l==='en');document.getElementById('btnHA').classList.toggle('active',l==='ha');showToast(l==='ha' ? 'Hausa mode coming soon' : 'English mode')}
-function spawnPill(){const c=document.getElementById('leaves');if(!c)return;const el=document.createElement('div');el.className='fall-item';el.style.left=Math.random()*95+'vw';el.style.animationDuration=(4+Math.random()*4)+'s';const types=['<div class="real-capsule"><div class="cap-green"></div><div class="cap-white"></div></div>','<div class="real-capsule"><div class="cap-orange"></div><div class="cap-white"></div></div>','<div class="real-capsule"><div class="cap-red"></div><div class="cap-yellow"></div></div>','<div class="softgel"></div>','<div class="leaf-real"></div>'];el.innerHTML=types[Math.floor(Math.random()*types.length)];el.onclick=()=>el.remove();c.appendChild(el);setTimeout(()=>el.remove(),9000)}
-setInterval(spawnPill,900);
-for(let i=0;i<5;i++) setTimeout(spawnPill,i*400);
-setTimeout(()=>{const p=document.getElementById('livePopup');if(p)p.classList.add('show');setTimeout(()=>p.classList.remove('show'),5000)},4000);
+// ===== PRIVACY FIX: NO localStorage for chat. Fresh chat on every page load / refresh =====
+// Old bad keys removed - so previous users' chats will NOT show again
+try{ localStorage.removeItem('nc_live_session'); localStorage.removeItem('nc_is_live'); }catch(e){}
+let ncOpened = false;
+let ncSessionId = null; // NEW unique session per page load - server creates it on first message
+let ncShownCount = 0;
+let ncPollTimer = null;
+let ncIsLive = false; // DEFAULT = AI ONLY. Agent ONLY after user clicks Talk to Agent
+let ncMyUserId = "{% if user.is_authenticated %}{{ user.id }}{% else %}guest-{{ request.session.session_key|default:'anon' }}{% endif %}-" + Date.now() + "-" + Math.random().toString(36).slice(2,8);
+
+function startFreshChat(){
+  ncSessionId = null;
+  ncShownCount = 0;
+  ncIsLive = false;
+  const box = document.getElementById('nc-chat-messages');
+  if(box) box.innerHTML = '';
+  const btn = document.getElementById('ncTalkAgentBtn');
+  if(btn){ btn.textContent = '🧑‍💼 Talk to Human Agent'; btn.classList.remove('live'); }
+}
+function endNcChat(){
+  // User ends chat - clear everything, next user sees empty chat
+  if(ncPollTimer){ clearInterval(ncPollTimer); ncPollTimer = null; }
+  startFreshChat();
+  document.getElementById('nc-chat-box').style.display = 'none';
+  addNcMsg("Chat cleared. Start a new chat anytime.", 'bot', 'ai');
+  document.getElementById('nc-chat-messages').innerHTML = '';
+}
+setTimeout(() => {
+  if (!ncOpened && !sessionStorage.getItem('nc_greeting_seen')) {
+    document.getElementById('nc-greeting-pill').style.display = 'block';
+    document.getElementById('nc-chat-badge').style.display = 'flex';
+    if (navigator.vibrate) navigator.vibrate(100);
+  }
+}, 3000);
+function closeNcPill() {
+  document.getElementById('nc-greeting-pill').style.display = 'none';
+  sessionStorage.setItem('nc_greeting_seen', '1');
+}
+function openNcChat() {
+  ncOpened = true;
+  document.getElementById('nc-greeting-pill').style.display = 'none';
+  document.getElementById('nc-chat-badge').style.display = 'none';
+  document.getElementById('nc-chat-box').style.display = 'flex';
+  if (document.getElementById('nc-chat-messages').children.length === 0) {
+    addNcMsg("Hello and welcome to NaturesCure. I am your AI Assistant. How may I assist you today?", 'bot', 'ai');
+  }
+}
+function closeNcChat() { document.getElementById('nc-chat-box').style.display = 'none'; }
+function linkifyNc(text) {
+  let escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  let payLink = null;
+  let linkMatch = escaped.match(/https:\/\/checkout\.paystack\.com\/[^\s]+/);
+  if (linkMatch) { payLink = linkMatch[0]; escaped = escaped.replace(payLink, ''); }
+  escaped = escaped.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  if (payLink) { escaped += '<br><a class="nc-pay-btn" href="' + payLink + '" target="_blank" rel="noopener">💳 Pay Now with Paystack →</a>'; }
+  return escaped;
+}
+function addNcMsg(text, who, kind) {
+  if (who === 'bot' && !kind) { kind = ncIsLive ? 'agent' : 'ai'; }
+  const box = document.getElementById('nc-chat-messages');
+  const row = document.createElement('div');
+  row.className = 'nc-msg-row' + (who === 'user' ? ' me' : '');
+  if (who === 'user') {
+    const div = document.createElement('div');
+    div.className = 'nc-msg-user';
+    div.textContent = text;
+    row.appendChild(div);
+  } else {
+    const avatar = document.createElement('div');
+    const label = document.createElement('div');
+    const bubble = document.createElement('div');
+    bubble.className = 'nc-msg-bot';
+    if (kind === 'agent') {
+      avatar.className = 'nc-avatar agent';
+      avatar.textContent = '🧑‍💼';
+      label.className = 'nc-msg-label agent-label';
+      label.textContent = 'Live Agent • NaturesCure';
+      bubble.classList.add('agent-bubble');
+    } else {
+      avatar.className = 'nc-avatar ai';
+      avatar.textContent = '🤖';
+      label.className = 'nc-msg-label ai-label';
+      label.textContent = 'AI Assistant • NaturesCure';
+    }
+    bubble.innerHTML = linkifyNc(text);
+    const col = document.createElement('div');
+    col.style.display = 'flex'; col.style.flexDirection = 'column'; col.style.maxWidth = 'calc(100% - 42px)';
+    col.appendChild(label); col.appendChild(bubble);
+    row.appendChild(avatar); row.appendChild(col);
+  }
+  box.appendChild(row);
+  box.scrollTop = 99999;
+}
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) { cookieValue = decodeURIComponent(cookie.substring(name.length + 1)); break; }
+    }
+  }
+  return cookieValue;
+}
+function startNcPolling() {
+  if (ncPollTimer) return;
+  ncPollTimer = setInterval(pollNcLiveChat, 2000);
+}
+async function pollNcLiveChat() {
+  if (!ncSessionId || !ncIsLive) return;
+  if (document.getElementById('nc-chat-box').style.display === 'none') return;
+  try {
+    const res = await fetch('/chatbot/live-chat/poll/' + ncSessionId + '/');
+    if (!res.ok) return;
+    const data = await res.json();
+    const msgs = data.messages || [];
+    for (let i = ncShownCount; i < msgs.length; i++) {
+      const m = msgs[i];
+      if (m.sender === 'agent' || m.sender === 'system') { addNcMsg(m.message, 'bot', 'agent'); }
+    }
+    if (msgs.length > ncShownCount) { ncShownCount = msgs.length; }
+  } catch(e) {}
+}
+// USER EXPLICITLY ASKS FOR AGENT - ONLY NOW switch to agent
+async function requestAgent(){
+  if(ncIsLive) return;
+  addNcMsg("Talk to agent", 'user');
+  try{
+    const res = await fetch('/chatbot/api/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+      body: JSON.stringify({message: 'Talk to agent', session_id: ncSessionId, client_id: ncMyUserId})
+    });
+    const data = await res.json();
+    if (data.session_id) { ncSessionId = data.session_id; }
+    if (data.reply) { addNcMsg(data.reply, 'bot', 'agent'); }
+    ncIsLive = true;
+    const btn = document.getElementById('ncTalkAgentBtn');
+    if(btn){ btn.textContent = '🟢 Connected to Live Agent'; btn.classList.add('live'); }
+    const r2 = await fetch('/chatbot/live-chat/poll/' + ncSessionId + '/');
+    const d2 = await r2.json();
+    ncShownCount = (d2.messages || []).length;
+    startNcPolling();
+  }catch(e){ addNcMsg("Connecting you to agent...", 'bot', 'agent'); }
+}
+async function sendNcMsg() {
+  const input = document.getElementById('nc-chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  // If user typed "talk to agent" manually, treat as requestAgent
+  if (!ncIsLive && /talk to (a )?agent|human|real person|support/i.test(text)) { input.value=''; await requestAgent(); return; }
+  addNcMsg(text, 'user');
+  input.value = '';
+  try {
+    if (ncIsLive && ncSessionId) {
+      await fetch('/chatbot/live-chat/send-agent/' + ncSessionId + '/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+        body: JSON.stringify({message: text, client_id: ncMyUserId})
+      });
+      const r = await fetch('/chatbot/live-chat/poll/' + ncSessionId + '/');
+      const d = await r.json();
+      ncShownCount = (d.messages || []).length;
+      return;
+    }
+    // DEFAULT: AI ONLY - AI keeps replying until user asks for agent
+    const res = await fetch('/chatbot/api/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+      body: JSON.stringify({message: text, session_id: ncSessionId, client_id: ncMyUserId})
+    });
+    if (!res.ok) { addNcMsg("Error: Server returned " + res.status, 'bot', 'ai'); return; }
+    const data = await res.json();
+    if (data.session_id) { ncSessionId = data.session_id; }
+    if (data.reply) { addNcMsg(data.reply, 'bot', 'ai'); }
+    // NEVER auto-switch to live unless server says is_live AND user asked for agent
+    if (data.is_live && /talk to (a )?agent/i.test(text)) {
+      ncIsLive = true;
+      const r2 = await fetch('/chatbot/live-chat/poll/' + ncSessionId + '/');
+      const d2 = await r2.json();
+      ncShownCount = (d2.messages || []).length;
+      startNcPolling();
+    }
+  } catch(e) {
+    addNcMsg("Sorry, I am having trouble connecting. Please try again.", 'bot', 'ai');
+  }
+}
+// On page load / refresh - FRESH chat, no old history
+startFreshChat();
+// On logout links - clear chat too
+document.addEventListener('click', function(e){
+  const a = e.target.closest && e.target.closest('a[href*="/accounts/logout/"]');
+  if(a){ try{ sessionStorage.clear(); }catch(err){} startFreshChat(); }
+});
 </script>
+
+<script>
+  window.isLoggedIn = {% if user.is_authenticated %}true{% else %}false{% endif %};
+  function toggleAccount(e){
+    if(e) e.stopPropagation();
+    var w=document.getElementById('accountWrap');
+    if(w) w.classList.toggle('open');
+  }
+  document.addEventListener('click', function(e){
+    var w=document.getElementById('accountWrap');
+    if(w && !w.contains(e.target)) w.classList.remove('open');
+  });
+  function applyLanguage(code){
+    var dict = (typeof LANG_TEXT !== 'undefined' ? LANG_TEXT[code] : null) || (typeof LANG_TEXT !== 'undefined' ? LANG_TEXT['EN'] : {});
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var key = el.getAttribute('data-i18n');
+      if(dict[key]) el.innerHTML = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el){
+      var key = el.getAttribute('data-i18n-placeholder');
+      if(dict[key]) el.placeholder = dict[key];
+    });
+    var headerLang = document.getElementById('headerLangLabel');
+    if(headerLang) headerLang.innerText = code;
+    document.documentElement.lang = code.toLowerCase();
+  }
+  function openLangModal(){
+    var m=document.getElementById('langModal'); if(m) m.classList.add('show');
+    var curCode = document.getElementById('headerCountryCode') ? document.getElementById('headerCountryCode').innerText.trim() : 'NG';
+    var curCur = document.getElementById('headerCurrency') ? document.getElementById('headerCurrency').innerText.trim() : 'NGN';
+    var curLang = 'EN'; try{ curLang = localStorage.getItem('nc_lang') || 'EN'; }catch(e){}
+    var ship=document.getElementById('shipToSelect'); if(ship) ship.value=curCode;
+    var cur=document.getElementById('currencySelect'); if(cur) cur.value=curCur;
+    var lg=document.getElementById('langSelect'); if(lg) lg.value=curLang;
+  }
+  function closeLangModal(){ var m=document.getElementById('langModal'); if(m) m.classList.remove('show'); }
+  function onShipToChange(code){
+    var sel=document.getElementById('shipToSelect');
+    var opt=sel.options[sel.selectedIndex];
+    var cur=opt.getAttribute('data-currency');
+    var curSel=document.getElementById('currencySelect');
+    if(cur && curSel) curSel.value=cur;
+  }
+  function getCookie(name){ var v=document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)'); return v ? v.pop() : ''; }
+  function saveLangPref(){
+    var country=document.getElementById('shipToSelect').value;
+    var lang=document.getElementById('langSelect').value;
+    var currency=document.getElementById('currencySelect').value;
+    var flag=document.getElementById('headerFlagImg'); if(flag) flag.src='https://flagcdn.com/w40/'+country.toLowerCase()+'.png';
+    var cc=document.getElementById('headerCountryCode'); if(cc) cc.innerText=country;
+    var cu=document.getElementById('headerCurrency'); if(cu) cu.innerText=currency;
+    try{ localStorage.setItem('nc_country',country); localStorage.setItem('nc_currency',currency); localStorage.setItem('nc_lang',lang); }catch(e){}
+    applyLanguage(lang);
+    fetch('/accounts/set-preference/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body: JSON.stringify({country_code:country, currency:currency, language:lang})}).catch(function(){});
+    closeLangModal();
+  }
+  function setLang(code){ openLangModal(); }
+  function showLoginModal(){ var el=document.getElementById('loginModalTransparent'); if(el) el.classList.add('show'); }
+  function closeLoginModal(){ var el=document.getElementById('loginModalTransparent'); if(el) el.classList.remove('show'); }
+  function openAppDownload(){ var m=document.getElementById('appDownloadModal'); if(m) m.style.display='flex'; }
+  function closeAppDownload(){ var m=document.getElementById('appDownloadModal'); if(m) m.style.display='none'; }
+  function joinAppWaitlist(phone){
+    var msg=document.getElementById('waitlistMsg');
+    if(msg) msg.innerText = 'Thanks! We go notify you for '+phone+' once app launch!';
+    try{ localStorage.setItem('appWaitlist_'+phone, 'yes'); }catch(e){}
+  }
+  function openSpinModal(){
+    if(!window.isLoggedIn){ showLoginModal(); return; }
+    var m = document.getElementById('spinModal');
+    if(!m){ alert('Please login first to spin!'); return; }
+    m.style.display = 'flex';
+  }
+  function closeSpinModal(){
+    var m = document.getElementById('spinModal');
+    if(m) m.style.display = 'none';
+    try{ localStorage.setItem('spinShownToday', new Date().toDateString()); }catch(e){}
+  }
+  var spinning = false; var currentDeg = 0;
+  function spinWheel(){
+    if(spinning) return; spinning = true;
+    var prizes = ['FREE DELIVERY! Code: FREEDEL','10% OFF! Code: CURE10','FREE CONSULTATION! Code: FREECONSULT','₦500 OFF! Code: CURE500','15% OFF GLOW! Code: GLOW15','TRY AGAIN - Spin Again!','FREE VITAMIN C! Code: FREEVITC','20% OFF! Code: CURE20'];
+    var idx = Math.floor(Math.random()*8);
+    var target = 360 - (idx*45 + 22.5);
+    currentDeg += 5*360 + target - (currentDeg % 360);
+    var w = document.getElementById('wheel'); if(w) w.style.transform = 'rotate(' + currentDeg + 'deg)';
+    var r = document.getElementById('spinResult'); if(r) r.innerText = 'Spinning... good luck!';
+    setTimeout(function(){ if(r) r.innerText = 'YOU WIN: ' + prizes[idx]; spinning = false; }, 3300);
+  }
+  function updateBadge(count){
+    var n = Number(count) || 0;
+    document.querySelectorAll('#cartCount, .cart-badge, .cart-count, [data-cart-count]').forEach(function(b){
+      b.textContent = n;
+      b.style.display = 'inline-block';
+    });
+  }
+  function updateCartUI(){
+    fetch('/store/cart-count/').then(function(r){ return r.json(); }).then(function(d){ updateBadge(d.count); }).catch(function(){});
+  }
+  function clearCart(){ updateCartUI(); }
+  function SITE_addToCart(slug, qty, price, name, image, form, flavor, strength, pack){
+    return PD_addToCart(slug, qty || 1, form || '', flavor || '', pack || '');
+  }
+  function addToCart(id, name, price, image, basePrice){
+    return SITE_addToCart(id, 1, price, name, image, '', '', '', '');
+  }
+  function PD_addToCart(productId, qty, size, color, weight){
+    qty = Number(qty) || 1;
+    return fetch('/store/add-to-cart/', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded','X-CSRFToken': getCookie('csrftoken')},
+      body: 'product_id=' + encodeURIComponent(productId) + '&quantity=' + qty + '&size=' + encodeURIComponent(size||'') + '&color=' + encodeURIComponent(color||'') + '&weight=' + encodeURIComponent(weight||'')
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if(d.count !== undefined) updateBadge(d.count); showToast('Added to cart!'); return d; })
+    .catch(function(e){ showToast('Could not add to cart'); });
+  }
+  function openCart(){ window.location.href='/store/cart/'; }
+  function closeCart(){}
+  function changeQty(){}
+  function removeFromCart(){}
+  function goCheckout(){ window.location.href='/store/cart/'; }
+  function claimTip(){ showToast('Tip claimed! Come back tomorrow for new tip'); }
+  function shareTip(){ if(navigator.share){ navigator.share({title:'Natures Cure', text:'Check this health tip', url:window.location.href}); } else { showToast('Link copied! Share am for WhatsApp'); } }
+  var liveTimer = null;
+  function showSearchDrop(){ var d=document.getElementById('searchDrop'); if(d) d.classList.add('show'); }
+  function renderLiveResults(q, results){
+    var liveBox = document.getElementById('liveResults');
+    if(!liveBox) return;
+    if(!results || results.length===0){
+      liveBox.innerHTML='<div class="live-loading">No result for "'+q+'" - <a href="/store/shop/?q='+encodeURIComponent(q)+'">See all</a></div>';
+      return;
+    }
+    var html='<div style="font-size:13px;font-weight:700;margin-bottom:6px">Products</div>';
+    results.forEach(function(p){
+      var url = p.url || ('/store/product/' + (p.slug || '') + '/');
+      var img = p.image || '/static/Natures-cure-logo.jpg';
+      html += '<a class="live-item" href="'+url+'"><img src="'+img+'"><div><b>'+p.name+'</b><span>₦'+p.price+'</span></div></a>';
+    });
+    html += '<a href="/store/shop/?q='+encodeURIComponent(q)+'" style="display:block;text-align:center;padding:10px;font-size:13px;font-weight:700;color:#0A7A42;text-decoration:none">See all results for "'+q+'" <i class="fa-solid fa-arrow-right"></i></a>';
+    liveBox.innerHTML=html;
+  }
+  function liveSearch(q){
+    showSearchDrop();
+    var liveBox = document.getElementById('liveResults');
+    var hist = document.getElementById('historySection');
+    if(!q || q.length < 2){ if(liveBox) liveBox.innerHTML=''; if(hist) hist.style.display='block'; return; }
+    if(hist) hist.style.display='none';
+    if(liveBox) liveBox.innerHTML='<div class="live-loading"><i class="fa-solid fa-spinner fa-spin"></i> Searching...</div>';
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(function(){
+      fetch('/store/api/live-search/?q=' + encodeURIComponent(q))
+        .then(function(r){ if(!r.ok) throw new Error('no api'); return r.json(); })
+        .then(function(data){ renderLiveResults(q, data.results || []); })
+        .catch(function(){ renderLiveResults(q, []); });
+    }, 200);
+  }
+  function goSearch(q){ var inp=document.getElementById('searchInput'); if(inp) inp.value=q; var f=document.getElementById('searchForm'); if(f) f.submit(); }
+  function removeTag(el){ if(el.parentElement) el.parentElement.remove(); }
+  function clearHistory(){ var h=document.getElementById('historyTags'); if(h) h.innerHTML='<span style="font-size:13px;color:#999">No recent searches</span>'; }
+  function switchTab(btn,type){
+    document.querySelectorAll('.discover-tabs button').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    var list=document.getElementById('discoverList');
+    if(!list) return;
+    if(type==='discover'){ list.innerHTML='<a href="/store/shop/?q=Vitamin+C"><i class="fa-solid fa-magnifying-glass"></i> Vitamin C 1000mg</a><a href="/store/shop/?q=Collagen"><i class="fa-solid fa-magnifying-glass"></i> Collagen Peptides</a><a href="/store/shop/?q=Omega+3"><i class="fa-solid fa-magnifying-glass"></i> Omega 3 Fish Oil</a>'; }
+    else { list.innerHTML='<a href="/store/shop/?q=Skin"><i class="fa-solid fa-magnifying-glass"></i> Skin & Beauty</a><a href="/store/shop/?q=Vitamin+D"><i class="fa-solid fa-magnifying-glass"></i> Vitamin D</a><a href="/store/shop/?q=Zinc"><i class="fa-solid fa-magnifying-glass"></i> Zinc</a>'; }
+  }
+  function openCameraSearch(){
+    var m=document.getElementById('cameraModal'); if(m) m.style.display='flex';
+    var r=document.getElementById('cameraResults'); if(r) r.innerHTML='';
+    var h=document.getElementById('cameraHintResults'); if(h) h.innerHTML='';
+    var inp=document.getElementById('cameraHintInput'); if(inp) inp.value='';
+  }
+  function closeCameraSearch(){ var m=document.getElementById('cameraModal'); if(m) m.style.display='none'; }
+  function previewCameraImage(input){
+    if(!input.files || !input.files[0]) return;
+    var file = input.files[0];
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var p=document.getElementById('cameraPreview'); if(p) p.innerHTML = '<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover">';
+      var b=document.getElementById('cameraSearchBtn'); if(b) b.style.display='block';
+    };
+    reader.readAsDataURL(file);
+  }
+  var cameraHintTimer = null;
+  function liveCameraHint(q){
+    var box = document.getElementById('cameraHintResults');
+    if(!box) return;
+    if(!q || q.length < 2){ box.innerHTML=''; return; }
+    clearTimeout(cameraHintTimer);
+    cameraHintTimer = setTimeout(function(){
+      fetch('/store/api/live-search/?q=' + encodeURIComponent(q))
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+          var results = data.results || [];
+          if(results.length===0){ box.innerHTML='<div style="font-size:12px;color:#888;padding:4px">No match for "'+q+'"</div>'; return; }
+          var html='<b style="font-size:12px">From your shop database:</b>';
+          results.slice(0,4).forEach(function(p){
+            var url = p.url || ('/store/product/' + (p.slug || '') + '/');
+            html += '<a class="live-item" href="'+url+'"><img src="'+(p.image || '/static/Natures-cure-logo.jpg')+'"><div><b>'+p.name+'</b><span>₦'+p.price+'</span></div></a>';
+          });
+          box.innerHTML = html;
+        }).catch(function(){});
+    }, 200);
+  }
+  function doImageSearch(){
+    var input = document.getElementById('cameraInput');
+    var hintEl = document.getElementById('cameraHintInput');
+    var hint = hintEl ? hintEl.value.trim() : '';
+    var mainSearch = document.getElementById('searchInput');
+    if(!hint && mainSearch) hint = mainSearch.value.trim();
+    if(!input.files || !input.files[0]){
+      if(hint){
+        fetch('/store/api/live-search/?q=' + encodeURIComponent(hint)).then(function(r){return r.json();}).then(function(data){
+          var box=document.getElementById('cameraResults');
+          var results=data.results||[];
+          if(!results.length){ box.innerHTML='<p style="font-size:13px">No match for "'+hint+'"</p>'; return; }
+          var html='<b style="font-size:13px">Results for "'+hint+'" from database:</b>';
+          results.forEach(function(p){ var url=p.url||('/store/product/'+(p.slug||'')+'/'); html+='<a class="live-item" href="'+url+'"><img src="'+(p.image||'/static/Natures-cure-logo.jpg')+'"><div><b>'+p.name+'</b><span>₦'+p.price+'</span></div></a>'; });
+          box.innerHTML=html;
+        });
+        return;
+      }
+      alert('First upload picture or type product name'); return;
+    }
+    var form = new FormData();
+    form.append('image', input.files[0]);
+    if(hint) form.append('q', hint);
+    var box=document.getElementById('cameraResults');
+    if(box) box.innerHTML = '<div class="live-loading"><i class="fa-solid fa-spinner fa-spin"></i> Searching your database...</div>';
+    fetch('/store/api/image-search/', {
+      method:'POST',
+      headers:{'X-CSRFToken': getCookie('csrftoken')},
+      body: form
+    })
+      .then(function(r){ return r.text(); })
+      .then(function(text){
+        var data = JSON.parse(text);
+        if(!data.results || data.results.length===0){ if(box) box.innerHTML = '<p style="font-size:13px">No match found. <a href="/store/shop/">Go to Shop</a></p>'; return; }
+        var html = '<b style="font-size:13px">Similar products ('+data.results.length+') from your database' + (data.searched ? ' for "'+data.searched+'"' : '') + ':</b>';
+        data.results.slice(0,6).forEach(function(p){
+          var url = p.url || ('/store/product/' + (p.slug || '') + '/');
+          html += '<a class="live-item" href="'+url+'"><img src="'+(p.image || '/static/Natures-cure-logo.jpg')+'"><div><b>'+p.name+'</b><span>₦'+p.price+'</span></div></a>';
+        });
+        if(box) box.innerHTML = html;
+      })
+      .catch(function(e){ if(box) box.innerHTML = '<p style="font-size:13px;color:red">Error: '+e.message+'</p>'; });
+  }
+  var megaCloseTimer = null;
+  function showMegaCat(id, el){
+    document.querySelectorAll('.mega-cat').forEach(function(c){ c.classList.remove('active'); });
+    if(el) el.classList.add('active');
+    document.querySelectorAll('.mega-cat-content').forEach(function(c){ c.style.display='none'; });
+    var box = document.getElementById(id);
+    if(box) box.style.display='block';
+  }
+  function openMega(){ if(megaCloseTimer) clearTimeout(megaCloseTimer); var p=document.getElementById('megaPanel'); if(p) p.classList.add('show'); }
+  function closeMega(){ var p=document.getElementById('megaPanel'); if(p) p.classList.remove('show'); }
+  function closeMegaDelayed(){ if(megaCloseTimer) clearTimeout(megaCloseTimer); megaCloseTimer = setTimeout(function(){ closeMega(); }, 300); }
+  function cancelClose(){ if(megaCloseTimer) clearTimeout(megaCloseTimer); }
+  function toggleMega(){ var p=document.getElementById('megaPanel'); if(!p) return; if(p.classList.contains('show')){ p.classList.remove('show'); } else { openMega(); } }
+  document.addEventListener('click', function(e){
+    var w=document.querySelector('.aliex-search-wrap');
+    if(w && !w.contains(e.target)){ var d=document.getElementById('searchDrop'); if(d) d.classList.remove('show'); }
+    var mw=document.getElementById('megaWrap');
+    if(mw && !mw.contains(e.target)) closeMega();
+  });
+  (function(){
+    var savedLang = 'EN';
+    try{ savedLang = localStorage.getItem('nc_lang') || 'EN'; }catch(e){}
+    applyLanguage(savedLang);
+    updateCartUI();
+    try{ localStorage.removeItem('hmn_cart'); }catch(e){}
+    function showPage(){
+      document.documentElement.style.visibility='visible';
+      document.documentElement.style.opacity='1';
+    }
+    window.addEventListener('load', showPage);
+    setTimeout(showPage, 1500);
+  })();
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    if(!t) return;
+    t.innerText = msg; t.style.display='block';
+    setTimeout(function(){ t.style.display='none'; }, 2000);
+  }
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var links = document.querySelectorAll('div.aliex-nav a');
+  links.forEach(function(l){ l.classList.remove('active'); });
+  var currentTag = new URLSearchParams(window.location.search).get('tag');
+  var currentPath = window.location.pathname;
+  links.forEach(function(link){
+    var h = link.getAttribute('href') || '';
+    if(!h || h === '#') return;
+    var full = new URL(h, window.location.origin);
+    var linkTag = full.searchParams.get('tag');
+    if(currentTag && linkTag && full.pathname === currentPath && linkTag === currentTag) link.classList.add('active');
+    if(!currentTag && !linkTag && full.pathname === currentPath) link.classList.add('active');
+  });
+});
+</script>
+<script src="{% static 'js/main.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

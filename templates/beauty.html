@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Beauty & Personal Care | Natures Cure{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/beauty.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+<div class="nc-green-page">
+
+  <div class="nc-hero">
+    <h1>Glow Naturally</h1>
+    <p>Shop Natures Cure beauty essentials — whitening, body care, shape, hair care, and gummies. Formulated for radiant, healthy skin.</p>
+    <a href="#body-care" class="nc-hero-btn">Shop Best Sellers</a>
+  </div>
+
+  <div class="nc-trust">
+    <span>✓ 100% Original</span><span>✓ Fast Delivery in Lagos &amp; Abuja</span><span>✓ Pay on Delivery</span><span>✓ Trusted by 10,000+ Customers</span>
+  </div>
+
+  <!-- WHITENING & GLOW - FROM DB -->
+  <div class="nc-sec">
+    <div class="nc-sec-head"><h2>Whitening &amp; Glow</h2><p>Brightening supplements, creams, and soaps for a radiant, even skin tone.</p></div>
+    <div class="nc-big-grid">
+      {% for p in whitening %}
+      <div class="nc-big-card">
+        <div class="nc-big-img">
+          {% if p.is_best_seller %}<span class="nc-badge">BEST SELLER</span>{% endif %}
+          {% if p.is_new %}<span class="nc-badge new">NEW</span>{% endif %}
+          <a href="{% url 'product_detail' p.slug %}"><img src="{{ p.image.url }}" alt="{{ p.name }}"></a>
+        </div>
+        <h3><a href="{% url 'product_detail' p.slug %}">{{ p.name }}</a></h3>
+        <div class="nc-rating">★★★★★ <span>({{ p.reviews.count }} reviews)</span></div>
+        <div class="nc-price-row">
+          <p>₦{{ p.price }}</p>
+          <!-- PLUS INSIDE CIRCLE OUTLINE -->
+          <button class="nc-add-btn" data-id="{{ p.id }}" onclick="addToCart({{ p.id }})" title="Add to Cart">+</button>
+        </div>
+      </div>
+      {% empty %}
+      <p>No products in this category yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- BODY CARE - FROM DB -->
+  <div class="nc-sec" id="body-care">
+    <div class="nc-sec-head"><h2>Body Care</h2><p>Exfoliating scrubs, shower gels, and body oils for soft, smooth skin.</p></div>
+    <div class="nc-big-grid">
+      {% for p in body_care %}
+      <div class="nc-big-card">
+        <div class="nc-big-img">
+          {% if p.is_best_seller %}<span class="nc-badge">BEST SELLER</span>{% endif %}
+          <a href="{% url 'product_detail' p.slug %}"><img src="{{ p.image.url }}" alt="{{ p.name }}"></a>
+        </div>
+        <h3><a href="{% url 'product_detail' p.slug %}">{{ p.name }}</a></h3>
+        <div class="nc-rating">★★★★★ <span>({{ p.reviews.count }} reviews)</span></div>
+        <div class="nc-price-row">
+          <p>₦{{ p.price }}</p>
+          <button class="nc-add-btn" data-id="{{ p.id }}" onclick="addToCart({{ p.id }})">+</button>
+        </div>
+      </div>
+      {% empty %}<p>No products in this category yet.</p>{% endfor %}
+    </div>
+  </div>
+
+  <!-- SHAPE & CURVES - FROM DB -->
+  <div class="nc-sec">
+    <div class="nc-sec-head"><h2>Shape &amp; Curves</h2><p>Hip enhancement, slimming, and shaping essentials for your body goals.</p></div>
+    <div class="nc-big-grid">
+      {% for p in shape %}
+      <div class="nc-big-card">
+        <div class="nc-big-img"><a href="{% url 'product_detail' p.slug %}"><img src="{{ p.image.url }}" alt="{{ p.name }}"></a></div>
+        <h3><a href="{% url 'product_detail' p.slug %}">{{ p.name }}</a></h3>
+        <div class="nc-rating">★★★★★ <span>({{ p.reviews.count }} reviews)</span></div>
+        <div class="nc-price-row"><p>₦{{ p.price }}</p><button class="nc-add-btn" onclick="addToCart({{ p.id }})">+</button></div>
+      </div>
+      {% empty %}<p>No products in this category yet.</p>{% endfor %}
+    </div>
+  </div>
+
+  <!-- HAIR CARE - FROM DB -->
+  <div class="nc-sec">
+    <div class="nc-sec-head"><h2>Hair Care</h2><p>Shampoos, oils, and gummies for stronger, healthier hair.</p></div>
+    <div class="nc-big-grid">
+      {% for p in hair %}
+      <div class="nc-big-card">
+        <div class="nc-big-img"><a href="{% url 'product_detail' p.slug %}"><img src="{{ p.image.url }}" alt="{{ p.name }}"></a></div>
+        <h3><a href="{% url 'product_detail' p.slug %}">{{ p.name }}</a></h3>
+        <div class="nc-rating">★★★★★ <span>({{ p.reviews.count }} reviews)</span></div>
+        <div class="nc-price-row"><p>₦{{ p.price }}</p><button class="nc-add-btn" onclick="addToCart({{ p.id }})">+</button></div>
+      </div>
+      {% empty %}<p>No products in this category yet.</p>{% endfor %}
+    </div>
+  </div>
+
+  <!-- GUMMIES - FROM DB -->
+  <div class="nc-sec">
+    <div class="nc-sec-head"><h2>Gummies &amp; Wellness</h2><p>Delicious daily gummies for skin, hair, and overall wellness.</p></div>
+    <div class="nc-big-grid">
+      {% for p in gummies %}
+      <div class="nc-big-card">
+        <div class="nc-big-img"><a href="{% url 'product_detail' p.slug %}"><img src="{{ p.image.url }}" alt="{{ p.name }}"></a></div>
+        <h3><a href="{% url 'product_detail' p.slug %}">{{ p.name }}</a></h3>
+        <div class="nc-rating">★★★★★ <span>({{ p.reviews.count }} reviews)</span></div>
+        <div class="nc-price-row"><p>₦{{ p.price }}</p><button class="nc-add-btn" onclick="addToCart({{ p.id }})">+</button></div>
+      </div>
+      {% empty %}<p>No products in this category yet.</p>{% endfor %}
+    </div>
+  </div>
+
+  <div class="nc-cta">
+    <h2>Not Sure What to Choose?</h2>
+    <p>Chat with our beauty expert on WhatsApp — we will help you pick the right product for your skin and body goals.</p>
+    <a href="https://wa.me/234XXXXXXXXXX?text=Hi%20Natures%20Cure,%20I%20need%20help%20choosing%20a%20beauty%20product">Chat on WhatsApp</a>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+/* ===== FROM LOGIN BASE - APPEND - DO NOT DELETE BASE + HOME CSS ABOVE ===== */
+  *{margin:0; padding:0; box-sizing:border-box}
+  body{margin:0 !important; overflow:hidden}
+  .auth-page{
+    position:relative; width:100vw !important; height:100vh !important;
+    display:flex !important; align-items:center !important; justify-content:center !important;
+    padding:20px; overflow:hidden; background:#000;
+  }
+  .auth-bg{position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; z-index:0}
+  .auth-bg img{
+    position:absolute !important; inset:0 !important;
+    width:100% !important; height:100% !important;
+    object-fit:cover !important; opacity:0; transition:opacity 1.2s ease;
+  }
+  .auth-bg img.active{opacity:1 !important}
+  .auth-overlay{position:absolute; inset:0; background:rgba(0,0,0,0.35); z-index:1}
+
+  /* GLASS CARD - CENTER, WIDE, TRANSPARENT */
+  .auth-box{
+    position:relative; z-index:2; margin:auto !important;
+    background:rgba(255,255,255,0.20) !important;
+    backdrop-filter:blur(16px) !important;
+    -webkit-backdrop-filter:blur(16px) !important;
+    border:1px solid rgba(255,255,255,0.4);
+    width:100% !important; max-width:440px !important;
+    min-width:340px;
+    border-radius:20px; padding:30px 28px;
+    box-shadow:0 20px 50px rgba(0,0,0,.4);
+    color:#fff; text-align:center;
+  }
+  .auth-logo{margin-bottom:16px}
+  .auth-logo img{height:52px; background:#fff; padding:5px; border-radius:10px}
+  .auth-logo b{font-size:19px; display:block; margin-top:6px; color:#fff}
+  .auth-logo small{font-size:10px; letter-spacing:1.5px; color:#FFE27A; font-weight:800}
+  .auth-box form{text-align:left}
+  .auth-box input{
+    width:100% !important; padding:13px !important; margin:8px 0 !important;
+    border:1px solid rgba(255,255,255,0.6); border-radius:10px;
+    background:rgba(255,255,255,0.90) !important; color:#111; font-size:14px;
+  }
+  .auth-box button[type="submit"]{
+    width:100% !important; padding:13px; background:#0A7A42; color:#fff;
+    border:none; border-radius:10px; font-weight:800; margin-top:10px; cursor:pointer; font-size:15px;
+  }
+  .google-btn{display:flex !important; align-items:center; justify-content:center; gap:10px; background:#fff !important; color:#111 !important; border:1px solid #ddd; padding:12px; border-radius:10px; text-decoration:none; font-weight:700; font-size:14px; margin:10px 0}
+  .google-btn img{width:20px; height:20px}
+  .or-divider{display:flex; align-items:center; gap:10px; margin:14px 0 4px; color:#fff; font-size:12px}
+  .or-divider::before,.or-divider::after{content:""; flex:1; height:1px; background:rgba(255,255,255,0.5)}
+  .auth-link{text-align:center; margin-top:14px; font-size:14px; color:#fff}
+  .auth-link a{color:#FFE27A; font-weight:700}
+  .auth-back{text-align:center; display:block; margin-top:12px; font-size:13px; color:#fff; text-decoration:none}
+
+  /* ===== FROM SIGNUP OTP - APPEND - DO NOT DELETE CSS ABOVE ===== */
+  .auth-box{
+    max-height: 92vh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 24px 22px !important;
+    scrollbar-width: thin;
+  }
+  .signup-in-auth{ text-align:center; }
+  .signup-in-auth h2{ margin: 2px 0 4px; color:#fff; font-size:24px; }
+  .signup-in-auth p.sub{ color:#fff; font-size:13px; margin:0 0 14px; opacity:.9; }
+  .signup-in-auth label{ font-size:13px; font-weight:bold; color:#fff; display:block; text-align:left; margin-top:8px; }
+  .signup-in-auth input[type="text"],
+  .signup-in-auth input[type="email"],
+  .signup-in-auth input[type="tel"],
+  .signup-in-auth input[type="password"],
+  .signup-in-auth select{
+    width:100% !important; padding:12px !important; margin:6px 0 10px !important;
+    border:1px solid #ddd; border-radius:10px; box-sizing:border-box;
+    background:#fff !important; color:#111 !important; font-size:14px;
+  }
+  .signup-in-auth .phone-row{ display:flex !important; gap:8px !important; margin:6px 0 10px !important; }
+  .signup-in-auth #phonePrefix{ width:80px !important; min-width:80px !important; flex:none !important; text-align:center; font-weight:bold; background:#F5F5F5 !important; }
+  .signup-in-auth #phoneNumber{ flex:1 !important; min-width:0 !important; }
+  .signup-in-auth .hint{ font-size:12px; color:#fff; margin:-6px 0 10px; text-align:left; opacity:.9; }
+  .signup-in-auth .login-link{ font-size:13px; color:#fff; margin-top:14px; text-align:center; }
+  .signup-in-auth .login-link a{ color:#FFE27A; font-weight:bold; }
+
+  /* PASSWORD EYE + CHECKLIST */
+  .pass-wrap{ position:relative; }
+  .pass-wrap input{ padding-right:44px !important; }
+  .eye-btn{
+    position:absolute; right:8px; top:50%; transform:translateY(-50%);
+    background:none; border:none; cursor:pointer; font-size:18px; padding:4px 6px;
+  }
+  .pass-checklist{
+    background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3);
+    border-radius:10px; padding:10px 12px; margin:-2px 0 12px; text-align:left;
+  }
+  .pass-checklist div{ font-size:12.5px; color:#fff; margin:4px 0; display:flex; gap:8px; align-items:center; }
+  .pass-checklist .box{
+    width:18px; height:18px; min-width:18px; border:2px solid #fff; border-radius:4px;
+    display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; color:#fff;
+  }
+  .pass-checklist .ok .box{ background:#0A7A42; border-color:#0A7A42; color:#fff; }
+  .pass-checklist .ok{ color:#FFE27A; font-weight:700; }
+  #passError{ display:none; background:#FFE6E6; color:#CC0000; padding:10px; border-radius:10px; font-size:13px; font-weight:700; margin-bottom:10px; text-align:center; }
+
+  /* NEW: ERROR BOX FOR ACCOUNT ALREADY EXISTS */
+  .error-box{
+    background:#FFE6E6; color:#CC0000; padding:12px; border-radius:10px;
+    font-size:13.5px; font-weight:700; margin-bottom:12px; text-align:center; line-height:1.5;
+  }
+  .exists-login-btn{
+    display:block; background:#FFE27A; color:#111; text-decoration:none;
+    padding:13px; border-radius:10px; font-weight:900; font-size:15px; margin-bottom:14px; text-align:center;
+  }
+  /* ===== FROM LOGIN EMAIL - APPEND - DO NOT DELETE CSS ABOVE ===== */
+.login-wrap{max-width:460px;margin:50px auto;padding:30px;background:#fff;border:1px solid #EDEDED;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.login-wrap h2{font-size:26px;text-align:center}
+.login-wrap p{text-align:center;color:#666;font-size:14px;margin:8px 0 20px}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;background:#fff;border:1px solid #DDD;border-radius:12px;font-weight:700;cursor:pointer;text-decoration:none;color:#111;font-size:15px}
+.google-btn img{width:22px;height:22px}
+.google-btn:hover{border-color:#0A7A42;background:#F0FFF4}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:#999;font-size:12px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:#EEE}
+.login-wrap input{width:100%;padding:13px;margin:8px 0;border:1px solid #DDD;border-radius:12px}
+.login-wrap .btn-green{width:100%;padding:13px;background:#0A7A42;color:#fff;border:none;border-radius:12px;font-weight:800;cursor:pointer;margin-top:10px}
+/* RED ERROR */
+.error-box{background:#FFE6E6;color:#CC0000;border:1px solid #FF9999;padding:12px;border-radius:12px;margin-bottom:12px;font-weight:700;font-size:14px;text-align:center}
+.field-error{color:#CC0000;font-size:13px;margin:-2px 0 8px;font-weight:600;text-align:left}
+.login-wrap input.input-error{border-color:#CC0000;background:#FFF5F5}

@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+<title>Chat with {{ session.customer_name }}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0}
+.header{background:#0f5132;color:#fff;padding:12px 15px;display:flex;align-items:center;gap:10px}
+.header img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff}
+.header a{color:#fff;margin-left:auto;text-decoration:none;background:#198754;padding:7px 12px;border-radius:6px}
+.chat{max-width:700px;margin:0 auto;padding:15px;padding-bottom:90px}
+.msg{max-width:75%;padding:10px 14px;border-radius:12px;margin:8px 0;white-space:pre-wrap}
+.customer{background:#fff;align-self:flex-start}
+.agent{background:#0f5132;color:#fff;margin-left:auto}
+.system{background:#fff3cd;text-align:center;margin:10px auto;font-size:13px;max-width:90%}
+.time{font-size:11px;opacity:.7;display:block;margin-top:4px}
+.box{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px;display:flex;gap:8px;box-shadow:0 -2px 10px rgba(0,0,0,.1)}
+.box input{flex:1;padding:12px;border:1px solid #ddd;border-radius:8px}
+.box button{background:#0f5132;color:#fff;border:none;padding:12px 18px;border-radius:8px;cursor:pointer}
+.endbtn{background:#dc3545!important}
+</style>
+</head>
+<body>
+<div class="header">
+{% if profile.avatar %}<img src="{{ profile.avatar.url }}">{% else %}<img src="https://ui-avatars.com/api/?name={{ profile.display_name }}&background=198754&color=fff">{% endif %}
+<div><b>{{ session.customer_name }}</b><br><small>📞 {{ session.phone }} | {{ session.status }}</small></div>
+<a href="{% url 'agent_dashboard' %}">← Back</a>
+</div>
+
+<div class="chat" id="chatBox">
+{% for m in messages %}
+<div class="msg {{ m.sender }}">{{ m.message }}<span class="time">{{ m.created_at|date:"H:i" }} - {{ m.sender }}</span></div>
+{% endfor %}
+</div>
+
+<div class="box">
+<input id="msgInput" placeholder="Type reply to {{ session.customer_name }}..." onkeypress="if(event.key==='Enter') sendMsg()">
+<button onclick="sendMsg()">Send</button>
+<button class="endbtn" onclick="endChat()">End Chat</button>
+</div>
+
+<script>
+function getCookie(name){let v=document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)');return v?v.pop():'';}
+function sendMsg(){
+  let inp=document.getElementById('msgInput');
+  let text=inp.value.trim();
+  if(!text) return;
+  fetch("{% url 'agent_send' session.id %}",{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},body:JSON.stringify({message:text})})
+  .then(()=>{inp.value=''; loadMsgs();});
+}
+function endChat(){
+  if(!confirm('End this chat? Customer will return to AI.')) return;
+  fetch("{% url 'agent_end_chat' session.id %}",{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},body:JSON.stringify({})})
+  .then(()=>{alert('Chat ended'); window.location.href="{% url 'agent_dashboard' %}";});
+}
+function loadMsgs(){
+  fetch("{% url 'live_chat_poll' session.id %}")
+  .then(r=>r.json())
+  .then(d=>{
+    let box=document.getElementById('chatBox');
+    box.innerHTML='';
+    d.messages.forEach(m=>{
+      let div=document.createElement('div');
+      div.className='msg '+m.sender;
+      div.innerHTML=m.message+'<span class="time">'+m.time+' - '+m.sender+'</span>';
+      box.appendChild(div);
+    });
+    window.scrollTo(0,document.body.scrollHeight);
+  });
+}
+setInterval(loadMsgs, 3000);
+window.scrollTo(0,document.body.scrollHeight);
+</script>
+</body>
+</html>

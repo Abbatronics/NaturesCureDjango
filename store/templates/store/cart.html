@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="ax-wrap">
+  <div class="ax-left">
+    <h2 style="margin:0">Cart (<span id="AX_count">0</span>)</h2>
+    <div class="ax-sale"><span>🔥 Sale Ends: <span id="AX_saleEnd">...</span></span><span>›</span></div>
+    <div id="AX_items"></div>
+    <div id="AX_empty" style="display:none;text-align:center;padding:50px;background:#fff;border-radius:10px;border:1px solid #eee">
+      <div style="font-size:50px">🛒</div><h3>Your cart is empty</h3><a href="/store/" style="background:#E00;color:#fff;padding:10px 20px;border-radius:20px;text-decoration:none;display:inline-block;margin-top:10px;font-weight:700">Continue Shopping</a>
+    </div>
+  </div>
+  <div class="ax-right">
+    <h3 style="margin:0 0 12px">Summary</h3>
+    <div class="ax-row"><span>Items total</span><span>₦<span id="AX_itemsTotal">0</span></span></div>
+    <div class="ax-row"><span>Items discount</span><span style="color:#E00">- ₦<span id="AX_discount">0</span></span></div>
+    <div class="ax-row"><span>Subtotal</span><b>₦<span id="AX_sub">0</span></b></div>
+
+    <!-- ===== DELIVERY - FETCHED FROM PRODUCT PAGE, NO SELECT AGAIN ===== -->
+    <div style="background:#F8F9FA;border:1px solid #eee;border-radius:8px;padding:10px 12px;margin:8px 0">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:13px"><b>Delivery to:</b> <span id="AX_stateLabel">Kano</span> - <span id="AX_lgaLabel">Kano Municipal</span></span>
+        <span onclick="AX_toggleChange()" id="AX_changeBtn" style="color:#0A7A42;font-weight:800;font-size:12px;cursor:pointer">Change ›</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px"><span>Shipping</span><span>₦<span id="AX_ship">0</span></span></div>
+      <div id="AX_shipNote" style="font-size:12px;color:#666;margin-top:4px"></div>
+      <!-- Hidden - only shows if user clicks Change -->
+      <div id="AX_changeBox" style="display:none;margin-top:8px">
+        <select id="AX_state" onchange="AX_onStateChange()" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:6px;margin:4px 0"></select>
+        <select id="AX_lga" onchange="AX_calcTotals()" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:6px;margin:4px 0"></select>
+        <button onclick="AX_toggleChange()" style="width:100%;background:#111;color:#fff;border:none;padding:9px;border-radius:6px;font-weight:700;cursor:pointer;margin-top:4px">Done</button>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:#666">Delivery: <span id="AX_date">...</span></div>
+    <div class="ax-row"><span>Extra discounts</span><span>- ₦<span id="AX_extra">0</span></span></div>
+    <div style="margin:12px 0 4px">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px">🎟️ Have a coupon code?</div>
+      <div style="display:flex;gap:6px">
+        <input id="AX_couponInput" placeholder="Enter coupon e.g CURE10" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px;text-transform:uppercase;min-width:0">
+        <button onclick="AX_applyCoupon()" style="background:#0A7A42;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:800;cursor:pointer">Apply</button>
+      </div>
+      <div id="AX_couponMsg" style="font-size:12px;margin-top:6px"></div>
+      <div id="AX_couponApplied" style="display:none;font-size:13px;background:#F0FFF4;border:1px solid #C8F0D6;padding:8px 10px;border-radius:8px;margin-top:6px">
+        ✅ Coupon <b id="AX_couponCodeLabel"></b> applied — You save ₦<span id="AX_couponSave">0</span>
+        <span onclick="AX_removeCoupon()" style="float:right;color:#E00;cursor:pointer;font-weight:800">✕ Remove</span>
+      </div>
+    </div>
+    <div class="ax-row" id="AX_couponRow" style="display:none"><span>Coupon discount (<span id="AX_couponRowCode"></span>)</span><span style="color:#0A7A42">- ₦<span id="AX_couponDiscount">0</span></span></div>
+    <div class="ax-row total"><span>Estimated total</span><span>₦<span id="AX_total">0</span></span></div>
+    <button class="ax-checkout" onclick="AX_checkout()">Checkout (<span id="AX_checkoutCount">0</span>)</button>
+    <p onclick="AX_clear()" style="text-align:center;color:#888;font-size:12px;cursor:pointer;margin-top:12px">Clear cart</p>
+  </div>
+</div>
+
+<div class="love-wrap">
+  <h3 style="margin:0">More to love</h3>
+  <div class="love-grid">
+    {% for p in more_to_love %}
+    <a href="/store/product/{{ p.slug }}/" class="love-card" onclick="if(event.target.closest('.love-btn')){event.preventDefault();return false;}">
+      <img src="{% if p.image %}{{ p.image.url }}{% else %}/static/no-image.png{% endif %}">
+      <div class="lp">
+        <h4>{{ p.name }}</h4>
+        <div><span class="love-price">₦{{ p.price|floatformat:0 }}</span>
+          {% if p.old_price %}<s>₦{{ p.old_price|floatformat:0 }}</s>{% endif %}
+          <button type="button" class="love-btn" onclick="event.preventDefault(); event.stopPropagation(); LOVE_add('{{ p.slug }}'); return false;">🛒</button>
+        </div>
+        {% if p.review_count > 0 %}
+        <div style="font-size:11px;color:#666;margin-top:3px"><span style="color:#F68B1E">{{ p.stars_display }}</span> {{ p.avg_rating }} | {{ p.review_count }} review{% if p.review_count != 1 %}s{% endif %}</div>
+        {% else %}
+        <div style="font-size:11px;color:#999;margin-top:3px">☆☆☆☆☆ No reviews yet</div>
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+<div id="AX_toast"></div>
+
+<script>
+/* ===== SHIPPING: SAME PRICES AS PRODUCT PAGE ===== */
+var AX_NG = {
+"Kano":{base:2000,lgas:["Ajingi:2","Albasu:2","Bagwai:2","Bebeji:2","Bichi:2","Bunkure:2","Dala:0","Dambatta:2","Dawakin Kudu:1","Dawakin Tofa:1","Doguwa:2","Fagge:0","Gabasawa:2","Garko:2","Garun Mallam:1","Gaya:2","Gezawa:1","Gwale:0","Gwarzo:2","Kabo:2","Kano Municipal:0","Karaye:2","Kibiya:2","Kiru:2","Kumbotso:1","Kunchi:2","Kura:1","Madobi:1","Makoda:2","Minjibir:1","Nasarawa:0","Rano:2","Rimin Gado:1","Rogo:2","Shanono:2","Sumaila:2","Takai:2","Tarauni:0","Tofa:1","Tsanyawa:2","Tudun Wada:2","Ungogo:1","Warawa:2","Wudil:2"]},
+"Jigawa":{base:3000,lgas:["Auyo:2","Babura:1","Biriniwa:2","Birnin Kudu:0","Buji:1","Dutse:0","Gagarawa:2","Garki:1","Gumel:0","Guri:2","Gwaram:1","Gwiwa:2","Hadejia:0","Jahun:1","Kafin Hausa:1","Kaugama:2","Kazaure:0","Kiri Kasama:2","Kiyawa:1","Maigatari:2","Malam Madori:2","Miga:1","Ringim:1","Roni:2","Sule Tankarkar:2","Taura:1","Yankwashi:2"]},
+"Katsina":{base:3000,lgas:["Bakori:1","Batagarawa:1","Batsari:2","Baure:2","Bindawa:1","Charanchi:1","Dandume:2","Danja:2","Dan Musa:2","Daura:0","Dutsi:2","Dutsin-Ma:0","Faskari:2","Funtua:0","Ingawa:1","Jibia:1","Kafur:1","Kaita:1","Kankara:2","Kankia:1","Katsina:0","Kurfi:1","Kusada:1","Mai'Adua:2","Malumfashi:0","Mani:1","Mashi:1","Matazu:1","Musawa:1","Rimi:1","Sabuwa:2","Safana:1","Sandamu:2","Zango:2"]},
+"Kaduna":{base:3000,lgas:["Birnin Gwari:2","Chikun:1","Giwa:1","Igabi:1","Ikara:2","Jaba:2","Jema'a:0","Kachia:1","Kaduna North:0","Kaduna South:0","Kagarko:2","Kajuru:1","Kaura:2","Kauru:2","Kubau:2","Kudan:1","Lere:2","Makarfi:1","Sabon Gari:0","Sanga:2","Soba:1","Zangon Kataf:1","Zaria:0"]},
+"Bauchi":{base:3000,lgas:["Alkaleri:1","Bauchi:0","Bogoro:2","Damban:2","Darazo:1","Dass:2","Gamawa:2","Ganjuwa:1","Giade:2","Itas/Gadau:2","Jama'are:1","Katagum:0","Kirfi:1","Misau:0","Ningi:1","Shira:1","Tafawa Balewa:0","Toro:1","Warji:2","Zaki:2"]},
+"Sokoto":{base:4000,lgas:["Binji:1","Bodinga:1","Dange Shuni:1","Gada:2","Goronyo:1","Gudu:2","Gwadabawa:1","Illela:2","Isa:2","Kebbe:2","Kware:1","Rabah:2","Sabon Birni:2","Shagari:1","Silame:1","Sokoto North:0","Sokoto South:0","Tambuwal:0","Tangaza:2","Tureta:1","Wamako:0","Wurno:1","Yabo:1"]},
+"Zamfara":{base:4000,lgas:["Anka:1","Bakura:1","Birnin Magaji:1","Bukkuyum:2","Bungudu:0","Chafe:1","Gummi:1","Gusau:0","Kaura Namoda:0","Maradun:1","Maru:1","Shinkafi:2","Talata Mafara:0","Zurmi:2"]},
+"Kebbi":{base:4000,lgas:["Aleiro:1","Arewa Dandi:2","Argungu:0","Augie:1","Bagudo:2","Birnin Kebbi:0","Bunza:1","Dandi:2","Fakai:2","Gwandu:1","Jega:0","Kalgo:1","Koko/Besse:2","Maiyama:1","Ngaski:2","Sakaba:2","Shanga:2","Suru:1","Wasagu/Danko:2","Yauri:0","Zuru:1"]},
+"Borno":{base:4000,lgas:["Abadam:2","Askira/Uba:2","Bama:1","Bayo:2","Biu:0","Chibok:2","Damboa:1","Dikwa:1","Gubio:2","Guzamala:2","Gwoza:1","Hawul:2","Jere:0","Kaga:1","Kala/Balge:2","Konduga:1","Kukawa:2","Kwaya Kusar:2","Mafa:1","Magumeri:1","Maiduguri:0","Marte:2","Mobbar:2","Monguno:1","Ngala:2","Nganzai:2","Shani:2"]},
+"Yobe":{base:4000,lgas:["Bade:1","Bursari:2","Damaturu:0","Fika:1","Fune:1","Geidam:1","Gujba:1","Gulani:2","Jakusko:1","Karasuwa:2","Machina:2","Nangere:1","Nguru:0","Potiskum:0","Tarmuwa:2","Yunusari:2","Yusufari:2"]},
+"Gombe":{base:4000,lgas:["Akko:1","Balanga:1","Billiri:1","Dukku:1","Funakaye:1","Gombe:0","Kaltungo:1","Kwami:1","Nafada:2","Shongom:1","Yamaltu/Deba:0"]},
+"Adamawa":{base:4000,lgas:["Demsa:1","Fufore:1","Ganye:1","Girei:1","Gombi:1","Guyuk:2","Hong:1","Jada:2","Lamurde:2","Madagali:2","Maiha:2","Mayo Belwa:1","Michika:1","Mubi North:0","Mubi South:0","Numan:0","Shelleng:2","Song:1","Toungo:2","Yola North:0","Yola South:0"]},
+"Taraba":{base:4000,lgas:["Ardo Kola:1","Bali:1","Donga:2","Gashaka:2","Gassol:1","Ibi:2","Jalingo:0","Karim Lamido:1","Kurmi:2","Lau:1","Sardauna:1","Takum:1","Ussa:2","Wukari:0","Yorro:1","Zing:1"]},
+"Plateau":{base:4000,lgas:["Barkin Ladi:1","Bassa:1","Bokkos:1","Jos East:1","Jos North:0","Jos South:0","Kanam:2","Kanke:1","Langtang North:1","Langtang South:2","Mangu:0","Mikang:2","Pankshin:0","Qua'an Pan:2","Riyom:1","Shendam:0","Wase:1"]},
+"Nasarawa":{base:4000,lgas:["Akwanga:0","Awe:2","Doma:1","Karu:0","Keana:1","Keffi:0","Kokona:1","Lafia:0","Nasarawa:0","Nasarawa Eggon:1","Obi:1","Toto:2","Wamba:2"]},
+"Niger":{base:4000,lgas:["Agaie:1","Agwara:2","Bida:0","Borgu:2","Bosso:1","Chanchaga:0","Edati:2","Gbako:1","Gurara:1","Katcha:1","Kontagora:0","Lapai:0","Lavun:1","Magama:2","Mariga:2","Mashegu:2","Mokwa:1","Munya:2","Paikoro:1","Rafi:1","Rijau:2","Shiroro:1","Suleja:0","Tafa:1","Wushishi:1"]},
+"FCT - Abuja":{base:5000,lgas:["Abaji:2","Bwari:1","Gwagwalada:0","Kuje:1","Kwali:2","Municipal Area Council:0"]},
+"Kwara":{base:5000,lgas:["Asa:1","Baruten:2","Edu:2","Ekiti:2","Ifelodun:1","Ilorin East:0","Ilorin South:0","Ilorin West:0","Irepodun:1","Isin:2","Kaiama:2","Moro:1","Offa:0","Oke Ero:2","Oyun:1","Pategi:1"]},
+"Kogi":{base:5000,lgas:["Adavi:1","Ajaokuta:0","Ankpa:0","Bassa:2","Dekina:1","Ibaji:2","Idah:0","Igalamela-Odolu:2","Ijumu:1","Kabba/Bunu:0","Kogi:1","Lokoja:0","Mopa-Muro:1","Ofu:1","Ogori/Magongo:1","Okehi:1","Okene:0","Olamaboro:1","Omala:2","Yagba East:1","Yagba West:2"]},
+"Benue":{base:5000,lgas:["Ado:2","Agatu:2","Apa:2","Buruku:1","Gboko:0","Guma:1","Gwer East:1","Gwer West:1","Katsina-Ala:0","Konshisha:1","Kwande:1","Logo:2","Makurdi:0","Obi:2","Ogbadibo:2","Ohimini:2","Oju:1","Okpokwu:1","Otukpo:0","Tarka:1","Ukum:1","Ushongo:1","Vandeikya:1"]},
+"Lagos":{base:5000,lgas:["Agege:0","Ajeromi-Ifelodun:0","Alimosho:0","Amuwo-Odofin:0","Apapa:0","Badagry:1","Epe:2","Eti Osa:0","Ibeju-Lekki:1","Ifako-Ijaiye:0","Ikeja:0","Ikorodu:1","Kosofe:0","Lagos Island:0","Lagos Mainland:0","Mushin:0","Ojo:1","Oshodi-Isolo:0","Shomolu:0","Surulere:0"]},
+"Oyo":{base:5000,lgas:["Afijio:1","Akinyele:1","Atiba:0","Atisbo:2","Egbeda:1","Ibadan North:0","Ibadan North-East:0","Ibadan North-West:0","Ibadan South-East:0","Ibadan South-West:0","Ibarapa Central:1","Ibarapa East:1","Ibarapa North:2","Ido:1","Irepo:2","Iseyin:0","Itesiwaju:2","Iwajowa:2","Kajola:1","Lagelu:1","Ogbomosho North:0","Ogbomosho South:0","Ogo Oluwa:2","Olorunsogo:2","Ona Ara:1","Oorelope:2","Ori Ire:2","Oyo:0","Oyo East:1","Saki East:2","Saki West:1","Surulere:1"]},
+"Ogun":{base:5000,lgas:["Abeokuta North:0","Abeokuta South:0","Ado-Odo/Ota:0","Egbado North:1","Egbado South:1","Ewekoro:1","Ifo:0","Ijebu East:1","Ijebu North:0","Ijebu North East:1","Ijebu Ode:0","Ikenne:1","Imeko Afon:2","Ipokia:2","Obafemi Owode:1","Odeda:1","Odogbolu:1","Ogun Waterside:2","Remo North:1","Sagamu:0"]},
+"Osun":{base:5000,lgas:["Atakunmosa East:2","Atakunmosa West:1","Ayedaade:1","Ayedire:1","Boluwaduro:2","Boripe:1","Ede North:0","Ede South:1","Egbedore:1","Ejigbo:1","Ife Central:0","Ife East:1","Ife North:1","Ife South:2","Ifedayo:2","Ifelodun:1","Ila:1","Ilesa East:0","Ilesa West:0","Irepodun:1","Irewole:1","Isokan:1","Iwo:0","Obokun:1","Odo Otin:1","Ola Oluwa:2","Olorunda:0","Oriade:1","Orolu:1","Osogbo:0"]},
+"Ondo":{base:5000,lgas:["Akoko North-East:1","Akoko North-West:1","Akoko South-East:2","Akoko South-West:0","Akure North:1","Akure South:0","Ese Odo:2","Idanre:1","Ifedore:1","Ilaje:2","Ile Oluji/Okeigbo:1","Irele:2","Odigbo:1","Okitipupa:0","Ondo East:1","Ondo West:0","Ose:2","Owo:0"]},
+"Ekiti":{base:5000,lgas:["Ado Ekiti:0","Efon:1","Ekiti East:1","Ekiti South-West:1","Ekiti West:1","Emure:1","Gbonyin:1","Ido Osi:0","Ijero:0","Ikere:0","Ikole:0","Ilejemeje:2","Irepodun/Ifelodun:1","Ise/Orun:1","Moba:1","Oye:1"]},
+"Enugu":{base:5000,lgas:["Aninri:1","Awgu:1","Enugu East:0","Enugu North:0","Enugu South:0","Ezeagu:1","Igbo Etiti:1","Igbo Eze North:1","Igbo Eze South:2","Isi Uzo:2","Nkanu East:1","Nkanu West:1","Nsukka:0","Oji River:1","Udenu:1","Udi:0","Uzo-Uwani:2"]},
+"Anambra":{base:5000,lgas:["Aguata:0","Anambra East:1","Anambra West:2","Anaocha:1","Awka North:1","Awka South:0","Ayamelum:2","Dunukofia:1","Ekwusigo:1","Idemili North:0","Idemili South:1","Ihiala:1","Njikoka:1","Nnewi North:0","Nnewi South:1","Ogbaru:1","Onitsha North:0","Onitsha South:0","Orumba North:1","Orumba South:1","Oyi:1"]},
+"Imo":{base:5000,lgas:["Aboh Mbaise:1","Ahiazu Mbaise:1","Ehime Mbano:1","Ezinihitte:1","Ideato North:1","Ideato South:2","Ihitte/Uboma:2","Ikeduru:1","Isiala Mbano:1","Isu:2","Mbaitoli:1","Ngor Okpala:1","Njaba:1","Nkwerre:1","Nwangele:1","Obowo:1","Oguta:1","Ohaji/Egbema:2","Okigwe:0","Onuimo:2","Orlu:0","Orsu:2","Oru East:1","Oru West:1","Owerri Municipal:0","Owerri North:0","Owerri West:0"]},
+"Abia":{base:5000,lgas:["Aba North:0","Aba South:0","Arochukwu:2","Bende:1","Ikwuano:1","Isiala Ngwa North:1","Isiala Ngwa South:1","Isuikwuato:2","Obi Ngwa:1","Ohafia:1","Osisioma:0","Ugwunagbo:1","Ukwa East:2","Ukwa West:1","Umuahia North:0","Umuahia South:0","Umu Nneochi:2"]},
+"Ebonyi":{base:5000,lgas:["Abakaliki:0","Afikpo North:0","Afikpo South:1","Ebonyi:1","Ezza North:1","Ezza South:1","Ikwo:1","Ishielu:1","Ivo:2","Izzi:1","Ohaozara:1","Ohaukwu:1","Onicha:1"]},
+"Delta":{base:5000,lgas:["Aniocha North:1","Aniocha South:1","Bomadi:2","Burutu:2","Ethiope East:1","Ethiope West:1","Ika North East:1","Ika South:1","Isoko North:1","Isoko South:1","Ndokwa East:2","Ndokwa West:1","Okpe:1","Oshimili North:0","Oshimili South:0","Patani:2","Sapele:0","Udu:1","Ughelli North:0","Ughelli South:1","Ukwuani:1","Uvwie:0","Warri North:1","Warri South:0","Warri South West:2"]},
+"Edo":{base:5000,lgas:["Akoko-Edo:2","Egor:0","Esan Central:1","Esan North-East:1","Esan South-East:2","Esan West:1","Etsako Central:1","Etsako East:1","Etsako West:0","Igueben:1","Ikpoba Okha:0","Oredo:0","Orhionmwon:1","Ovia North-East:1","Ovia South-West:2","Owan East:2","Owan West:2","Uhunmwonde:1"]},
+"Rivers":{base:5000,lgas:["Abua/Odual:2","Ahoada East:1","Ahoada West:2","Akuku-Toru:2","Andoni:2","Asari-Toru:1","Bonny:2","Degema:2","Eleme:1","Emohua:1","Etche:1","Gokana:1","Ikwerre:1","Khana:1","Obio/Akpor:0","Ogba/Egbema/Ndoni:1","Ogu/Bolo:2","Okrika:1","Omuma:2","Opobo/Nkoro:2","Oyigbo:1","Port Harcourt:0","Tai:1"]},
+"Cross River":{base:5000,lgas:["Abi:2","Akamkpa:1","Akpabuyo:1","Bakassi:2","Bekwarra:2","Biase:2","Boki:2","Calabar Municipal:0","Calabar South:0","Etung:2","Ikom:1","Obanliku:2","Obubra:1","Obudu:1","Odukpani:1","Ogoja:0","Yakuur:1","Yala:1"]},
+"Akwa Ibom":{base:5000,lgas:["Abak:1","Eastern Obolo:2","Eket:0","Esit Eket:1","Essien Udim:1","Etim Ekpo:2","Etinan:1","Ibeno:2","Ibesikpo Asutan:1","Ibiono-Ibom:1","Ika:2","Ikono:1","Ikot Abasi:0","Ikot Ekpene:0","Ini:2","Itu:1","Mbo:2","Mkpat-Enin:1","Nsit Atai:1","Nsit Ibom:1","Nsit Ubium:1","Obot Akara:2","Okobo:1","Onna:1","Oron:0","Oruk Anam:1","Udung-Uko:2","Ukanafun:1","Uruan:1","Urue-Offong/Oruko:2","Uyo:0"]},
+"Bayelsa":{base:5000,lgas:["Brass:2","Ekeremor:2","Kolokuma/Opokuma:1","Nembe:1","Ogbia:1","Sagbama:1","Southern Ijaw:2","Yenagoa:0"]}
+};
+var AX_DAYS = {"Kano":[1,2],"Jigawa":[2,3],"Katsina":[2,3],"Kaduna":[2,3],"Bauchi":[2,4],"Sokoto":[3,5],"Zamfara":[3,5],"Kebbi":[3,5],"Borno":[3,6],"Yobe":[3,6],"Gombe":[3,5],"Adamawa":[3,6],"Taraba":[3,6],"Plateau":[3,5],"Nasarawa":[3,5],"Niger":[3,5],"FCT - Abuja":[3,5],"Kwara":[3,5],"Kogi":[3,5],"Benue":[3,6],"Lagos":[3,5],"Oyo":[3,5],"Ogun":[3,5],"Osun":[3,5],"Ondo":[3,6],"Ekiti":[3,5],"Enugu":[4,6],"Anambra":[4,6],"Imo":[4,6],"Abia":[4,6],"Ebonyi":[4,6],"Delta":[3,5],"Edo":[3,5],"Rivers":[3,6],"Cross River":[4,7],"Akwa Ibom":[4,7],"Bayelsa":[4,7]};
+var AX_FREE_LIMIT = 50000;
+var AX_CART = [];
+var AX_coupon = null;
+/* ===== FETCH FROM PRODUCT PAGE ===== */
+function AX_getSaved(){
+  var s="Kano", l="Kano Municipal", t=0;
+  try{
+    var ls=localStorage.getItem('PD_ship_state'); if(ls && AX_NG[ls]) s=ls;
+    var ll=localStorage.getItem('PD_ship_lga'); if(ll) l=ll;
+    var tt=localStorage.getItem('PD_ship_tier'); if(tt!==null) t=Number(tt)||0;
+  }catch(e){}
+  // Also check cart items saved from product page - first item wins
+  try{
+    var c=JSON.parse(localStorage.getItem('hmn_cart')||'[]');
+    if(c.length && c[0].state && AX_NG[c[0].state]){ s=c[0].state; if(c[0].lga) l=c[0].lga; }
+  }catch(e){}
+  return {state:s, lga:l, tier:t};
+}
+var AX_saved = AX_getSaved();
+var AX_shipState = AX_saved.state;
+var AX_shipLGA = AX_saved.lga;
+var AX_shipTier = AX_saved.tier;
+var AX_shipCost = 2000;
+function AX_toast(m){ var t=document.getElementById('AX_toast'); t.innerText='✓ '+m; t.style.display='block'; setTimeout(function(){ t.style.display='none'; },2000); }
+function AX_fmt(d){ var m=["Jan.","Feb.","Mar.","Apr.","May","Jun.","Jul.","Aug.","Sep.","Oct.","Nov.","Dec."]; return m[d.getMonth()]+" "+d.getDate(); }
+(function(){ var d=new Date(); d.setDate(d.getDate()+3); document.getElementById('AX_saleEnd').innerText = AX_fmt(d) + ', 08:59 (GMT+1)'; })();
+function getCookie(name){ var v=document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)'); return v?v.pop():''; }
+function AX_totalQty(){ return AX_CART.reduce(function(a,i){ return a + (Number(i.qty)||0); }, 0); }
+function AX_escape(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function AX_qtyExtra(qty){ if(qty>=21) return 2000; if(qty>=6) return 1000; return 0; }
+function AX_calcShip(sub){
+  if(!sub || sub<=0) return 0;
+  if(sub>=AX_FREE_LIMIT) return 0;
+  var st=AX_NG[AX_shipState]; if(!st) return 5000;
+  return st.base + (AX_shipTier*1000) + AX_qtyExtra(AX_totalQty());
+}
+function AX_toggleChange(){
+  var box=document.getElementById('AX_changeBox'); var btn=document.getElementById('AX_changeBtn');
+  if(!box) return;
+  var show = box.style.display==='none';
+  box.style.display = show ? 'block' : 'none';
+  if(btn) btn.innerText = show ? 'Hide ✕' : 'Change ›';
+  if(show) AX_fillStatesForChange();
+}
+function AX_fillStatesForChange(){
+  var sel=document.getElementById('AX_state'); if(!sel) return;
+  sel.innerHTML="";
+  Object.keys(AX_NG).forEach(function(s){ var o=document.createElement('option'); o.value=s; o.text=s; if(s===AX_shipState) o.selected=true; sel.appendChild(o); });
+  AX_fillLGAsForChange();
+}
+function AX_fillLGAsForChange(){
+  var sel=document.getElementById('AX_lga'); if(!sel) return;
+  var st=AX_NG[AX_shipState]; sel.innerHTML="";
+  if(!st) return;
+  st.lgas.forEach(function(item){
+    var p=item.split(':'); var name=p[0]; var tier=Number(p[1]||0);
+    var o=document.createElement('option'); o.value=name; o.setAttribute('data-tier',tier); o.text=name+(tier===0?" - Near":tier===1?" - Middle":" - Far");
+    if(name===AX_shipLGA) o.selected=true;
+    sel.appendChild(o);
+  });
+}
+function AX_onStateChange(){
+  var sel=document.getElementById('AX_state'); if(!sel) return;
+  AX_shipState=sel.value; AX_fillLGAsForChange();
+  var lgaSel=document.getElementById('AX_lga'); if(lgaSel){ AX_shipLGA=lgaSel.value; AX_shipTier=Number(lgaSel.options[lgaSel.selectedIndex].getAttribute('data-tier')||0); }
+  try{ localStorage.setItem('PD_ship_state',AX_shipState); localStorage.setItem('PD_ship_lga',AX_shipLGA); localStorage.setItem('PD_ship_tier',String(AX_shipTier)); }catch(e){}
+  AX_calcTotals();
+}
+function AX_load(){
+  fetch('/store/api/get-cart/')
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      AX_CART = d.cart || [];
+      AX_CART = AX_CART.filter(function(it){ return Number(it.qty||0) > 0; });
+      // If server cart has state/lga (from Buy Now), use it - it is fresher than localStorage
+      if(AX_CART.length && AX_CART[0].state && AX_NG[AX_CART[0].state]){
+        AX_shipState=AX_CART[0].state;
+        if(AX_CART[0].lga) AX_shipLGA=AX_CART[0].lga;
+        // find tier for that LGA
+        var found=null; AX_NG[AX_shipState].lgas.forEach(function(it){ var p=it.split(':'); if(p[0]===AX_shipLGA) found=Number(p[1]||0); });
+        if(found!==null) AX_shipTier=found;
+      }
+      AX_update();
+    })
+    .catch(function(){ AX_update(); });
+}
+function AX_calcTotals(){
+  var lgaSel=document.getElementById('AX_lga');
+  if(lgaSel && lgaSel.value && document.getElementById('AX_changeBox').style.display!=='none'){ AX_shipLGA=lgaSel.value; AX_shipTier=Number(lgaSel.options[lgaSel.selectedIndex].getAttribute('data-tier')||0); }
+  document.getElementById('AX_stateLabel').innerText=AX_shipState;
+  var lg=document.getElementById('AX_lgaLabel'); if(lg) lg.innerText=AX_shipLGA;
+  var itemsTotal=0, discount=0, sub=0;
+  AX_CART.forEach(function(it){
+    var pr=Number(String(it.price||0).replace(/,/g,''))||0;
+    var bs=Number(String(it.basePrice||it.price||0).replace(/,/g,''))||pr;
+    var q=Math.max(1, Number(it.qty||1));
+    itemsTotal+=bs*q; discount+=(bs-pr)*q; sub+=pr*q;
+  });
+  var extra=Math.round(sub*0.01);
+  var ship=AX_calcShip(sub);
+  AX_shipCost=ship;
+  var couponDiscount=0;
+  if(AX_coupon && AX_coupon.discount) couponDiscount=Number(AX_coupon.discount)||0;
+  if(couponDiscount>sub) couponDiscount=sub;
+  var total=sub+ship-extra-couponDiscount; if(total<0) total=0;
+  var days=AX_DAYS[AX_shipState]||[4,7]; var d1=new Date(); d1.setDate(d1.getDate()+days[0]); var d2=new Date(); d2.setDate(d2.getDate()+days[1]);
+  document.getElementById('AX_checkoutCount').innerText=AX_totalQty();
+  document.getElementById('AX_itemsTotal').innerText=itemsTotal.toLocaleString();
+  document.getElementById('AX_discount').innerText=discount.toLocaleString();
+  document.getElementById('AX_sub').innerText=sub.toLocaleString();
+  document.getElementById('AX_ship').innerText=ship.toLocaleString();
+  document.getElementById('AX_extra').innerText=extra.toLocaleString();
+  document.getElementById('AX_total').innerText=total.toLocaleString();
+  document.getElementById('AX_date').innerText=AX_fmt(d1)+' - '+AX_fmt(d2);
+  var note=document.getElementById('AX_shipNote');
+  if(note){
+    if(sub>=AX_FREE_LIMIT) note.innerText="FREE shipping - order over ₦50,000";
+    else if(sub>0) note.innerText=AX_shipState+" - "+AX_shipLGA+(AX_shipTier===0?" - Near":AX_shipTier===1?" - Middle":" - Far")+(AX_qtyExtra(AX_totalQty())>0?" + ₦"+AX_qtyExtra(AX_totalQty()).toLocaleString()+" bulk qty":"")+" • Total qty: "+AX_totalQty()+" • From product page";
+    else note.innerText="";
+  }
+  var cRow=document.getElementById('AX_couponRow'); var cApplied=document.getElementById('AX_couponApplied');
+  if(AX_coupon && couponDiscount>0){
+    if(cRow) cRow.style.display='flex';
+    document.getElementById('AX_couponDiscount').innerText=couponDiscount.toLocaleString();
+    document.getElementById('AX_couponRowCode').innerText=AX_coupon.code;
+    if(cApplied) cApplied.style.display='block';
+    document.getElementById('AX_couponCodeLabel').innerText=AX_coupon.code;
+    document.getElementById('AX_couponSave').innerText=couponDiscount.toLocaleString();
+  } else { if(cRow) cRow.style.display='none'; if(cApplied) cApplied.style.display='none'; }
+}
+function AX_update(){
+  var box=document.getElementById('AX_items'); var empty=document.getElementById('AX_empty');
+  if(!AX_CART.length){ box.innerHTML=''; empty.style.display='block'; }
+  else{
+    empty.style.display='none'; var html='';
+    AX_CART.forEach(function(it,i){
+      var price=Number(String(it.price||0).replace(/,/g,''))||0;
+      var base=Number(String(it.basePrice||it.price||0).replace(/,/g,''))||price;
+      var qty=Math.max(1, Number(it.qty||1));
+      var variant=[it.form,it.flavor,it.strength,it.pack].filter(function(x){ return x && x!='None' && x!=''; }).join(' / ')||'Default';
+      var rc = Number(it.review_count||0);
+      var stars = it.stars_display || '☆☆☆☆☆';
+      var ratingHtml = '';
+      if(rc > 0){
+        ratingHtml = '<div style="font-size:12px;margin-top:4px"><span style="color:#F68B1E">'+stars+'</span> <b>'+(it.avg_rating||0)+'</b> <span style="color:#888">('+rc+' review'+(rc!=1?'s':'')+')</span></div>';
+      } else {
+        ratingHtml = '<div style="font-size:12px;color:#999;margin-top:4px">☆☆☆☆☆ No reviews yet — <a href="/store/product/'+AX_escape(it.slug)+'/" style="color:#0A7A42;font-weight:700;text-decoration:none">Be first to review</a></div>';
+      }
+      html+='<div class="ax-item">'
+        +'<img src="'+(it.image||'/static/no-image.png')+'" onerror="this.src=\'/static/no-image.png\'">'
+        +'<div style="flex:1"><h4>'+AX_escape(it.name||'Product')+'</h4><span class="ax-variant">'+AX_escape(variant)+' ›</span>'
+        +'<div class="ax-price">₦'+price.toLocaleString()+' <s>₦'+base.toLocaleString()+'</s></div>'
+        + ratingHtml
+        +'<div style="font-size:11px;color:#999;margin-top:3px">Shop: Nature\'s Cure Store</div></div>'
+        +'<div style="text-align:right"><div class="ax-qty"><button onclick="AX_qty('+i+',-1)">-</button><b>'+qty+'</b><button onclick="AX_qty('+i+',1)">+</button></div><div class="ax-actions"><span>♡</span><span onclick="AX_remove('+i+')">🗑️</span></div></div>'
+        +'</div>';
+    });
+    box.innerHTML=html;
+  }
+  var totalQty = AX_totalQty();
+  document.getElementById('AX_count').innerText=totalQty;
+  document.querySelectorAll('#cart-count, .cart-count, #cartCount').forEach(function(b){ b.innerText=totalQty; });
+  AX_calcTotals();
+}
+function AX_qty(i,n){
+  var it=AX_CART[i]; if(!it) return;
+  var newQty = Number(it.qty||1) + n;
+  if(newQty < 1){ AX_remove(i); return; }
+  fetch('/store/api/cart/update/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({index:i, qty:newQty, slug:it.slug, product_id:it.product_id||it.id, product:it.slug})})
+    .then(function(r){ return r.json(); }).then(function(d){ AX_CART=(d.cart||AX_CART).filter(function(x){ return Number(x.qty||0)>0; }); AX_update(); });
+}
+function AX_remove(i){
+  var it=AX_CART[i];
+  fetch('/store/api/cart/remove/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({index:i, slug:it?it.slug:null, product_id:it?(it.product_id||it.id):null})})
+    .then(function(r){ return r.json(); }).then(function(d){ AX_CART=(d.cart||[]).filter(function(x){ return Number(x.qty||0)>0; }); AX_update(); AX_toast('Item removed'); });
+}
+function AX_clear(){
+  fetch('/store/api/cart/clear/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({})})
+    .then(function(){ AX_CART=[]; AX_update(); AX_toast('Cart cleared'); });
+}
+function AX_applyCoupon(){
+  var code=document.getElementById('AX_couponInput').value.trim().toUpperCase();
+  if(!code){ document.getElementById('AX_couponMsg').innerHTML='<span style="color:#E00">Enter coupon code first</span>'; return; }
+  var sub=0; AX_CART.forEach(function(it){ sub+=Number(String(it.price||0).replace(/,/g,''))*Number(it.qty||1); });
+  fetch('/store/api/coupon/validate/?code='+encodeURIComponent(code)+'&subtotal='+sub)
+    .then(function(r){ return r.json(); }).then(function(data){
+      if(!data.valid){ document.getElementById('AX_couponMsg').innerHTML='<span style="color:#E00">'+data.message+'</span>'; return; }
+      AX_coupon={code:data.code, discount:data.discount};
+      document.getElementById('AX_couponMsg').innerHTML='<span style="color:#0A7A42">'+data.message+'</span>';
+      AX_calcTotals();
+    });
+}
+function AX_removeCoupon(){ AX_coupon=null; document.getElementById('AX_couponInput').value=''; document.getElementById('AX_couponMsg').innerHTML=''; AX_calcTotals(); }
+function AX_checkout(){
+  if(!AX_CART.length){ AX_toast('Cart empty'); return; }
+  fetch('/store/api/cart/save-meta/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({state:AX_shipState, lga:AX_shipLGA, shipping:AX_shipCost, coupon: AX_coupon ? AX_coupon.code : ''})})
+    .then(function(){ window.location.href='/store/checkout/'; })
+    .catch(function(){ window.location.href='/store/checkout/'; });
+}
+function LOVE_add(slug){
+  fetch('/store/add-to-cart/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({slug:slug, qty:1})})
+    .then(function(r){ return r.json(); }).then(function(d){
+      if(d && d.cart){ AX_CART = d.cart.filter(function(it){ return Number(it.qty||0) > 0; }); AX_update(); } else { AX_load(); }
+      AX_toast('Added to Cart'); window.scrollTo({top:0, behavior:'smooth'});
+    })
+    .catch(function(e){ AX_load(); AX_toast('Added to Cart'); });
+}
+AX_load();
+</script>
+{% endblock %}

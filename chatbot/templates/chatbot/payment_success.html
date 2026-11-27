@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head><title>Payment - NaturesCure</title>
+<style>body{font-family:Arial;text-align:center;padding:40px} .box{max-width:450px;margin:auto;border:1px solid #eee;padding:30px;border-radius:16px} .ok{color:#16a34a;font-size:48px} .btn{background:#16a34a;color:white;padding:12px 24px;border-radius:25px;text-decoration:none;display:inline-block;margin-top:20px}</style>
+</head>
+<body>
+<div class="box">
+{% if success %}
+  <div class="ok">✅</div>
+  <h2>Payment Successful!</h2>
+  <p>Thank you for your order.</p>
+  <p><b>Product:</b> {{ product }}</p>
+  <p><b>Amount:</b> N{{ amount }}</p>
+  <p><b>Email:</b> {{ email }}</p>
+  <p><b>Reference:</b> {{ reference }}</p>
+  <p>We will contact you shortly for delivery.</p>
+  <a class="btn" href="/">Continue Shopping</a>
+{% else %}
+  <h2>Payment Failed</h2>
+  <p>{{ message }}</p>
+  <a class="btn" href="/">Try Again</a>
+{% endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="shop-wrap">
+  <h2 class="shop-title">Shop - {{ page_obj.paginator.count }} Products</h2>
+
+  <form method="GET" action="/store/shop/" class="shop-filter-form">
+    <input type="hidden" name="cat" value="{{ current_cat }}">
+    <input type="hidden" name="q" value="{{ q }}">
+    <select name="format" onchange="this.form.submit()">
+      <option value="">All Formats</option>
+      <option value="Tablet" {% if current_format == 'Tablet' %}selected{% endif %}>Tablet</option>
+      <option value="Capsule" {% if current_format == 'Capsule' %}selected{% endif %}>Capsule</option>
+      <option value="Softgel" {% if current_format == 'Softgel' %}selected{% endif %}>Softgel</option>
+      <option value="Gummies" {% if current_format == 'Gummies' %}selected{% endif %}>Gummies</option>
+      <option value="Powder" {% if current_format == 'Powder' %}selected{% endif %}>Powder</option>
+      <option value="Liquid" {% if current_format == 'Liquid' %}selected{% endif %}>Liquid</option>
+      <option value="Tea Bag" {% if current_format == 'Tea Bag' %}selected{% endif %}>Tea Bag</option>
+    </select>
+    <select name="dietary" onchange="this.form.submit()">
+      <option value="">All Dietary</option>
+      <option value="is_halal" {% if current_dietary == 'is_halal' %}selected{% endif %}>Halal</option>
+      <option value="is_vegan" {% if current_dietary == 'is_vegan' %}selected{% endif %}>Vegan</option>
+      <option value="is_vegetarian" {% if current_dietary == 'is_vegetarian' %}selected{% endif %}>Vegetarian</option>
+      <option value="is_sugar_free" {% if current_dietary == 'is_sugar_free' %}selected{% endif %}>Sugar-Free</option>
+      <option value="is_gluten_free" {% if current_dietary == 'is_gluten_free' %}selected{% endif %}>Gluten-Free</option>
+      <option value="is_non_gmo" {% if current_dietary == 'is_non_gmo' %}selected{% endif %}>Non-GMO</option>
+    </select>
+    <select name="price" onchange="this.form.submit()">
+      <option value="">All Prices</option>
+      <option value="under5k" {% if current_price == 'under5k' %}selected{% endif %}>Under ₦5,000</option>
+      <option value="5k-15k" {% if current_price == '5k-15k' %}selected{% endif %}>₦5,000 - ₦15,000</option>
+      <option value="over15k" {% if current_price == 'over15k' %}selected{% endif %}>Over ₦15,000</option>
+    </select>
+    <select name="sort" onchange="this.form.submit()">
+      <option value="">Sort: Newest</option>
+      <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+      <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+      <option value="name" {% if current_sort == 'name' %}selected{% endif %}>Name A-Z</option>
+    </select>
+    <a href="/store/shop/" class="clear-filters-btn">Clear Filters</a>
+  </form>
+
+  <div class="shop-filters">
+    <a href="/store/shop/" class="filter-link">All</a>
+    {% for c in categories %}
+    <a href="/store/shop/?cat={{ c.slug }}" class="filter-link">{{ c.name }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="product-grid">
+  {% for p in products %}
+  <div class="product-card">
+    <a href="{% url 'product_detail' p.slug %}" class="product-card-link">
+      <div class="product-img-wrap">
+        <img src="{{ p.image.url }}" alt="{{ p.name }}">
+        {% if p.is_best_seller %}
+              <span style="background:#FF3B30;color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;position:absolute;top:8px;left:8px;z-index:2">BEST SELLER</span>
+        {% elif p.is_new %}
+              <span style="background:#0A7A42;color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;position:absolute;top:8px;left:8px;z-index:2">NEW</span>
+        {% elif p.is_flash %}
+              <span style="background:#FF3B30;color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;position:absolute;top:8px;left:8px;z-index:2">FLASH SALE</span>
+        {% endif %}
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <h3 class="product-name" style="flex:1">{{ p.name }}</h3>
+        <span style="font-size:11px;color:#888;font-weight:600;white-space:nowrap;flex-shrink:0">{% if p.sold_count > 0 %}{{ p.sold_count }} sold{% else %}0 sold{% endif %}</span>
+      </div>
+
+      {% if p.review_count > 0 %}
+        <div class="product-stars">★ {{ p.avg_rating }} <span>({{ p.review_count }})</span></div>
+      {% else %}
+        <div class="product-stars"><span class="no-rate">No ratings yet</span></div>
+      {% endif %}
+
+      <div class="product-price-group">
+        <span class="product-price">₦{{ p.price }}</span>
+        {% if p.old_price %}<s class="product-old">₦{{ p.old_price }}</s>{% endif %}
+        {% if p.discount_percent > 0 %}
+          <span class="product-off">-{{ p.discount_percent }}%</span>
+        {% endif %}
+      </div>
+    </a>
+
+    <button class="add-plus-btn" onclick="window.location.href='{% url 'product_detail' p.slug %}'" title="Add to Cart">+</button>
+  </div>
+  {% empty %}
+  <p class="no-products">No products found for this filter. <a href="/store/shop/">Clear filters</a></p>
+  {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}<a href="?cat={{ current_cat }}&q={{ q }}&format={{ current_format }}&dietary={{ current_dietary }}&price={{ current_price }}&sort={{ current_sort }}&page={{ page_obj.previous_page_number }}" class="page-btn">← Prev</a>{% endif %}
+    <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?cat={{ current_cat }}&q={{ q }}&format={{ current_format }}&dietary={{ current_dietary }}&price={{ current_price }}&sort={{ current_sort }}&page={{ page_obj.next_page_number }}" class="page-btn">Next →</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

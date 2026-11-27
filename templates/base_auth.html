@@ -1,0 +1,46 @@
+{% load static %}
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>{% block title %}Login | Natures Cure{% endblock %}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-bg" id="authBg">
+    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1600&q=80" class="active" alt="Exercise">
+    <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=1600&q=80" alt="Vitamins">
+    <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?w=1600&q=80" alt="Happy family">
+    <img src="https://images.unsplash.com/photo-1476703993599-0035a21b17a9?w=1600&q=80" alt="Mother and child">
+    <img src="https://images.unsplash.com/photo-1550572017-edd951b55104?w=1600&q=80" alt="Supplement bottles">
+    <img src="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=1600&q=80" alt="Capsules">
+    <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=1600&q=80" alt="Family eating healthy">
+    <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=1600&q=80" alt="Vegetables">
+    <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1600&q=80" alt="Yoga">
+    <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=1600&q=80" alt="Gym">
+  </div>
+  <div class="auth-overlay"></div>
+
+  <div class="auth-box">
+    <div class="auth-logo">
+      <img src="{% static 'Natures-cure-logo.jpg' %}" alt="Nature's Cure">
+      <b>NATURE'S CURE</b>
+      <small>PHARMACEUTICAL</small>
+    </div>
+    {% block content %}{% endblock %}
+    <a href="{% url 'home' %}" class="auth-back">← Back to Home</a>
+  </div>
+</div>
+<script>
+  const bgImages = document.querySelectorAll('#authBg img');
+  let bgIndex = 0;
+  setInterval(() => {
+    bgImages[bgIndex].classList.remove('active');
+    bgIndex = (bgIndex + 1) % bgImages.length;
+    bgImages[bgIndex].classList.add('active');
+  }, 4000);
+</script>
+</body>
+</html>

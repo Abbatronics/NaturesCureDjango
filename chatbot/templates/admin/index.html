@@ -1,0 +1,14 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<div style="background:#f0fdf4 !important; border:2px solid #16a34a; padding:18px; border-radius:12px; margin-bottom:20px;">
+  <div style="color:#111827 !important; font-size:17px; font-weight:800; margin-bottom:12px;">
+    📊 NaturesCure Quick Links:
+  </div>
+  <div style="display:flex; gap:12px; flex-wrap:wrap;">
+    <a href="/admin/chatbot/livechatsession/analytics/" style="background:#16a34a !important; color:white !important; padding:11px 18px; border-radius:8px; text-decoration:none; font-weight:700; display:inline-block;">📊 Analytics</a>
+    <a href="/admin/chatbot/livechatsession/live-visitors/" style="background:#2563eb !important; color:white !important; padding:11px 18px; border-radius:8px; text-decoration:none; font-weight:700; display:inline-block;">👀 Live Visitors</a>
+    <a href="/admin/chatbot/livechatsession/" style="background:#f59e0b !important; color:white !important; padding:11px 18px; border-radius:8px; text-decoration:none; font-weight:700; display:inline-block;">💬 Live Chats</a>
+  </div>
+</div>
+{{ block.super }}
+{% endblock %}

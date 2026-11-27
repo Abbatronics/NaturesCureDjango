@@ -1,0 +1,118 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<style>
+  .chat-wrap{max-width:800px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  .chat-head{background:#0f5132;color:#fff;padding:16px 20px;font-size:18px;font-weight:800}
+  .chat-head small{font-weight:400;opacity:.9}
+  #chatBox{height:420px;overflow-y:auto;padding:20px;background:#f8f9fa;display:flex;flex-direction:column;gap:12px}
+  /* CUSTOMER - LEFT, GREY */
+  .msg-customer{background:#e9ecef;color:#000!important;padding:12px 16px;border-radius:14px;max-width:75%;align-self:flex-start;font-size:15px;line-height:1.5}
+  .msg-customer small{display:block;font-size:11px;color:#666;margin-top:6px;font-weight:700}
+  /* AGENT - RIGHT, GREEN */
+  .msg-agent{background:#0f5132;color:#fff!important;padding:12px 16px;border-radius:14px;max-width:75%;align-self:flex-end;font-size:15px;line-height:1.5}
+  .msg-agent small{display:block;font-size:11px;color:#d1e7dd;margin-top:6px;font-weight:700}
+  /* SYSTEM - CENTER, YELLOW */
+  .msg-system{background:#fff3cd;color:#000!important;padding:10px 16px;border-radius:20px;align-self:center;font-size:13px;font-weight:700;border:1px solid #ffc107}
+  /* QUICK REPLIES - FIXED: BLACK TEXT ON YELLOW, BIG, VISIBLE */
+  .quick-wrap{background:#111;padding:16px;border-top:3px solid #ffc107}
+  .quick-title{color:#ffc107!important;font-weight:900;font-size:15px;margin-bottom:10px}
+  .quick-btn{background:#ffc107!important;color:#000!important;border:2px solid #000!important;padding:12px 16px;border-radius:25px;font-size:14px;font-weight:800;cursor:pointer;margin:4px;white-space:nowrap}
+  .quick-btn:hover{background:#fff!important}
+  .send-wrap{display:flex;gap:10px;padding:14px;background:#fff;border-top:1px solid #ddd}
+  #msgInput{flex:1;padding:14px;border:2px solid #0f5132;border-radius:25px;font-size:15px;outline:none}
+  #sendBtn{background:#0f5132;color:#fff;border:none;padding:14px 28px;border-radius:25px;font-size:15px;font-weight:800;cursor:pointer}
+  #newAlert{background:#ff3b30;color:#fff;text-align:center;padding:12px;font-weight:900;display:none;font-size:16px}
+</style>
+
+<div class="chat-wrap">
+  <div class="chat-head">💬 Chat with {{ session.customer_name|default:"Customer" }} <br><small>Phone: {{ session.phone }} | Status: {{ session.status }}</small></div>
+  <div id="newAlert">🔔 NEW CUSTOMER MESSAGE - CLICK HERE</div>
+  <div id="chatBox"></div>
+
+  <!-- QUICK REPLIES - NOW VISIBLE -->
+  <div class="quick-wrap">
+    <div class="quick-title">⚡ Quick Replies - Click to Send:</div>
+    <button class="quick-btn" onclick="sendQuick('Hello! Thank you for contacting NaturesCure. How can I help you?')">👋 Hello! How can I help?</button>
+    <button class="quick-btn" onclick="sendQuick('Yes, it is available. Would you like to order?')">✅ Yes, Available</button>
+    <button class="quick-btn" onclick="sendQuick('Delivery is same day in Kano, 2-3 days outside Kano.')">🚚 Delivery Info</button>
+    <button class="quick-btn" onclick="sendQuick('We have Pay on Delivery and Paystack. Which do you prefer?')">💳 Payment Options</button>
+    <button class="quick-btn" onclick="sendQuick('Please wait, let me check for you.')">⏳ Please Wait</button>
+    <button class="quick-btn" onclick="sendQuick('Thank you for shopping with NaturesCure!')">🙏 Thank You</button>
+  </div>
+
+  <div class="send-wrap">
+    <input id="msgInput" placeholder="Type reply..." onkeypress="if(event.key==='Enter') sendMsg()">
+    <button id="sendBtn" onclick="sendMsg()">Send ➤</button>
+  </div>
+</div>
+
+<audio id="alarmSound" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" preload="auto"></audio>
+
+<script>
+let lastCount = 0;
+let firstLoad = true;
+const sessionId = {{ session.id }};
+
+function renderMessages(msgs){
+  const box = document.getElementById('chatBox');
+  box.innerHTML = '';
+  msgs.forEach(m=>{
+    const div = document.createElement('div');
+    // FIX: check sender correctly - customer / agent / system
+    if(m.sender === 'customer' || m.sender === 'user'){
+      div.className = 'msg-customer';
+      div.innerHTML = m.message + '<small>👤 CUSTOMER • ' + (m.created_at||'') + '</small>';
+    } else if(m.sender === 'system'){
+      div.className = 'msg-system';
+      div.textContent = '⚙️ ' + m.message;
+    } else {
+      div.className = 'msg-agent';
+      div.innerHTML = m.message + '<small>🧑‍💼 YOU (AGENT) • ' + (m.created_at||'') + '</small>';
+    }
+    box.appendChild(div);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+async function poll(){
+  try{
+    const res = await fetch('poll/');
+    const data = await res.json();
+    const msgs = data.messages || [];
+    // NEW message from customer? Play alarm + show banner
+    if(!firstLoad && msgs.length > lastCount){
+      const newMsgs = msgs.slice(lastCount);
+      if(newMsgs.some(m=> m.sender==='customer' || m.sender==='user')){
+        document.getElementById('alarmSound').play().catch(e=>{});
+        document.getElementById('newAlert').style.display = 'block';
+        document.title = '🔔 NEW MESSAGE!';
+        setTimeout(()=>{ document.getElementById('newAlert').style.display='none'; document.title='Chat'; }, 5000);
+      }
+    }
+    firstLoad = false;
+    lastCount = msgs.length;
+    renderMessages(msgs);
+  }catch(e){}
+}
+
+async function sendMsg(){
+  const inp = document.getElementById('msgInput');
+  const text = inp.value.trim();
+  if(!text) return;
+  inp.value = '';
+  await fetch('send/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')}, body: JSON.stringify({message:text})});
+  poll();
+}
+function sendQuick(text){
+  document.getElementById('msgInput').value = text;
+  sendMsg();
+}
+function getCookie(name){ let v=document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)'); return v?v.pop():''; }
+
+// Allow sound after first click (browser rule)
+document.addEventListener('click', ()=>{ document.getElementById('alarmSound').play().then(a=>{a.pause();}).catch(()=>{}); }, {once:true});
+
+poll();
+setInterval(poll, 2000);
+</script>
+{% endblock %}

@@ -1,0 +1,242 @@
+from django.contrib import admin
+from django.shortcuts import render, get_object_or_404
+from django.http import JsonResponse
+from django.urls import path
+from django.utils.html import format_html
+import json
+from .models import AgentProfile, LiveChatSession, LiveChatMessage
+
+try:
+    from .models import LiveVisitor
+    HAS_VISITOR = True
+except:
+    HAS_VISITOR = False
+    LiveVisitor = None
+
+QUICK_REPLIES = [
+    "Hello! Thank you for contacting NaturesCure. How can I help you?",
+    "What product are you interested in?",
+    "Your order is confirmed. We will deliver in 2-4 working days.",
+    "Can you please share your full delivery address?",
+    "Thank you for your patience. Let me check for you.",
+    "Here is your Paystack payment link, please pay securely.",
+    "Is there anything else I can help you with?",
+]
+
+@admin.register(AgentProfile)
+class AgentProfileAdmin(admin.ModelAdmin):
+    list_display = ['user', 'display_name']
+    fields = ['user', 'display_name', 'intro_message', 'avatar']
+
+@admin.register(LiveChatSession)
+class LiveChatSessionAdmin(admin.ModelAdmin):
+    list_display = ['id', 'customer_name', 'phone', 'status_colored', 'updated_at', 'open_chat_btn']
+    list_filter = ['status']
+    search_fields = ['customer_name', 'phone']
+    ordering = ['-updated_at']
+
+    def status_colored(self, obj):
+        colors = {'waiting': 'orange', 'active': 'green', 'closed': 'grey'}
+        return format_html('<b style="color:{}">{}</b>', colors.get(obj.status, 'black'), obj.status.upper())
+    status_colored.short_description = 'Status'
+
+    def open_chat_btn(self, obj):
+        return format_html('<a class="button" href="chat/{}/">💬 OPEN CHAT</a>', obj.id)
+    open_chat_btn.short_description = 'Chat'
+
+    # ===== ONLY ONE get_urls - INSIDE CLASS =====
+    def get_urls(self):
+        urls = super().get_urls()
+        custom = [
+            path('chat/<int:session_id>/', self.admin_site.admin_view(self.chat_view), name='livechat_chat'),
+            path('chat/<int:session_id>/send/', self.admin_site.admin_view(self.chat_send), name='livechat_send'),
+            path('chat/<int:session_id>/poll/', self.admin_site.admin_view(self.chat_poll), name='livechat_poll'),
+            path('chat/<int:session_id>/end/', self.admin_site.admin_view(self.chat_end), name='livechat_end'),
+            path('check-new/', self.admin_site.admin_view(self.check_new), name='livechat_check_new'),
+            path('live-visitors/', self.admin_site.admin_view(self.live_visitors_view), name='live_visitors'),
+            path('live-visitors/api/', self.admin_site.admin_view(self.live_visitors_api), name='live_visitors_api'),
+            path('analytics/', self.admin_site.admin_view(self.analytics_view), name='analytics'),
+            path('analytics/api/', self.admin_site.admin_view(self.analytics_api), name='analytics_api'),
+        ]
+        return custom + urls
+
+    def chat_view(self, request, session_id):
+        session = get_object_or_404(LiveChatSession, id=session_id)
+        messages = LiveChatMessage.objects.filter(session=session).order_by('created_at')
+        profile, _ = AgentProfile.objects.get_or_create(user=request.user)
+        session.is_new_request = False
+        session.save()
+        return render(request, 'admin/chatbot/livechat_chat.html', {
+            'session': session, 'messages': messages, 'profile': profile,
+            'quick_replies': QUICK_REPLIES, 'opts': self.model._meta,
+            'title': f'Chat with {session.customer_name}',
+        })
+
+    def chat_send(self, request, session_id):
+        if request.method == 'POST':
+            data = json.loads(request.body)
+            session = get_object_or_404(LiveChatSession, id=session_id)
+            profile, _ = AgentProfile.objects.get_or_create(user=request.user)
+            if not LiveChatMessage.objects.filter(session=session, sender='agent').exists():
+                LiveChatMessage.objects.create(session=session, sender='agent', message=profile.intro_message)
+            LiveChatMessage.objects.create(session=session, sender='agent', message=data.get('message', ''))
+            session.status = 'active'
+            session.save()
+            return JsonResponse({'ok': True})
+        return JsonResponse({'ok': False})
+
+    def chat_poll(self, request, session_id):
+        msgs = LiveChatMessage.objects.filter(session_id=session_id).order_by('created_at')
+        data = [{'sender': m.sender, 'message': m.message, 'time': m.created_at.strftime('%H:%M')} for m in msgs]
+        return JsonResponse({'messages': data})
+
+    def chat_end(self, request, session_id):
+        session = get_object_or_404(LiveChatSession, id=session_id)
+        session.status = 'closed'
+        session.save()
+        LiveChatMessage.objects.create(session=session, sender='system', message="Agent has ended the chat. You are back to AI Assistant.")
+        return JsonResponse({'ok': True})
+
+    def check_new(self, request):
+        count = LiveChatSession.objects.filter(status='waiting', is_new_request=True).count()
+        latest = LiveChatSession.objects.filter(status__in=['waiting', 'active']).order_by('-updated_at').first()
+        return JsonResponse({
+            'new_count': count,
+            'latest_id': latest.id if latest else None,
+            'latest_msg': latest.messages.last().message if latest and latest.messages.exists() else ''
+        })
+
+    def live_visitors_view(self, request):
+        from django.utils import timezone
+        from datetime import timedelta
+        visitors = []
+        total = 0
+        customers = 0
+        if HAS_VISITOR:
+            LiveVisitor.objects.filter(last_seen__lt=timezone.now() - timedelta(minutes=2)).delete()
+            visitors = LiveVisitor.objects.all().order_by('-last_seen')
+            total = visitors.count()
+            customers = visitors.filter(is_staff=False).count()
+        return render(request, 'admin/chatbot/live_visitors.html', {
+            'visitors': visitors, 'total': total, 'customers': customers,
+            'opts': self.model._meta, 'title': 'Live Visitors - Who Is Online',
+        })
+
+    def live_visitors_api(self, request):
+        from django.utils import timezone
+        from datetime import timedelta
+        if not HAS_VISITOR:
+            return JsonResponse({'total': 0, 'customers': 0, 'visitors': []})
+        LiveVisitor.objects.filter(last_seen__lt=timezone.now() - timedelta(minutes=2)).delete()
+        visitors = LiveVisitor.objects.all().order_by('-last_seen')
+        data = [{'page': v.page, 'ip': v.ip or 'Unknown', 'is_staff': v.is_staff,
+                 'last_seen': v.last_seen.strftime('%H:%M:%S'),
+                 'device': 'Mobile' if 'Mobile' in (v.user_agent or '') else 'Desktop'} for v in visitors]
+        return JsonResponse({'total': visitors.count(), 'customers': visitors.filter(is_staff=False).count(), 'visitors': data})
+
+    # ===== ANALYTICS - INSIDE CLASS =====
+    def analytics_view(self, request):
+        return render(request, 'admin/chatbot/analytics.html', {
+            'opts': self.model._meta, 'title': 'Analytics - NaturesCure',
+        })
+
+    def analytics_api(self, request):
+        from store.models import Product, Order, OrderItem
+        from django.contrib.auth import get_user_model
+        from django.db.models import Count, Sum
+        from django.utils import timezone
+        from datetime import timedelta
+        User = get_user_model()
+        period = request.GET.get('period', 'all')
+        now = timezone.now()
+        if period == 'today':
+            orders = Order.objects.filter(created_at__date=now.date())
+            days = 1
+        elif period == '7':
+            orders = Order.objects.filter(created_at__gte=now - timedelta(days=7))
+            days = 7
+        elif period == '30':
+            orders = Order.objects.filter(created_at__gte=now - timedelta(days=30))
+            days = 30
+        else:
+            orders = Order.objects.all()
+            days = 7
+
+        total_products = Product.objects.count()
+        total_orders = orders.count()
+        total_customers = User.objects.filter(is_staff=False).count()
+        total_revenue = orders.filter(payment_status='paid').aggregate(Sum('total'))['total__sum'] or 0
+        avg_order = float(total_revenue / total_orders) if total_orders else 0
+        pending_orders = orders.filter(status='pending').count()
+
+        order_ids = orders.values_list('id', flat=True)
+        top_products = OrderItem.objects.filter(order_id__in=order_ids).values('product_name').annotate(
+            total_qty=Sum('quantity'), total_orders=Count('order', distinct=True), revenue=Sum('price')
+        ).order_by('-total_qty')[:5]
+
+        most_ordered = top_products[0]['product_name'] if top_products else 'No orders yet'
+        most_ordered_qty = int(top_products[0]['total_qty']) if top_products else 0
+
+        status_data = list(orders.values('status').annotate(count=Count('id')).order_by('-count'))
+
+        # Revenue + Orders per day
+        labels, rev_data, ord_data = [], [], []
+        for i in range(days-1, -1, -1):
+            day = now.date() - timedelta(days=i)
+            d_orders = orders.filter(created_at__date=day)
+            labels.append(day.strftime('%a %d %b'))
+            ord_data.append(d_orders.count())
+            rev_data.append(float(d_orders.filter(payment_status='paid').aggregate(Sum('total'))['total__sum'] or 0))
+
+        # Top Customers
+        top_customers = list(orders.values('customer_name', 'email').annotate(
+            total_orders=Count('id'), total_spent=Sum('total')
+        ).order_by('-total_spent')[:5])
+
+        # Low Stock - if your Product has stock field
+        try:
+            low_stock = list(Product.objects.filter(stock__lte=5).values('name', 'stock')[:5])
+        except:
+            low_stock = []
+
+        recent_orders = list(orders.order_by('-created_at')[:8].values('id', 'customer_name', 'total', 'status', 'payment_status', 'created_at'))
+
+        for o in recent_orders:
+            o['created_at'] = o['created_at'].strftime('%d %b %H:%M')
+            o['total'] = float(o['total'])
+
+        return JsonResponse({
+            'total_products': total_products, 'total_orders': total_orders,
+            'total_customers': total_customers, 'total_revenue': float(total_revenue),
+            'avg_order': avg_order, 'pending_orders': pending_orders,
+            'most_ordered': most_ordered, 'most_ordered_qty': most_ordered_qty,
+            'top_products': list(top_products), 'top_customers': top_customers,
+            'low_stock': low_stock, 'recent_orders': recent_orders,
+            'bar_labels': [p['product_name'][:20] for p in top_products],
+            'bar_data': [int(p['total_qty']) for p in top_products],
+            'pie_labels': [s['status'] for s in status_data],
+            'pie_data': [s['count'] for s in status_data],
+            'line_labels': labels, 'line_data': ord_data, 'rev_labels': labels, 'rev_data': rev_data,
+        })
+
+
+@admin.register(LiveChatMessage)
+class LiveChatMessageAdmin(admin.ModelAdmin):
+    list_display = ['session', 'sender', 'message', 'created_at']
+    list_filter = ['sender']
+
+if HAS_VISITOR:
+    @admin.register(LiveVisitor)
+    class LiveVisitorAdmin(admin.ModelAdmin):
+        list_display = ['page', 'ip', 'device_type', 'is_staff', 'last_seen']
+        list_filter = ['is_staff']
+        ordering = ['-last_seen']
+        def device_type(self, obj):
+            return 'Mobile' if 'Mobile' in (obj.user_agent or '') else 'Desktop'
+        device_type.short_description = 'Device'
+        def has_add_permission(self, request):
+            return False
+        def has_change_permission(self, request, obj=None):
+            return False
+
+# ❌ DO NOT ADD ANYTHING BELOW THIS LINE - NO SECOND get_urls HERE

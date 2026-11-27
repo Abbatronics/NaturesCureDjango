@@ -1,0 +1,117 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{color-scheme: light !important;}
+body, .card, .card *, h2, h3, th, td, p, div, span, label{color:#111827 !important;}
+.card{background:#ffffff !important; padding:18px; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.12); border:1px solid #e5e7eb;}
+.small-label{color:#6b7280 !important; font-size:12px; font-weight:700; letter-spacing:.5px; text-transform:uppercase;}
+.big-num{color:#111827 !important; font-size:30px; font-weight:900;}
+.filter-btn{padding:9px 16px; border:1px solid #d1d5db; background:white !important; color:#111827 !important; border-radius:20px; cursor:pointer; font-weight:700;}
+.filter-btn.active{background:#16a34a !important; color:white !important; border-color:#16a34a;}
+table{width:100%; border-collapse:collapse; background:white !important;}
+thead, tbody, tr, th, td{background:white !important; color:#111827 !important;}
+tr:nth-child(even) td{background:#f8fafc !important;}
+th{background:#f8fafc !important; padding:10px; text-align:left; font-size:13px; color:#111827 !important;}
+td{padding:10px; border-bottom:1px solid #f1f5f9; font-size:14px; color:#111827 !important;}
+input{color:#111827 !important; background:white !important; border:1px solid #d1d5db !important;}
+a.button, .top-btn{color:white !important;}
+@media(max-width:700px){.grid{grid-template-columns:1fr !important}}
+</style>
+
+<div style="padding:16px; max-width:1200px; margin:auto; background:#f3f4f6; border-radius:12px;">
+  <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; align-items:center;">
+    <h2 style="margin:0; color:#111827 !important;">📊 Analytics Dashboard</h2>
+    <div>
+      <button class="filter-btn active" onclick="loadData('all',this)">All Time</button>
+      <button class="filter-btn" onclick="loadData('today',this)">Today</button>
+      <button class="filter-btn" onclick="loadData('7',this)">Last 7 Days</button>
+      <button class="filter-btn" onclick="loadData('30',this)">Last 30 Days</button>
+    </div>
+  </div>
+  <p style="margin:14px 0;"><a href="/admin/" class="button top-btn" style="background:#111827 !important;">← Admin</a> <a href="/admin/chatbot/livechatsession/live-visitors/" class="button top-btn" style="background:#2563eb !important;">👀 Live Visitors</a></p>
+
+  <div class="grid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:14px 0;">
+    <div class="card" style="border-left:5px solid #16a34a;"><div class="small-label">TOTAL PRODUCTS</div><div id="total_products" class="big-num">-</div></div>
+    <div class="card" style="border-left:5px solid #2563eb;"><div class="small-label">TOTAL ORDERS</div><div id="total_orders" class="big-num">-</div><div style="font-size:13px; color:#ef4444 !important;">⏳ Pending: <span id="pending_orders" style="color:#ef4444 !important; font-weight:800;">-</span></div></div>
+    <div class="card" style="border-left:5px solid #f59e0b;"><div class="small-label">TOTAL CUSTOMERS</div><div id="total_customers" class="big-num">-</div></div>
+    <div class="card" style="border-left:5px solid #ef4444;"><div class="small-label">TOTAL REVENUE (Paid)</div><div id="total_revenue" class="big-num" style="font-size:26px;">-</div></div>
+    <div class="card" style="border-left:5px solid #a855f7;"><div class="small-label">AVG ORDER VALUE</div><div id="avg_order" class="big-num" style="font-size:26px;">-</div></div>
+    <div class="card" style="border-left:5px solid #06b6d4; background:#f0fdf4 !important;"><div class="small-label">🏆 MOST ORDERED</div><div id="most_ordered" style="font-size:18px; font-weight:900; color:#16a34a !important;">-</div><div style="color:#111827 !important;"><span id="most_ordered_qty">-</span> sold</div></div>
+  </div>
+
+  <div class="grid" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+    <div class="card"><h3>💰 Revenue Trend</h3><canvas id="revChart"></canvas></div>
+    <div class="card"><h3>📈 Orders Trend</h3><canvas id="lineChart"></canvas></div>
+    <div class="card"><h3>📊 Top 5 Products</h3><canvas id="barChart"></canvas></div>
+    <div class="card"><h3>🥧 Orders by Status</h3><canvas id="pieChart"></canvas></div>
+  </div>
+
+  <div class="grid" style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
+    <div class="card"><h3>👥 Top Customers</h3><table><thead><tr><th>Name</th><th>Orders</th><th>Spent</th></tr></thead><tbody id="cust_table"></tbody></table></div>
+    <div class="card"><h3>⚠️ Low Stock (≤5)</h3><table><thead><tr><th>Product</th><th>Stock</th></tr></thead><tbody id="stock_table"></tbody></table></div>
+  </div>
+
+  <div class="card" style="margin-top:14px;"><h3>🧾 Recent Orders</h3>
+  <input id="search" onkeyup="filterTable()" placeholder="🔍 Search customer..." style="width:100%; padding:10px; border-radius:8px; margin-bottom:10px;">
+  <table><thead><tr><th>ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Payment</th><th>Date</th></tr></thead><tbody id="order_table"></tbody></table>
+  </div>
+</div>
+
+<script>
+let charts = {};
+function draw(id, type, labels, data, color, fill) {
+  if (charts[id]) charts[id].destroy();
+  let bg = color;
+  if (type === 'pie') bg = color;
+  charts[id] = new Chart(document.getElementById(id), {
+    type: type,
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Value',
+        data: data,
+        backgroundColor: bg,
+        borderColor: color,
+        fill: fill ? true : false,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: '#111827' } } },
+      scales: type === 'pie' ? {} : { x: { ticks: { color: '#111827' } }, y: { ticks: { color: '#111827' }, beginAtZero: true } }
+    }
+  });
+}
+function loadData(period, btn) {
+  document.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  fetch('/admin/chatbot/livechatsession/analytics/api/?period=' + period)
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      document.getElementById('total_products').innerText = d.total_products;
+      document.getElementById('total_orders').innerText = d.total_orders;
+      document.getElementById('total_customers').innerText = d.total_customers;
+      document.getElementById('total_revenue').innerText = '₦' + Number(d.total_revenue).toLocaleString();
+      document.getElementById('avg_order').innerText = '₦' + Number(d.avg_order).toLocaleString();
+      document.getElementById('pending_orders').innerText = d.pending_orders;
+      document.getElementById('most_ordered').innerText = d.most_ordered;
+      document.getElementById('most_ordered_qty').innerText = d.most_ordered_qty;
+      draw('revChart', 'line', d.rev_labels, d.rev_data, '#16a34a', true);
+      draw('lineChart', 'line', d.line_labels, d.line_data, '#2563eb', true);
+      draw('barChart', 'bar', d.bar_labels, d.bar_data, '#16a34a', false);
+      draw('pieChart', 'pie', d.pie_labels, d.pie_data, ['#16a34a','#2563eb','#f59e0b','#ef4444','#a855f7'], false);
+      document.getElementById('cust_table').innerHTML = d.top_customers.map(function(c){ return '<tr><td>' + (c.customer_name || c.email) + '</td><td>' + c.total_orders + '</td><td>₦' + Number(c.total_spent).toLocaleString() + '</td></tr>'; }).join('') || '<tr><td colspan="3">No data</td></tr>';
+      document.getElementById('stock_table').innerHTML = d.low_stock.map(function(s){ return '<tr><td>' + s.name + '</td><td style="color:#ef4444 !important;font-weight:800;">' + s.stock + '</td></tr>'; }).join('') || '<tr><td colspan="2">✅ All stock OK</td></tr>';
+      document.getElementById('order_table').innerHTML = d.recent_orders.map(function(o){ return '<tr><td>#' + o.id + '</td><td>' + o.customer_name + '</td><td>₦' + Number(o.total).toLocaleString() + '</td><td>' + o.status + '</td><td>' + o.payment_status + '</td><td>' + o.created_at + '</td></tr>'; }).join('') || '<tr><td colspan="6">No orders</td></tr>';
+    })
+    .catch(function(e){ console.log('Analytics error:', e); });
+}
+function filterTable() {
+  let q = document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('#order_table tr').forEach(function(r){ r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none'; });
+}
+loadData('all');
+</script>
+{% endblock %}

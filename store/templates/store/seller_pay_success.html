@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Seller Payment Success{% endblock %}
+{% block content %}
+<div style="max-width:600px;margin:40px auto;padding:0 16px;text-align:center;font-family:Inter,system-ui,Arial,sans-serif">
+  {% if success %}
+  <div style="background:#E8FFF0;border:1px solid #00A651;border-radius:20px;padding:32px">
+    <div style="font-size:48px">✅</div>
+    <h2 style="font-size:24px;font-weight:950">Payment Successful!</h2>
+    <p style="color:#333">Thank you <b>{{ brand }}</b>!<br>You don pay <b>₦{{ amount }}</b> for <b>{{ plan }}</b> plan.<br>Ref: {{ reference }}</p>
+    <p style="color:#666;font-size:13px">We go activate your store within 24 hours and message you on WhatsApp.<br>Next: Ship your products to our Lagos / Abuja hub.</p>
+    <a href="https://wa.me/2348000000000?text=Hello, I just paid for {{ plan }} plan. Brand: {{ brand }}. Ref: {{ reference }}" style="display:inline-block;background:#00A651;color:#fff;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:800;margin-top:12px">Chat Us On WhatsApp →</a>
+  </div>
+  {% else %}
+  <div style="background:#FFF2F2;border:1px solid #E62E04;border-radius:20px;padding:32px">
+    <h2>Payment Failed</h2><p>{{ message }}</p>
+    <a href="/store/sell-with-us/" style="color:#00A651;font-weight:800">Try Again →</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

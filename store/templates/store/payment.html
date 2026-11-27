@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Payment | Natures Cure{% endblock %}
+{% block content %}
+<div class="ax-wrap">
+  <!-- SIDEBAR -->
+  <div class="ax-side">
+    <h3>Account</h3>
+    <a href="{% url 'dashboard' %}">Overview</a>
+    <a href="{% url 'my_orders' %}">Orders</a>
+    <a href="{% url 'payment' %}" class="active">Payment</a>
+    <a href="{% url 'dashboard' %}">Returns/refunds</a>
+    <a href="{% url 'dashboard' %}">Feedback</a>
+    <a href="{% url 'dashboard' %}">Settings</a>
+    <a href="{% url 'dashboard' %}">Shipping address</a>
+    <a href="{% url 'dashboard' %}">Message center</a>
+    <div class="side-label">Invite friends</div>
+    <a href="{% url 'dashboard' %}">Help center</a>
+    <a href="{% url 'dashboard' %}">Manage reports</a>
+    <a href="{% url 'dashboard' %}">Suggestion</a>
+    <a href="{% url 'dashboard' %}">DS Center</a>
+    <a href="{% url 'dashboard' %}">Penalties information</a>
+    <a href="{% url 'dashboard' %}">Recalls and Product Safety Alerts</a>
+    <div class="app-box">
+      <b style="font-size:14px">Natures Cure Mobile App</b>
+      <p style="font-size:12px;color:#888;margin:4px 0 10px">Search Anywhere, Anytime!</p>
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://naturescure.ng" alt="Download App QR">
+      <p style="font-size:12px;color:#888;margin:8px 0 0">Scan or click to download</p>
+    </div>
+  </div>
+
+  <div class="ax-main">
+    <div class="ax-card">
+      <h3 style="margin:0 0 20px">Payment</h3>
+
+      <!-- BONUS - FROM DB -->
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:16px">Bonus <span style="color:#999;font-weight:400;font-size:13px">ⓘ Payment information is encrypted</span></b>
+      </div>
+      <div style="margin-top:14px">
+        <div style="font-size:13px;color:#888">Bonus balance</div>
+        <div style="background:#F8F8F8;border-radius:8px;padding:20px;margin-top:10px;max-width:480px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="width:28px;height:28px;background:#FFE27A;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">🪙</span>
+            <b>Bonus</b>
+          </div>
+          <div style="text-align:center;margin:18px 0 6px;color:#888;font-size:13px">Total</div>
+          <div style="text-align:center;font-size:28px;font-weight:800;color:#E62E04">₦{{ bonus_balance|default:"0.00" }}</div>
+          <div style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:12px;color:#666;line-height:1.5">
+            <p style="margin:0;flex:1">Bonus consists of reward amounts provided to Natures Cure buyers. You can use your Bonus balance to pay partially or in full for orders on Natures Cure.</p>
+            <a href="#" style="background:#111;color:#fff;padding:8px 14px;border-radius:20px;text-decoration:none;white-space:nowrap;font-weight:700">Learn more</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYMENT - FROM DB -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:28px">
+        <b style="font-size:16px">Payment</b>
+        <a href="#" style="color:#333;text-decoration:none;font-size:13px;border:1px solid #DDD;padding:6px 10px;border-radius:6px">▦ Card transaction ></a>
+      </div>
+
+      {% for card in cards %}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid #EEE">
+        <div>
+          <b style="font-size:15px">{{ card.brand }}</b>
+          <div style="font-size:12px;color:#999;margin-top:4px">Expires in {{ card.expiry }}. Updates when you pay.</div>
+        </div>
+        <b style="font-size:15px">****{{ card.last4 }}</b>
+      </div>
+      {% empty %}
+      <div style="padding:20px 0;text-align:center;color:#888">
+        <p>No saved card yet.</p>
+        <p style="font-size:13px">Your real card go show here after your first Paystack payment.</p>
+        <a href="/store/shop/" style="background:#E62E04;color:#fff;padding:10px 20px;border-radius:20px;text-decoration:none;display:inline-block;margin-top:8px;font-weight:700">Shop Now</a>
+      </div>
+      {% endfor %}
+
+      <!-- CARD TRANSACTIONS - FROM DB -->
+      <h3 style="margin:24px 0 10px;font-size:16px">Card transactions</h3>
+      {% for t in transactions %}
+      <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #EEE;font-size:14px">
+        <span>{{ t.order_number }} • {{ t.payment_method|upper }} • {{ t.created_at|date:"d M Y" }}</span>
+        <b>₦{{ t.total }}</b>
+      </div>
+      {% empty %}
+      <p style="color:#888;font-size:13px">No transactions yet.</p>
+      {% endfor %}
+
+      <a href="/store/shop/" style="display:flex;justify-content:space-between;padding:14px 0;color:#333;text-decoration:none;font-size:14px"><span>Add new payment method</span><span>></span></a>
+    </div>
+
+    <!-- MORE TO LOVE - FROM DB -->
+    <div class="ax-card">
+      <h3 style="margin:0;font-size:20px">More to love</h3>
+      <div class="love-grid">
+        {% for p in more_to_love %}
+        <a href="/store/product/{{ p.slug }}/" style="text-decoration:none;color:#111;display:block">
+          <div style="position:relative;border-radius:10px;overflow:hidden;background:#F5F5F5">
+            {% if p.image %}<img src="{{ p.image.url }}" style="width:100%;aspect-ratio:1;object-fit:cover;display:block">{% else %}<img src="{% static 'Natures-cure-logo.jpg' %}" style="width:100%;aspect-ratio:1;object-fit:cover;display:block">{% endif %}
+            {% if p.is_best_seller %}<span style="position:absolute;top:8px;left:8px;background:#FF4747;color:#fff;font-size:11px;font-weight:800;padding:3px 6px;border-radius:4px">Best Seller</span>{% elif p.is_new %}<span style="position:absolute;top:8px;left:8px;background:#0A7A42;color:#fff;font-size:11px;font-weight:800;padding:3px 6px;border-radius:4px">New</span>{% endif %}
+          </div>
+          <div style="padding:8px 0 0">
+            <div style="font-size:13px;line-height:1.4;height:36px;overflow:hidden">
+              {% if p.is_best_seller %}<span style="background:#FFE27A;font-size:11px;font-weight:800;padding:2px 4px;border-radius:3px">Choice</span>{% endif %}
+              {{ p.name }}
+            </div>
+            <div style="margin-top:6px"><b style="font-size:18px">₦{{ p.price }}</b>{% if p.old_price %}<span style="font-size:13px;color:#999;text-decoration:line-through;margin-left:4px">₦{{ p.old_price }}</span>{% endif %}</div>
+          </div>
+        </a>
+        {% empty %}
+        <p style="color:#888">No products yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

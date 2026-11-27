@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Orders | Natures Cure{% endblock %}
+{% block content %}
+<div class="ax-wrap">
+  <div class="ax-side">
+    <h3>Account</h3>
+    <a href="/dashboard/">Overview</a>
+    <a href="/store/my-orders/" class="active">Orders</a>
+    <a href="/dashboard/">Payment</a>
+    <a href="/store/my-orders/">Returns/refunds</a>
+    <a href="/dashboard/">Feedback</a>
+    <a href="/dashboard/">Settings</a>
+    <a href="/dashboard/">Shipping address</a>
+    <a href="/dashboard/">Message center</a>
+    <div class="side-label">Invite friends</div>
+    <a href="/dashboard/">Help center</a>
+    <a href="/dashboard/">Manage reports</a>
+    <a href="/dashboard/">Suggestion</a>
+    <a href="/dashboard/">DS Center</a>
+    <a href="/dashboard/">Penalties information</a>
+    <a href="/dashboard/">Recalls and Product Safety Alerts</a>
+    <div class="app-box">
+      <b style="font-size:14px">Natures Cure Mobile App</b>
+      <p style="font-size:12px;color:#888;margin:4px 0 10px">Search Anywhere, Anytime!</p>
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://naturescure.ng" alt="Download App QR">
+      <p style="font-size:12px;color:#888;margin:8px 0 0">Scan or click to download</p>
+    </div>
+  </div>
+  <div class="ax-main">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="ax-tabs">
+        <a href="/store/my-orders/" class="{% if not status_filter %}active{% endif %}">View all</a>
+        <a href="/store/my-orders/?status=pending" class="{% if status_filter == 'pending' %}active{% endif %}">To pay ({{ to_pay_count }})</a>
+        <a href="/store/my-orders/?status=processing" class="{% if status_filter == 'processing' %}active{% endif %}">Processing ({{ processing_count }})</a>
+        <a href="/store/my-orders/?status=processed" class="{% if status_filter == 'processed' %}active{% endif %}">Processed ({{ processed_count }})</a>
+        <a href="/store/my-orders/?status=completed" class="{% if status_filter == 'completed' %}active{% endif %}">Completed</a>
+      </div>
+      <span style="font-size:13px;color:#666">Deleted orders</span>
+    </div>
+    <form method="GET" action="/store/my-orders/" class="ax-search">
+      <select><option>Order</option></select>
+      <input name="q" value="{{ q }}" placeholder="Order ID, product or store name">
+      <button type="submit">Search</button>
+      <select style="border-radius:6px;margin-left:10px"><option>All / Last year</option></select>
+    </form>
+    {% for order in orders %}
+    <div class="order-card">
+      <div class="order-top">
+        <b>{{ order.status|title }}</b>
+        <span>Date: {{ order.created_at|date:"M d, Y" }} &nbsp; Ref. Number: {{ order.order_number }} &nbsp; <a href="/store/order/{{ order.order_number }}/" style="display:inline-block;background:#1B7A2E;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:7px 14px;border-radius:20px;margin-left:8px;white-space:nowrap">Details ›</a></span>
+      </div>
+      {% for item in order.items.all %}
+      <div style="display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid #F5F5F5;flex-wrap:wrap">
+        <div style="flex:1;min-width:200px">
+          <div style="font-size:13px;color:#333;margin-bottom:8px">Choice &nbsp; <b>Natures Cure Store</b> &gt;</div>
+          <div style="display:flex;gap:12px">
+            {% if item.image %}<img src="{{ item.image }}" style="width:80px;height:80px;object-fit:cover;border-radius:8px">{% else %}<img src="{% static 'Natures-cure-logo.jpg' %}" style="width:80px;height:80px;object-fit:cover;border-radius:8px">{% endif %}
+            <div>
+              <div style="font-size:14px;line-height:1.4">{{ item.product_name }}</div>
+              <div style="font-size:12px;color:#888;margin-top:4px">{{ item.variant }}</div>
+              <div style="font-size:14px;margin-top:6px">₦{{ item.price }} <span style="color:#999">x {{ item.quantity }}</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="width:210px;text-align:right;flex-shrink:0">
+          {% if forloop.first %}<div style="font-size:14px;margin-bottom:10px">Total: <b>₦{{ order.total }}</b></div>{% endif %}
+          <a href="/store/shop/?q={{ item.product_name|urlencode }}" style="display:block;background:#FF4747;color:#fff;padding:11px;border-radius:30px;text-decoration:none;font-weight:800;font-size:14px;text-align:center;margin-bottom:8px">Add to cart</a>
+          <a href="/store/order/{{ order.order_number }}/" style="display:block;background:#fff;border:1px solid #DDD;color:#333;padding:10px;border-radius:30px;text-decoration:none;font-size:14px;text-align:center">Remove</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% empty %}
+    <div style="text-align:center;padding:60px 20px;color:#888">
+      <p style="font-size:50px;margin:0">📦</p>
+      <h3>No orders yet</h3>
+      <p>We no find order for your email/phone.</p>
+      <a href="/store/shop/" style="background:#0A7A42;color:#fff;padding:12px 24px;border-radius:30px;text-decoration:none;font-weight:800;display:inline-block;margin-top:10px">Shop Now →</a>
+    </div>
+    {% endfor %}
+    <!-- MORE TO LOVE - SAME AS DETAILS / DASHBOARD -->
+    <div style="margin-top:30px;border-top:1px solid #EEE;padding-top:20px">
+      <h2 style="margin:0;font-size:22px;font-weight:800">More to love</h2>
+      <div class="love-grid">
+        {% for p in more_to_love %}
+        <a href="/store/product/{{ p.slug }}/" style="text-decoration:none;color:#111;display:block">
+          <div style="position:relative;border-radius:10px;overflow:hidden;background:#F5F5F5">
+            {% if p.image %}<img src="{{ p.image.url }}" style="width:100%;aspect-ratio:1;object-fit:cover;display:block">{% else %}<img src="{% static 'Natures-cure-logo.jpg' %}" style="width:100%;aspect-ratio:1;object-fit:cover;display:block">{% endif %}
+            {% if p.is_best_seller %}<span style="position:absolute;top:8px;left:8px;background:#FF4747;color:#fff;font-size:11px;font-weight:800;padding:3px 6px;border-radius:4px">Best Seller</span>{% elif p.is_new %}<span style="position:absolute;top:8px;left:8px;background:#0A7A42;color:#fff;font-size:11px;font-weight:800;padding:3px 6px;border-radius:4px">New</span>{% endif %}
+          </div>
+          <div style="padding:8px 0 0">
+            <div style="font-size:13px;line-height:1.4;height:36px;overflow:hidden">
+              {% if p.is_best_seller %}<span style="background:#FFE27A;font-size:11px;font-weight:800;padding:2px 4px;border-radius:3px">Choice</span>{% endif %}
+              {{ p.name }}
+            </div>
+            <div style="margin-top:6px"><b style="font-size:18px">₦{{ p.price }}</b>{% if p.old_price %}<span style="font-size:13px;color:#999;text-decoration:line-through;margin-left:4px">₦{{ p.old_price }}</span>{% endif %}</div>
+            {% if p.save_amount and p.save_amount > 0 %}<div style="font-size:12px;color:#E62E04;font-weight:700;margin-top:4px">Save ₦{{ p.save_amount }}</div>{% endif %}
+          </div>
+        </a>
+        {% empty %}
+        <p style="color:#888">No products yet. Add products for Admin.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

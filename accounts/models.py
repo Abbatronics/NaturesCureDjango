@@ -3,7 +3,6 @@ from django.db import models
 from django.utils import timezone
 import random
 
-
 class CustomUserManager(BaseUserManager):
     def create_user(self, email, password=None, **extra_fields):
         if not email:
@@ -34,6 +33,16 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_staff = models.BooleanField(default=False)
     date_joined = models.DateTimeField(auto_now_add=True)
 
+    # ===== COUNTRY FROM SIGNUP - NO HARDCODE, NO BREAK =====
+    # Default = NG, so all your old users wey don sign up before
+    # go automatically be NG, migration no go fail, no crash.
+    # Country go come from phone prefix when person sign up:
+    # +234 -> NG / NGN, +44 -> GB / GBP, +1 -> US / USD, etc.
+    country_code = models.CharField(max_length=5, default='NG', blank=True)
+    currency = models.CharField(max_length=5, default='NGN', blank=True)
+    # We no store flag for DB - flag go derive from country_code below
+    # =========================================================
+
     objects = CustomUserManager()
 
     USERNAME_FIELD = 'email'  # <-- Na this be the main fix
@@ -42,10 +51,28 @@ class User(AbstractBaseUser, PermissionsMixin):
     def __str__(self):
         return self.email
 
+    # ===== FLAG FROM COUNTRY_CODE - DYNAMIC =====
+    # No be hardcode for display - e dey read from user.country_code
+    # If user na NG, e return 🇳🇬. If user na GB, e return 🇬🇧.
+    @property
+    def country_flag(self):
+        flags = {
+            'NG': '🇳🇬',
+            'US': '🇺🇸',
+            'GB': '🇬🇧',
+            'GH': '🇬🇭',
+            'KE': '🇰🇪',
+            'ZA': '🇿🇦',
+            'CA': '🇨🇦',
+            'AE': '🇦🇪',
+            'IN': '🇮🇳',
+        }
+        return flags.get(self.country_code, '🇳🇬')
 
-
-
-
+    @property
+    def country_label(self):
+        # For header: EN / NG, EN / GB, etc.
+        return f"EN / {self.country_code}"
 
 class EmailOTP(models.Model):
     email = models.EmailField()
@@ -59,3 +86,4 @@ class EmailOTP(models.Model):
 
     def __str__(self):
         return f"{self.email} - {self.code}"
+

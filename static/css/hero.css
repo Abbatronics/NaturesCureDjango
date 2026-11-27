@@ -1,0 +1,25 @@
+.hero-carousel{position:relative;overflow:hidden;width:100%;max-width:1300px;margin:0 auto;border-radius:18px}
+.hero-track{display:flex;transition:transform .6s ease}
+.hero-slide{min-width:100%;display:flex;align-items:center;justify-content:space-between;padding:40px 50px;box-sizing:border-box;gap:20px}
+.hero-content{flex:1;max-width:520px}
+.hero-badge{display:inline-block;background:#fff;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;color:#0a7a42;margin-bottom:14px}
+.hero-content h1{font-size:48px;line-height:1.1;margin:0 0 12px;color:#111}
+.hero-content p{font-size:17px;color:#444;margin-bottom:22px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{background:#0a7a42;color:#fff;padding:13px 26px;border-radius:30px;text-decoration:none;font-weight:700}
+.btn-outline{background:#fff;color:#111;padding:13px 26px;border-radius:30px;text-decoration:none;font-weight:700;border:1px solid #ddd}
+.hero-image{flex:1;text-align:right}
+.hero-image img{width:100%;max-width:480px;height:380px;object-fit:cover;border-radius:16px}
+.hero-arrow{position:absolute;top:50%;transform:translateY(-50%);background:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:26px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:5}
+.hero-arrow.prev{left:12px}
+.hero-arrow.next{right:12px}
+.hero-dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.hero-dots button{width:10px;height:10px;border-radius:50%;border:none;background:#ccc;cursor:pointer;padding:0}
+.hero-dots button.active{background:#0a7a42;width:26px;border-radius:10px}
+
+@media(max-width:700px){
+  .hero-slide{flex-direction:column;padding:24px 18px;text-align:center}
+  .hero-content h1{font-size:32px}
+  .hero-btns{justify-content:center}
+  .hero-image img{height:260px}
+}

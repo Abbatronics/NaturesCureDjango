@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Order {{ order.order_number }} | Natures Cure{% endblock %}
+{% block content %}
+
+<div class="ax-wrap">
+  <!-- SIDEBAR - SAME AS MY ORDERS -->
+  <div class="ax-side">
+    <h3>Account</h3>
+    <a href="/dashboard/">Overview</a>
+    <a href="/store/my-orders/" class="active">Orders</a>
+    <a href="/dashboard/">Payment</a>
+    <a href="/store/my-orders/">Returns/refunds</a>
+    <a href="/dashboard/">Feedback</a>
+    <a href="/dashboard/">Settings</a>
+    <a href="/dashboard/">Shipping address</a>
+    <a href="/dashboard/">Message center</a>
+    <div class="side-label">Invite friends</div>
+    <a href="/dashboard/">Help center</a>
+    <a href="/dashboard/">Manage reports</a>
+    <a href="/dashboard/">Suggestion</a>
+    <a href="/dashboard/">DS Center</a>
+    <a href="/dashboard/">Penalties information</a>
+    <a href="/dashboard/">Recalls and Product Safety Alerts</a>
+    <div class="app-box">
+      <b style="font-size:14px">Natures Cure Mobile App</b>
+      <p style="font-size:12px;color:#888;margin:4px 0 10px">Search Anywhere, Anytime!</p>
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://naturescure.ng" alt="Download App QR">
+      <p style="font-size:12px;color:#888;margin:8px 0 0">Scan or click to download</p>
+    </div>
+  </div>
+
+  <div class="ax-main">
+    <a href="/store/my-orders/" style="color:#666;text-decoration:none;font-size:13px">Home / Orders / Details</a>
+
+    <!-- BOX 1: STATUS + ADD TO CART INSIDE SAME BOX - LIKE SCREENSHOT -->
+    <div class="ae-card" style="margin-top:14px">
+      <h1 class="ae-status" style="text-transform:capitalize">
+        {% if order.status == 'pending' %}Pending{% elif order.status == 'processing' %}Processing{% elif order.status == 'completed' %}Completed{% elif order.status == 'cancelled' %}Expired{% else %}{{ order.status }}{% endif %}
+      </h1>
+      <p class="ae-sub">
+        {% if order.status == 'pending' %}No payment made from the buyer{% elif order.status == 'processing' %}Your order is being prepared{% elif order.status == 'completed' %}Your order has been delivered{% elif order.status == 'cancelled' %}No payment made from the buyer{% else %}Order {{ order.status }}{% endif %}
+      </p>
+      {% if order.status == 'pending' or order.status == 'cancelled' %}
+        <button class="ae-btn-red" onclick="window.location.href='/store/my-orders/'">Add to cart</button>
+      {% endif %}
+    </div>
+
+    <!-- BOX 2: ORDER SERVICES - WITH ICONS + OUTLINE VIEW BUTTONS -->
+    <div class="ae-card">
+      <div style="font-weight:800;margin-bottom:6px">✔ Choice Order services</div>
+      <div class="ae-row">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <span class="ae-icon">🛡️</span>
+          <div><b>Shipping Guarantee</b><br><span style="font-size:12px;color:#888">Get a coupon if your order is not shipped within the promised time</span></div>
+        </div>
+        <button class="ae-btn-outline">View</button>
+      </div>
+      <div class="ae-row">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <span class="ae-icon">↩️</span>
+          <div><b>Return &amp; refund policy</b><br><span style="font-size:12px;color:#888">Eligible for returns and refunds, within the designated order protection period</span></div>
+        </div>
+        <button class="ae-btn-outline" onclick="window.location.href='/store/my-orders/?tab=returns'">View</button>
+      </div>
+    </div>
+
+    <!-- BOX 3: ADDRESS + REF - SEPARATE BOX -->
+    <div class="ae-card" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px">
+        <div style="display:flex;gap:10px">
+          <span style="font-size:20px">📍</span>
+          <div>
+            <b>{{ order.customer_name }} +{{ order.phone }}</b><br>
+            <span style="color:#555;font-size:14px">{{ order.address }}<br>{{ order.state }}, Nigeria{% if order.note %}<br>Note: {{ order.note }}{% endif %}</span>
+          </div>
+        </div>
+      </div>
+      <div style="min-width:280px;font-size:13px;color:#555;line-height:1.9">
+        <div>🧾 Ref. Number: <b id="refNum">{{ order.order_number }}</b> <span class="ae-copy" onclick="copyRef()">Copy</span></div>
+        <div>Order placed on: {{ order.created_at|date:"M j, Y" }}</div>
+        <div>Order completed on: {% if order.status == 'completed' %}{{ order.updated_at|date:"M j, Y" }}{% else %}—{% endif %}</div>
+        <div>Payment: {{ order.payment_method }} • {{ order.payment_status }}</div>
+      </div>
+    </div>
+
+    <!-- BOX 4: PRODUCT LIST - SEPARATE BOX -->
+    <div class="ae-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>✔ Choice &nbsp; Natures Cure Store</b>
+        <span style="font-size:13px;color:#888">Total: ₦{{ order.total }}</span>
+      </div>
+      {% for item in order.items.all %}
+      <div class="ae-item">
+        {% if item.image %}<img src="{{ item.image }}" style="width:80px;height:80px;object-fit:cover;border-radius:8px">{% else %}<img src="{% static 'Natures-cure-logo.jpg' %}" style="width:80px;height:80px;object-fit:cover;border-radius:8px">{% endif %}
+        <div style="flex:1;min-width:0">
+          <b style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ item.product_name }}</b>
+          <span style="font-size:12px;color:#888">{{ item.variant }}</span><br>
+          <span style="font-size:14px">₦{{ item.price }} &nbsp; x{{ item.quantity }}</span>
+        </div>
+        <div style="text-align:right">
+          <b>₦{{ item.subtotal }}</b><br>
+          <button class="ae-btn-outline" style="margin-top:8px" onclick="window.location.href='/store/'">Add to cart</button>
+        </div>
+      </div>
+      {% empty %}
+      <p>No items for this order.</p>
+      {% endfor %}
+      <div style="text-align:right;font-size:14px;line-height:1.9;border-top:1px solid #F5F5F5;padding-top:12px">
+        Subtotal: ₦{{ order.subtotal }}<br>
+        Shipping: ₦{{ order.shipping_fee }}<br>
+        Discount: -₦{{ order.extra_discount }}<br>
+        <b style="font-size:18px">Total: ₦{{ order.total }}</b>
+      </div>
+    </div>
+
+    <a href="/store/my-orders/" style="color:#0A7A42;text-decoration:none;font-weight:700">← Back to My Orders</a>
+  </div>
+</div>
+
+<script>
+function copyRef(){
+  var t = document.getElementById('refNum').innerText;
+  navigator.clipboard.writeText(t).then(()=>{ alert('Ref. Number copied: ' + t); });
+}
+</script>
+{% endblock %}

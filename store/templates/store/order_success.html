@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="os-wrap">
+  <div class="os-card">
+    {% if pay_error %}
+      <div class="os-error">⚠️ {{ pay_error }}</div>
+      <div class="os-icon">😕</div>
+      <h2>Payment No Complete</h2>
+      <p>Your order <b>{{ order.order_number }}</b> don enter, but payment no confirm yet.<br>Try pay again or contact us for WhatsApp.</p>
+    {% else %}
+      <div class="os-icon">✅</div>
+      <h2>Thank You, {{ order.customer_name }}!</h2>
+      <p>Your order <b>{{ order.order_number }}</b> don enter successfully.<br>We go call you for <b>{{ order.phone }}</b> to confirm delivery.</p>
+    {% endif %}
+
+    <div style="margin:10px 0">
+      {% if order.payment_status == "paid" %}
+        <span class="os-paid">✅ PAID - {{ order.payment_method|upper }}</span>
+      {% else %}
+        <span class="os-unpaid">⏳ {{ order.payment_status|upper }} - {{ order.payment_method|upper }}</span>
+      {% endif %}
+    </div>
+
+    <div class="os-box">
+      <div class="os-row"><span>Order Number</span><b>{{ order.order_number }}</b></div>
+      <div class="os-row"><span>Name</span><b>{{ order.customer_name }}</b></div>
+      <div class="os-row"><span>Phone</span><b>{{ order.phone }}</b></div>
+      <div class="os-row"><span>Delivery Address</span><b>{{ order.address }}, {{ order.state }}</b></div>
+      <div class="os-row"><span>Payment Method</span><b>{{ order.payment_method|title }}</b></div>
+      <div class="os-row"><span>Status</span><b>{{ order.status|title }}</b></div>
+      {% if order.payment_method == "cod" or order.payment_method == "transfer" %}
+      <div class="os-row"><span>Note</span><b>
+        {% if order.payment_method == "cod" %}Rider go call you. Prepare cash / transfer on delivery.{% else %}We go send account number for WhatsApp / SMS.{% endif %}
+      </b></div>
+      {% endif %}
+    </div>
+
+    <div class="os-box">
+      <div style="font-weight:800;margin-bottom:8px">Items</div>
+      {% for item in order.orderitem_set.all %}
+        <div class="os-row"><span>{{ item.product_name }} {% if item.variant %}({{ item.variant }}){% endif %} x {{ item.quantity }}</span><b>₦{{ item.subtotal|floatformat:0 }}</b></div>
+      {% empty %}
+        <div class="os-row"><span>Items</span><b>₦{{ order.subtotal|floatformat:0 }}</b></div>
+      {% endfor %}
+      <div class="os-row"><span>Shipping</span><span>₦{{ order.shipping_fee|floatformat:0 }}</span></div>
+      {% if order.coupon_discount %}<div class="os-row"><span>Coupon Discount</span><span style="color:#0A7A42">- ₦{{ order.coupon_discount|floatformat:0 }}</span></div>{% endif %}
+      <div class="os-row os-total"><span>Total</span><span>₦{{ order.total|floatformat:0 }}</span></div>
+    </div>
+
+    {% if pay_error %}
+      <a class="os-btn" href="/store/paystack/pay/{{ order.order_number }}/">Try Pay Again →</a>
+    {% endif %}
+    <a class="os-btn" href="/store/shop/">Continue Shopping →</a>
+    <a class="os-btn2" href="/store/">Back to Home</a>
+    <p style="font-size:12px;color:#888;margin-top:15px">🛡️ Buyer protection: Get full refund if item no be as described or no deliver.</p>
+  </div>
+</div>
+{% endblock %}

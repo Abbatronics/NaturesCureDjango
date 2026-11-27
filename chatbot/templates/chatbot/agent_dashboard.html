@@ -1,0 +1,83 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+<title>Live Chat - Agent Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:0}
+.header{background:#0f5132;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center}
+.header a{color:#fff;text-decoration:none;background:#198754;padding:8px 14px;border-radius:6px}
+.container{max-width:900px;margin:20px auto;padding:0 15px}
+.card{background:#fff;border-radius:10px;padding:15px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.badge{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.waiting{background:#fff3cd;color:#664d03}
+.active{background:#d1e7dd;color:#0f5132}
+.closed{background:#e2e3e5;color:#41464b}
+.btn{background:#0f5132;color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none}
+.empty{text-align:center;padding:40px;color:#888}
+#alarmBanner{display:none;background:#ff3b30;color:#fff;padding:12px;text-align:center;font-weight:bold;position:fixed;top:0;left:0;right:0;z-index:999}
+</style>
+</head>
+<body>
+  <a href="{% url 'live_visitors' %}" style="background:#111; color:white; padding:10px 18px; border-radius:20px; text-decoration:none;">👀 Live Visitors - See Who Is Online</a>
+<div id="alarmBanner">🔔 NEW LIVE CHAT REQUEST! Click a waiting chat below 👇 <button onclick="stopAlarm()" style="background:#fff;color:#ff3b30;border:none;padding:5px 12px;border-radius:5px;font-weight:bold;cursor:pointer">STOP SOUND</button></div>
+
+<div class="header">
+<div><b>💬 NaturesCure Live Chat</b><br><small>Agent: {{ profile.display_name }} | <a href="{% url 'agent_profile_edit' %}" style="background:none;padding:0;text-decoration:underline">Edit Profile</a></small></div>
+<div><a href="/admin/">Admin</a></div>
+</div>
+
+<div class="container">
+<h2>Live Chats</h2>
+{% for s in sessions %}
+<div class="card">
+<div>
+<b>{{ s.customer_name }}</b> <span class="badge {{ s.status }}">{{ s.status|upper }}</span><br>
+<small>📞 {{ s.phone }} | {{ s.created_at|date:"d M, H:i" }}</small><br>
+<small>{{ s.messages.last.message|truncatechars:80 }}</small>
+</div>
+<a class="btn" href="{% url 'agent_chat_room' s.id %}">Open Chat →</a>
+</div>
+{% empty %}
+<div class="card"><div class="empty">No live chats yet. When a customer types 'Talk to agent', it will appear here.</div></div>
+{% endfor %}
+</div>
+
+<audio id="alarmSound" src="https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.mp3" preload="auto"></audio>
+<script>
+let alarmInterval = null;
+let lastLatestId = null;
+
+function playAlarm(){
+  let a = document.getElementById('alarmSound');
+  a.play().catch(()=>{});
+}
+function stopAlarm(){
+  document.getElementById('alarmBanner').style.display='none';
+  if(alarmInterval){clearInterval(alarmInterval); alarmInterval=null;}
+  document.getElementById('alarmSound').pause();
+}
+function checkNew(){
+  fetch("{% url 'agent_check_new' %}")
+  .then(r=>r.json())
+  .then(d=>{
+    if(d.new_count > 0){
+      document.getElementById('alarmBanner').style.display='block';
+      if(!alarmInterval){
+        playAlarm();
+        alarmInterval = setInterval(playAlarm, 3000);
+      }
+      if(d.latest_id !== lastLatestId){
+        lastLatestId = d.latest_id;
+        // Auto refresh list to show new chat
+        location.reload();
+      }
+    }
+  }).catch(e=>console.log(e));
+}
+setInterval(checkNew, 3000);
+checkNew();
+</script>
+</body>
+</html>
