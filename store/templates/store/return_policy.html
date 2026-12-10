@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Return & Refund Policy | Natures Cure{% endblock %}
+{% block content %}
+
+<style>
+.policy-wrap{max-width:1100px;margin:0 auto;padding:16px 12px}
+.policy-hero{background:linear-gradient(135deg,#0A7A42 0%,#0E9A52 100%);color:#fff;border-radius:16px;padding:28px 24px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.policy-hero h1{margin:0 0 8px;font-size:26px;line-height:1.2}
+.policy-hero p{margin:0;opacity:.92;font-size:14px;line-height:1.6;max-width:600px}
+.policy-badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:8px 14px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap;height:fit-content}
+.policy-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.policy-grid{grid-template-columns:1fr}}
+.p-card{background:#fff;border-radius:14px;padding:20px;border:1px solid #eee}
+.p-card h3{margin:0 0 10px;font-size:16px;display:flex;gap:8px;align-items:center}
+.p-card p, .p-card li{font-size:14px;line-height:1.7;color:#444}
+.p-card ul{margin:8px 0 0;padding-left:18px}
+.p-full{grid-column:1/-1}
+.p-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.p-table th{background:#F7F7F7;text-align:left;padding:10px;border:1px solid #eee}
+.p-table td{padding:10px;border:1px solid #eee;color:#444}
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.pill-green{background:#E6F7ED;color:#0A7A42}
+.pill-red{background:#FDECEC;color:#C00}
+.pill-grey{background:#F1F1F1;color:#666}
+.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f1f1f1}
+.step:last-child{border-bottom:0}
+.step-num{width:32px;height:32px;min-width:32px;background:#0A7A42;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}
+</style>
+
+<div class="policy-wrap">
+  <a href="/store/my-orders/" style="color:#666;text-decoration:none;font-size:13px">Home / Orders / Return & Refund Policy</a>
+
+  <!-- HERO -->
+  <div class="policy-hero" style="margin-top:14px">
+    <div>
+      <h1>Return &amp; Refund Policy</h1>
+      <p>Natures Cure Pharmaceutical — We want you to shop with confidence. If your order is not right, we will make it right, quickly and fairly.</p>
+      <p style="margin-top:10px;font-size:13px"><b>7-Day Return Window</b> &nbsp;•&nbsp; <b>Refund in 3-5 Days</b> &nbsp;•&nbsp; <b>Sealed Products Only</b></p>
+    </div>
+    <span class="policy-badge">✓ Buyer Protection</span>
+  </div>
+
+  <div class="policy-grid">
+    <!-- ELIGIBILITY -->
+    <div class="p-card">
+      <h3>✅ Who Can Return?</h3>
+      <p>Returns are only allowed for orders with <b>Confirmed Payment</b>.</p>
+      <table class="p-table">
+        <tr><th>Order Status</th><th>Can Return?</th></tr>
+        <tr><td>Completed / Paid</td><td><span class="pill pill-green">Yes</span></td></tr>
+        <tr><td>Processing / Paid</td><td><span class="pill pill-green">Yes</span></td></tr>
+        <tr><td>Pending / Unpaid</td><td><span class="pill pill-red">No</span></td></tr>
+        <tr><td>Expired / Cancelled</td><td><span class="pill pill-grey">No</span></td></tr>
+      </table>
+    </div>
+
+    <!-- CONDITIONS -->
+    <div class="p-card">
+      <h3>📦 Return Conditions</h3>
+      <ul>
+        <li>Request within <b>7 days</b> of delivery</li>
+        <li>Product must be <b>sealed, unused</b> and in original packaging</li>
+        <li>Include your receipt / order number</li>
+        <li><b>Opened medicines &amp; supplements cannot be returned</b> for safety reasons</li>
+        <li>Wrong, damaged, or expired items qualify for a full refund or replacement</li>
+      </ul>
+    </div>
+
+    <!-- HOW TO -->
+    <div class="p-card p-full">
+      <h3>🔄 How to Request a Return</h3>
+      <div class="step"><div class="step-num">1</div><div><b>Go to My Orders</b><br><span style="color:#666;font-size:13px">Open the order and click Details</span></div></div>
+      <div class="step"><div class="step-num">2</div><div><b>Click “Return This Item”</b><br><span style="color:#666;font-size:13px">Only appears for paid / completed orders</span></div></div>
+      <div class="step"><div class="step-num">3</div><div><b>Choose reason &amp; submit</b><br><span style="color:#666;font-size:13px">Upload a photo if the item is damaged</span></div></div>
+      <div class="step"><div class="step-num">4</div><div><b>We review &amp; approve</b><br><span style="color:#666;font-size:13px">We will contact you within 24 hours with the return address</span></div></div>
+      <div class="step"><div class="step-num">5</div><div><b>Refund after inspection</b><br><span style="color:#666;font-size:13px">Refund to your original payment method in 3-5 working days</span></div></div>
+    </div>
+
+    <!-- REFUND -->
+    <div class="p-card">
+      <h3>💰 Refund Information</h3>
+      <p>Paystack / Card payments are refunded to the same card / bank. Cash on Delivery orders are refunded via bank transfer after we confirm your details.</p>
+      <p>Shipping fee is refundable only if the fault is ours (wrong / damaged / expired item).</p>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="p-card">
+      <h3>💬 Need Help?</h3>
+      <p>Having a problem with your order? Contact us before opening a return — most issues we solve the same day.</p>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <a href="/store/my-orders/" style="padding:10px 16px;background:#0A7A42;color:#fff;border-radius:20px;text-decoration:none;font-weight:700;font-size:13px">Back to My Orders</a>
+        <a href="/dashboard/" style="padding:10px 16px;border:1px solid #ddd;border-radius:20px;text-decoration:none;color:#000;font-weight:700;font-size:13px">Contact Support</a>
+      </div>
+      <p style="font-size:12px;color:#888;margin-top:12px">Last updated: November 2026 • Natures Cure Pharmaceutical</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

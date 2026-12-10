@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+.wrap{max-width:1200px;margin:30px auto;padding:0 16px;font-family:Inter,system-ui,sans-serif}
+.wallet{background:linear-gradient(135deg,#0f7a3d,#16a34a);color:#fff;padding:20px;border-radius:16px;display:flex;justify-content:space-between;align-items:center}
+.wallet b{font-size:28px}
+.card{background:#fff;border-radius:14px;padding:18px;margin-top:14px;box-shadow:0 4px 20px rgba(0,0,0,.06);border:1px solid #f3f4f6}
+.badge{padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.pending{background:#fef9c3;color:#854d0e}.approved{background:#dcfce7;color:#166534}.refunded{background:#dbeafe;color:#1e40af}.rejected{background:#fee2e2;color:#991b1b}
+.btn{background:#16a34a;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:700;display:inline-block}
+</style>
+<div class="wrap">
+  <h2 style="font-size:26px;">My Disputes & Returns</h2>
+  <div class="wallet"><div><div style="opacity:.9;font-size:13px;">💰 NaturesCure Wallet Balance</div><b>₦{{ wallet.balance }}</b><div style="font-size:12px;opacity:.9;">Wallet refunds can be used for your next order</div></div><a href="{% url 'create_dispute' %}" style="background:#fff;color:#16a34a;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:800;">+ New Dispute</a></div>
+  {% for d in disputes %}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;"><b>{{ d.product_name }}</b><span class="badge {{ d.status }}">{{ d.get_status_display }}</span></div>
+    <p style="color:#6b7280;font-size:13px;margin:8px 0;">Order #{{ d.order_number }} • {{ d.get_reason_display }} • Want: {{ d.get_want_display }} • {{ d.get_refund_method_display }}</p>
+    <b>Amount: ₦{{ d.order_total }}</b>
+    {% if d.admin_note %}<p style="background:#f9fafb;padding:10px;border-radius:8px;font-size:13px;">📝 Admin: {{ d.admin_note }}</p>{% endif %}
+    <small style="color:#9ca3af;">{{ d.created_at }}</small>
+  </div>
+  {% empty %}<p style="text-align:center;padding:40px;background:#fff;border-radius:14px;">No disputes yet. <a href="{% url 'create_dispute' %}">Create one</a></p>{% endfor %}
+</div>
+{% endblock %}

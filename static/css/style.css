@@ -2305,3 +2305,363 @@ div.aliex-nav a.nav-active::after{
 .nc-add-btn:hover{background:#00A651 !important;color:#fff !important;transform:scale(1.08) !important}
 .nc-big-card h3 a{color:#004D26 !important;text-decoration:none !important}
 .nc-big-card h3 a:hover{color:#00A651 !important}
+
+/* ===== WISHLIST - HEART BESIDE PLUS - DO NOT REMOVE ===== */
+
+/* SHOP - product-card */
+.product-card{
+  position:relative !important;
+}
+.product-card .wish-plus-row{
+  position:absolute !important;
+  bottom:10px !important;
+  right:10px !important;
+  display:flex !important;
+  gap:8px !important;
+  align-items:center !important;
+  z-index:5 !important;
+  margin:0 !important;
+}
+.product-card .wish-plus-row .wish-btn,
+.product-card .wish-plus-row .add-plus-btn{
+  position:static !important;
+  width:36px !important;
+  height:36px !important;
+  min-width:36px !important;
+  border-radius:50% !important;
+  background:#fff !important;
+  border:1px solid #ddd !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  font-size:18px !important;
+  line-height:1 !important;
+  cursor:pointer !important;
+  box-shadow:0 2px 6px rgba(0,0,0,.12) !important;
+  padding:0 !important;
+  top:auto !important;
+  left:auto !important;
+  bottom:auto !important;
+  right:auto !important;
+}
+
+/* HOME - discover-card */
+.discover-card{
+  position:relative !important;
+}
+.discover-card .wish-plus-row{
+  position:absolute !important;
+  bottom:10px !important;
+  right:10px !important;
+  display:flex !important;
+  gap:8px !important;
+  align-items:center !important;
+  z-index:5 !important;
+  margin:0 !important;
+}
+.discover-card .wish-plus-row .wish-btn,
+.discover-card .wish-plus-row .discover-plus{
+  position:static !important;
+  width:36px !important;
+  height:36px !important;
+  min-width:36px !important;
+  border-radius:50% !important;
+  background:#fff !important;
+  border:1px solid #ddd !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  font-size:18px !important;
+  line-height:1 !important;
+  cursor:pointer !important;
+  box-shadow:0 2px 6px rgba(0,0,0,.12) !important;
+  padding:0 !important;
+  top:auto !important;
+  left:auto !important;
+  bottom:auto !important;
+  right:auto !important;
+}
+
+
+/* ===== SHOP = HOME STYLE - HEART + PLUS ===== */
+.product-card{ position:relative !important; }
+
+/* Price left, buttons right, same line like Home */
+.product-card .shop-bottom-row{
+  display:flex !important;
+  justify-content:space-between !important;
+  align-items:center !important;
+  gap:8px !important;
+  margin-top:8px !important;
+}
+.product-card .shop-bottom-row .product-price-group{
+  display:flex !important;
+  flex-wrap:wrap !important;
+  align-items:center !important;
+  gap:4px !important;
+  flex:1 !important;
+}
+
+/* Heart + Plus together */
+.product-card .wish-plus-row{
+  position:static !important;
+  display:flex !important;
+  gap:8px !important;
+  align-items:center !important;
+  margin:0 !important;
+  flex-shrink:0 !important;
+}
+
+/* Make BOTH green circle like Home */
+.product-card .wish-plus-row .wish-btn,
+.product-card .wish-plus-row .add-plus-btn{
+  position:static !important;
+  width:32px !important;
+  height:32px !important;
+  min-width:32px !important;
+  border-radius:50% !important;
+  background:#0A7A42 !important;
+  color:#fff !important;
+  border:none !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  font-size:20px !important;
+  line-height:1 !important;
+  cursor:pointer !important;
+  padding:0 !important;
+  top:auto !important;
+  left:auto !important;
+  bottom:auto !important;
+  right:auto !important;
+  box-shadow:none !important;
+}
+
+/* ===== MERCY FINAL - SHOP = HOME ===== */
+.product-card .wish-plus-row,
+.discover-card .wish-plus-row{
+  position:static !important;
+  display:flex !important;
+  gap:8px !important;
+  align-items:center !important;
+  margin:0 !important;
+  flex-shrink:0 !important;
+}
+.product-card .shop-bottom-row{
+  display:flex !important;
+  justify-content:space-between !important;
+  align-items:center !important;
+  gap:8px !important;
+  padding:0 10px 10px 10px !important;
+  margin-top:8px !important;
+}
+.product-card .shop-bottom-row .product-price-group{
+  display:flex !important;
+  flex-wrap:wrap !important;
+  align-items:center !important;
+  gap:4px !important;
+  flex:1 !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+.product-card .wish-plus-row .wish-btn,
+.product-card .wish-plus-row .add-plus-btn,
+.discover-card .wish-plus-row .wish-btn,
+.discover-card .wish-plus-row .discover-plus{
+  position:static !important;
+  width:32px !important;
+  height:32px !important;
+  min-width:32px !important;
+  border-radius:50% !important;
+  background:#0A7A42 !important;
+  color:#fff !important;
+  border:none !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  font-size:20px !important;
+  line-height:1 !important;
+  cursor:pointer !important;
+  padding:0 !important;
+  box-shadow:none !important;
+}
+.product-card .add-plus-btn{
+  position:static !important;
+}
+
+
+/* ===== FORCE HEART RED - STRONGEST ===== */
+.product-card .wish-plus-row .wish-btn,
+.product-card .wish-btn{
+  background:#0A7A42 !important;
+  color:#fff !important;
+}
+.product-card .wish-plus-row .wish-btn i,
+.product-card .wish-plus-row .wish-btn span,
+.product-card .wish-btn i,
+.product-card .wish-btn span{
+  color:#fff !important;
+}
+.product-card .wish-plus-row .wish-btn.active,
+.product-card .wish-btn.active,
+.product-card .wish-plus-row .wish-btn.liked,
+.product-card .wish-btn.liked,
+.product-card .wish-plus-row .wish-btn.filled,
+.product-card .wish-btn.filled,
+.product-card .wish-plus-row .wish-btn.in-wishlist,
+.product-card .wish-btn.in-wishlist,
+.product-card .wish-plus-row .wish-btn[aria-pressed="true"],
+.product-card .wish-btn[aria-pressed="true"]{
+  background:#E62E04 !important;
+  background-color:#E62E04 !important;
+  color:#fff !important;
+}
+.product-card .wish-plus-row .wish-btn.active i,
+.product-card .wish-btn.active i,
+.product-card .wish-plus-row .wish-btn.active span,
+.product-card .wish-btn.active span{
+  color:#fff !important;
+}
+
+/* ===== MAKE HOME LOOK LIKE SHOP - SOLID BUTTONS ===== */
+
+/* BEST SELLER badge - RED like Shop */
+.product-card .product-img-wrap span,
+.discover-card .product-img-wrap span{
+  background:#FF3B30 !important;
+  color:#fff !important;
+}
+
+/* Home heart + plus - SOLID GREEN like Shop, not outline */
+.product-card .wish-btn,
+.discover-card .wish-btn,
+.home-card .wish-btn{
+  width:32px !important;
+  height:32px !important;
+  min-width:32px !important;
+  background:#0A7A42 !important;
+  background-color:#0A7A42 !important;
+  color:#fff !important;
+  border:none !important;
+  border-radius:50% !important;
+  font-size:20px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+
+.product-card .add-plus-btn,
+.discover-card .add-plus-btn,
+.home-card .add-plus-btn{
+  width:32px !important;
+  height:32px !important;
+  min-width:32px !important;
+  background:#0A7A42 !important;
+  background-color:#0A7A42 !important;
+  color:#fff !important;
+  border:none !important;
+  border-radius:50% !important;
+  font-size:22px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+
+/* Clicked heart - SOLID RED like Shop */
+.product-card .wish-btn.active,
+.discover-card .wish-btn.active,
+.home-card .wish-btn.active{
+  background:#E62E04 !important;
+  background-color:#E62E04 !important;
+  color:#fff !important;
+  border:none !important;
+}
+
+/* FIX HEART + PLUS OVERLAP - HOME */
+.discover-card{
+  position:relative !important;
+  overflow:hidden !important;
+  padding-bottom:0 !important;
+}
+.discover-card .shop-bottom-row{
+  display:flex !important;
+  flex-direction:row !important;
+  justify-content:space-between !important;
+  align-items:center !important;
+  gap:8px !important;
+  padding:8px 12px 12px !important;
+  position:static !important;
+  width:auto !important;
+}
+.discover-card .wish-plus-row{
+  display:flex !important;
+  flex-direction:row !important;
+  gap:8px !important;
+  position:static !important;
+}
+.discover-card .wish-btn,
+.discover-card .add-plus-btn,
+.discover-card .discover-plus{
+  position:static !important;
+  width:32px !important;
+  height:32px !important;
+  min-width:32px !important;
+  max-width:32px !important;
+  flex-shrink:0 !important;
+  border-radius:50% !important;
+  background:#0A7A42 !important;
+  color:#fff !important;
+  border:none !important;
+  margin:0 !important;
+  transform:none !important;
+  top:auto !important;
+  left:auto !important;
+  right:auto !important;
+  bottom:auto !important;
+}
+/* Kill any old absolute wrapper wey dey cause overlap */
+.discover-card > div[style*="position:absolute"]{
+  position:static !important;
+  display:flex !important;
+  flex-direction:row !important;
+  gap:8px !important;
+}
+
+/* FIX NAIRA SIGN - MAKE ₦ + PRICE ONE LINE LIKE SHOP */
+.discover-card .shop-bottom-row{
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:nowrap !important;
+  justify-content:space-between !important;
+  align-items:flex-start !important;
+  gap:6px !important;
+}
+.discover-card .product-price-group{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  flex:1 !important;
+  min-width:0 !important;
+  gap:2px !important;
+  flex-wrap:nowrap !important;
+}
+.discover-card .product-price{
+  display:inline-block !important;
+  white-space:nowrap !important;
+  font-size:15px !important;
+  font-weight:800 !important;
+  line-height:1.2 !important;
+  width:auto !important;
+  max-width:none !important;
+}
+.discover-card .product-old,
+.discover-card .product-off{
+  white-space:nowrap !important;
+  display:inline-block !important;
+  font-size:12px !important;
+}
+.discover-card .wish-plus-row{
+  flex-shrink:0 !important;
+  white-space:nowrap !important;
+}
+

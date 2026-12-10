@@ -4,23 +4,22 @@
 {% block content %}
 
 <div class="ax-wrap">
-  <!-- SIDEBAR - SAME AS MY ORDERS -->
   <div class="ax-side">
     <h3>Account</h3>
     <a href="/dashboard/">Overview</a>
     <a href="/store/my-orders/" class="active">Orders</a>
     <a href="/dashboard/">Payment</a>
-    <a href="/store/my-orders/">Returns/refunds</a>
+    <a href="{% url 'my_disputes' %}">Returns/Refunds</a>
     <a href="/dashboard/">Feedback</a>
     <a href="/dashboard/">Settings</a>
-    <a href="/dashboard/">Shipping address</a>
-    <a href="/dashboard/">Message center</a>
+    <a href="/dashboard/">Shipping Address</a>
+    <a href="/dashboard/">Message Center</a>
     <div class="side-label">Invite friends</div>
-    <a href="/dashboard/">Help center</a>
+    <a href="/dashboard/">Help Center</a>
     <a href="/dashboard/">Manage reports</a>
-    <a href="/dashboard/">Suggestion</a>
+    <a href="/dashboard/">Suggestions</a>
     <a href="/dashboard/">DS Center</a>
-    <a href="/dashboard/">Penalties information</a>
+    <a href="/dashboard/">Penalty Information</a>
     <a href="/dashboard/">Recalls and Product Safety Alerts</a>
     <div class="app-box">
       <b style="font-size:14px">Natures Cure Mobile App</b>
@@ -33,20 +32,20 @@
   <div class="ax-main">
     <a href="/store/my-orders/" style="color:#666;text-decoration:none;font-size:13px">Home / Orders / Details</a>
 
-    <!-- BOX 1: STATUS + ADD TO CART INSIDE SAME BOX - LIKE SCREENSHOT -->
+    <!-- BOX 1 -->
     <div class="ae-card" style="margin-top:14px">
       <h1 class="ae-status" style="text-transform:capitalize">
-        {% if order.status == 'pending' %}Pending{% elif order.status == 'processing' %}Processing{% elif order.status == 'completed' %}Completed{% elif order.status == 'cancelled' %}Expired{% else %}{{ order.status }}{% endif %}
+        {% if order.status == 'pending' %}Pending{% elif order.status == 'processing' %}Processing{% elif order.status == 'confirmed' %}Confirmed{% elif order.status == 'completed' %}Completed{% elif order.status == 'cancelled' %}Expired{% else %}{{ order.status }}{% endif %}
       </h1>
       <p class="ae-sub">
-        {% if order.status == 'pending' %}No payment made from the buyer{% elif order.status == 'processing' %}Your order is being prepared{% elif order.status == 'completed' %}Your order has been delivered{% elif order.status == 'cancelled' %}No payment made from the buyer{% else %}Order {{ order.status }}{% endif %}
+        {% if order.status == 'pending' %}No payment has been made yet{% elif order.status == 'processing' %}Your order is being prepared{% elif order.status == 'confirmed' %}Order confirmed{% elif order.status == 'completed' %}Your order has been delivered{% elif order.status == 'cancelled' %}No payment has been made yet{% else %}Order {{ order.status }}{% endif %}
       </p>
       {% if order.status == 'pending' or order.status == 'cancelled' %}
-        <button class="ae-btn-red" onclick="window.location.href='/store/my-orders/'">Add to cart</button>
+        <button class="ae-btn-red" onclick="window.location.href='/store/my-orders/'">Add to Cart</button>
       {% endif %}
     </div>
 
-    <!-- BOX 2: ORDER SERVICES - WITH ICONS + OUTLINE VIEW BUTTONS -->
+    <!-- BOX 2: ORDER SERVICES -->
     <div class="ae-card">
       <div style="font-weight:800;margin-bottom:6px">✔ Choice Order services</div>
       <div class="ae-row">
@@ -56,16 +55,20 @@
         </div>
         <button class="ae-btn-outline">View</button>
       </div>
+      {% if order.status|lower == 'confirmed' or order.status|lower == 'completed' or order.status|lower == 'delivered' %}
+      {% if order.payment_status|lower == 'paid' or order.payment_status|lower == 'success' or order.payment_status|lower == 'completed' %}
       <div class="ae-row">
         <div style="display:flex;gap:12px;align-items:flex-start">
           <span class="ae-icon">↩️</span>
           <div><b>Return &amp; refund policy</b><br><span style="font-size:12px;color:#888">Eligible for returns and refunds, within the designated order protection period</span></div>
         </div>
-        <button class="ae-btn-outline" onclick="window.location.href='/store/my-orders/?tab=returns'">View</button>
+        <button class="ae-btn-outline" onclick="window.location.href='{% url 'return_policy' %}'">View</button>
       </div>
+      {% endif %}
+      {% endif %}
     </div>
 
-    <!-- BOX 3: ADDRESS + REF - SEPARATE BOX -->
+    <!-- BOX 3: ADDRESS + REF -->
     <div class="ae-card" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
       <div style="flex:1;min-width:260px">
         <div style="display:flex;gap:10px">
@@ -79,12 +82,12 @@
       <div style="min-width:280px;font-size:13px;color:#555;line-height:1.9">
         <div>🧾 Ref. Number: <b id="refNum">{{ order.order_number }}</b> <span class="ae-copy" onclick="copyRef()">Copy</span></div>
         <div>Order placed on: {{ order.created_at|date:"M j, Y" }}</div>
-        <div>Order completed on: {% if order.status == 'completed' %}{{ order.updated_at|date:"M j, Y" }}{% else %}—{% endif %}</div>
+        <div>Order completed on: {% if order.status == 'completed' or order.status == 'confirmed' %}{{ order.updated_at|date:"M j, Y" }}{% else %}—{% endif %}</div>
         <div>Payment: {{ order.payment_method }} • {{ order.payment_status }}</div>
       </div>
     </div>
 
-    <!-- BOX 4: PRODUCT LIST - SEPARATE BOX -->
+    <!-- BOX 4: PRODUCT LIST -->
     <div class="ae-card">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <b>✔ Choice &nbsp; Natures Cure Store</b>
@@ -98,9 +101,9 @@
           <span style="font-size:12px;color:#888">{{ item.variant }}</span><br>
           <span style="font-size:14px">₦{{ item.price }} &nbsp; x{{ item.quantity }}</span>
         </div>
-        <div style="text-align:right">
+        <div style="text-align:right;min-width:150px;">
           <b>₦{{ item.subtotal }}</b><br>
-          <button class="ae-btn-outline" style="margin-top:8px" onclick="window.location.href='/store/'">Add to cart</button>
+          <button class="ae-btn-outline" style="margin-top:8px" onclick="window.location.href='/store/'">Add to Cart</button>
         </div>
       </div>
       {% empty %}
@@ -113,6 +116,23 @@
         <b style="font-size:18px">Total: ₦{{ order.total }}</b>
       </div>
     </div>
+
+    <!-- ★ BOX 5: RETURN LINK - NOW WITH PRODUCT NAME FROM DATABASE -->
+    {% if order.status|lower == 'confirmed' or order.status|lower == 'completed' or order.status|lower == 'delivered' %}
+    {% if order.payment_status|lower == 'paid' or order.payment_status|lower == 'success' or order.payment_status|lower == 'completed' %}
+    {% with first_item=order.items.all|first %}
+    <div class="ae-card" style="padding:4px 16px">
+      <a href="{% url 'create_dispute' %}?order_number={{ order.order_number }}&order_total={{ order.total }}&product_name={{ first_item.product_name|urlencode }}" style="display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:#000;padding:12px 0">
+        <span style="display:flex;gap:12px;align-items:flex-start">
+          <span class="ae-icon">↩️</span>
+          <span><b>Return &amp; refund</b><br><span style="font-size:12px;color:#888">Request a return for this order</span></span>
+        </span>
+        <span style="color:#0A7A42;font-size:20px">›</span>
+      </a>
+    </div>
+    {% endwith %}
+    {% endif %}
+    {% endif %}
 
     <a href="/store/my-orders/" style="color:#0A7A42;text-decoration:none;font-weight:700">← Back to My Orders</a>
   </div>

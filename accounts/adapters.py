@@ -3,6 +3,12 @@ from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 
 
 class CustomAccountAdapter(DefaultAccountAdapter):
+    def get_logout_redirect_url(self, request):
+        return '/accounts/login/'
+
+    def get_login_redirect_url(self, request):
+        return '/'
+
     def save_user(self, request, user, form, commit=True):
         user = super().save_user(request, user, form, commit=False)
         user.full_name = form.cleaned_data.get("full_name", "").strip()

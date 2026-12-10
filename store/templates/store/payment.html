@@ -9,17 +9,17 @@
     <a href="{% url 'dashboard' %}">Overview</a>
     <a href="{% url 'my_orders' %}">Orders</a>
     <a href="{% url 'payment' %}" class="active">Payment</a>
-    <a href="{% url 'dashboard' %}">Returns/refunds</a>
+    <a href="{% url 'my_disputes' %}">Returns/Refunds</a>
     <a href="{% url 'dashboard' %}">Feedback</a>
     <a href="{% url 'dashboard' %}">Settings</a>
-    <a href="{% url 'dashboard' %}">Shipping address</a>
-    <a href="{% url 'dashboard' %}">Message center</a>
+    <a href="{% url 'dashboard' %}">Shipping Address</a>
+    <a href="{% url 'dashboard' %}">Message Center</a>
     <div class="side-label">Invite friends</div>
-    <a href="{% url 'dashboard' %}">Help center</a>
+    <a href="{% url 'dashboard' %}">Help Center</a>
     <a href="{% url 'dashboard' %}">Manage reports</a>
-    <a href="{% url 'dashboard' %}">Suggestion</a>
+    <a href="{% url 'dashboard' %}">Suggestions</a>
     <a href="{% url 'dashboard' %}">DS Center</a>
-    <a href="{% url 'dashboard' %}">Penalties information</a>
+    <a href="{% url 'dashboard' %}">Penalty Information</a>
     <a href="{% url 'dashboard' %}">Recalls and Product Safety Alerts</a>
     <div class="app-box">
       <b style="font-size:14px">Natures Cure Mobile App</b>
@@ -70,7 +70,7 @@
       {% empty %}
       <div style="padding:20px 0;text-align:center;color:#888">
         <p>No saved card yet.</p>
-        <p style="font-size:13px">Your real card go show here after your first Paystack payment.</p>
+        <p style="font-size:13px">Your real card will appear here after your first Paystack payment.</p>
         <a href="/store/shop/" style="background:#E62E04;color:#fff;padding:10px 20px;border-radius:20px;text-decoration:none;display:inline-block;margin-top:8px;font-weight:700">Shop Now</a>
       </div>
       {% endfor %}

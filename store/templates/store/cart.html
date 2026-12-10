@@ -16,7 +16,7 @@
     <div class="ax-row"><span>Items discount</span><span style="color:#E00">- ₦<span id="AX_discount">0</span></span></div>
     <div class="ax-row"><span>Subtotal</span><b>₦<span id="AX_sub">0</span></b></div>
 
-    <!-- ===== DELIVERY - FETCHED FROM PRODUCT PAGE, NO SELECT AGAIN ===== -->
+    <!-- ===== DELIVERY - FETCHED FROM PRODUCT PAGE, NO NEED TO SELECT AGAIN ===== -->
     <div style="background:#F8F9FA;border:1px solid #eee;border-radius:8px;padding:10px 12px;margin:8px 0">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:13px"><b>Delivery to:</b> <span id="AX_stateLabel">Kano</span> - <span id="AX_lgaLabel">Kano Municipal</span></span>
@@ -37,7 +37,7 @@
     <div style="margin:12px 0 4px">
       <div style="font-size:13px;font-weight:700;margin-bottom:6px">🎟️ Have a coupon code?</div>
       <div style="display:flex;gap:6px">
-        <input id="AX_couponInput" placeholder="Enter coupon e.g CURE10" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px;text-transform:uppercase;min-width:0">
+        <input id="AX_couponInput" placeholder="Enter coupon, e.g. CURE10" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px;text-transform:uppercase;min-width:0">
         <button onclick="AX_applyCoupon()" style="background:#0A7A42;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:800;cursor:pointer">Apply</button>
       </div>
       <div id="AX_couponMsg" style="font-size:12px;margin-top:6px"></div>
@@ -49,7 +49,7 @@
     <div class="ax-row" id="AX_couponRow" style="display:none"><span>Coupon discount (<span id="AX_couponRowCode"></span>)</span><span style="color:#0A7A42">- ₦<span id="AX_couponDiscount">0</span></span></div>
     <div class="ax-row total"><span>Estimated total</span><span>₦<span id="AX_total">0</span></span></div>
     <button class="ax-checkout" onclick="AX_checkout()">Checkout (<span id="AX_checkoutCount">0</span>)</button>
-    <p onclick="AX_clear()" style="text-align:center;color:#888;font-size:12px;cursor:pointer;margin-top:12px">Clear cart</p>
+    <p onclick="AX_clear()" style="text-align:center;color:#888;font-size:12px;cursor:pointer;margin-top:12px">Clear Cart</p>
   </div>
 </div>
 
@@ -122,18 +122,13 @@ var AX_DAYS = {"Kano":[1,2],"Jigawa":[2,3],"Katsina":[2,3],"Kaduna":[2,3],"Bauch
 var AX_FREE_LIMIT = 50000;
 var AX_CART = [];
 var AX_coupon = null;
-/* ===== FETCH FROM PRODUCT PAGE ===== */
+/* ===== SHIPPING ONLY - FROM PRODUCT PAGE, CART IS DB ONLY ===== */
 function AX_getSaved(){
   var s="Kano", l="Kano Municipal", t=0;
   try{
     var ls=localStorage.getItem('PD_ship_state'); if(ls && AX_NG[ls]) s=ls;
     var ll=localStorage.getItem('PD_ship_lga'); if(ll) l=ll;
     var tt=localStorage.getItem('PD_ship_tier'); if(tt!==null) t=Number(tt)||0;
-  }catch(e){}
-  // Also check cart items saved from product page - first item wins
-  try{
-    var c=JSON.parse(localStorage.getItem('hmn_cart')||'[]');
-    if(c.length && c[0].state && AX_NG[c[0].state]){ s=c[0].state; if(c[0].lga) l=c[0].lga; }
   }catch(e){}
   return {state:s, lga:l, tier:t};
 }
@@ -193,11 +188,9 @@ function AX_load(){
     .then(function(d){
       AX_CART = d.cart || [];
       AX_CART = AX_CART.filter(function(it){ return Number(it.qty||0) > 0; });
-      // If server cart has state/lga (from Buy Now), use it - it is fresher than localStorage
       if(AX_CART.length && AX_CART[0].state && AX_NG[AX_CART[0].state]){
         AX_shipState=AX_CART[0].state;
         if(AX_CART[0].lga) AX_shipLGA=AX_CART[0].lga;
-        // find tier for that LGA
         var found=null; AX_NG[AX_shipState].lgas.forEach(function(it){ var p=it.split(':'); if(p[0]===AX_shipLGA) found=Number(p[1]||0); });
         if(found!==null) AX_shipTier=found;
       }
@@ -258,22 +251,42 @@ function AX_update(){
       var price=Number(String(it.price||0).replace(/,/g,''))||0;
       var base=Number(String(it.basePrice||it.price||0).replace(/,/g,''))||price;
       var qty=Math.max(1, Number(it.qty||1));
-      var variant=[it.form,it.flavor,it.strength,it.pack].filter(function(x){ return x && x!='None' && x!=''; }).join(' / ')||'Default';
+      var isWholesale = it.is_wholesale === true;
+      var badgeHtml = '';
+      var variant = '';
+      var priceLabel = '';
+      var qtyLabel = '';
+      if(isWholesale){
+        var ppc = Number(it.pieces_per_carton||0);
+        var totalPcs = Number(it.total_pieces||0) || (qty * ppc);
+        badgeHtml = '<div style="display:inline-block;background:#0A7A42;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:12px;margin-bottom:4px">WHOLESALE • CARTONS</div><br>';
+        variant = qty + ' Carton(s) • ' + ppc + ' pcs / carton = ' + totalPcs + ' pieces total';
+        priceLabel = '₦'+price.toLocaleString()+' / carton';
+        qtyLabel = 'cartons';
+      } else {
+        variant=[it.form,it.flavor,it.strength,it.pack].filter(function(x){ return x && x!='None' && x!=''; }).join(' / ')||'Default';
+        priceLabel = '₦'+price.toLocaleString();
+        qtyLabel = 'pieces';
+      }
       var rc = Number(it.review_count||0);
       var stars = it.stars_display || '☆☆☆☆☆';
       var ratingHtml = '';
-      if(rc > 0){
+      if(isWholesale){
+        ratingHtml = '<div style="font-size:12px;color:#0A7A42;margin-top:4px;font-weight:700">Min order: '+(it.min_cartons||1)+' carton(s) • Stock in cartons</div>';
+      } else if(rc > 0){
         ratingHtml = '<div style="font-size:12px;margin-top:4px"><span style="color:#F68B1E">'+stars+'</span> <b>'+(it.avg_rating||0)+'</b> <span style="color:#888">('+rc+' review'+(rc!=1?'s':'')+')</span></div>';
       } else {
         ratingHtml = '<div style="font-size:12px;color:#999;margin-top:4px">☆☆☆☆☆ No reviews yet — <a href="/store/product/'+AX_escape(it.slug)+'/" style="color:#0A7A42;font-weight:700;text-decoration:none">Be first to review</a></div>';
       }
       html+='<div class="ax-item">'
         +'<img src="'+(it.image||'/static/no-image.png')+'" onerror="this.src=\'/static/no-image.png\'">'
-        +'<div style="flex:1"><h4>'+AX_escape(it.name||'Product')+'</h4><span class="ax-variant">'+AX_escape(variant)+' ›</span>'
-        +'<div class="ax-price">₦'+price.toLocaleString()+' <s>₦'+base.toLocaleString()+'</s></div>'
+        +'<div style="flex:1"><h4>'+AX_escape(it.name||'Product')+'</h4>'
+        + badgeHtml
+        +'<span class="ax-variant">'+AX_escape(variant)+' ›</span>'
+        +'<div class="ax-price">'+priceLabel+' <s>₦'+base.toLocaleString()+'</s></div>'
         + ratingHtml
         +'<div style="font-size:11px;color:#999;margin-top:3px">Shop: Nature\'s Cure Store</div></div>'
-        +'<div style="text-align:right"><div class="ax-qty"><button onclick="AX_qty('+i+',-1)">-</button><b>'+qty+'</b><button onclick="AX_qty('+i+',1)">+</button></div><div class="ax-actions"><span>♡</span><span onclick="AX_remove('+i+')">🗑️</span></div></div>'
+        +'<div style="text-align:right"><div class="ax-qty"><button onclick="AX_qty('+i+',-1)">-</button><b>'+qty+'</b><button onclick="AX_qty('+i+',1)">+</button></div><div style="font-size:11px;color:#666;margin-top:4px">'+qtyLabel+'</div><div class="ax-actions"><span>♡</span><span onclick="AX_remove('+i+')">🗑️</span></div></div>'
         +'</div>';
     });
     box.innerHTML=html;
@@ -286,13 +299,17 @@ function AX_update(){
 function AX_qty(i,n){
   var it=AX_CART[i]; if(!it) return;
   var newQty = Number(it.qty||1) + n;
+  if(it.is_wholesale){
+    var minC = Number(it.min_cartons||1);
+    if(newQty < minC){ AX_toast('Minimum order is '+minC+' carton(s)'); return; }
+  }
   if(newQty < 1){ AX_remove(i); return; }
-  fetch('/store/api/cart/update/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({index:i, qty:newQty, slug:it.slug, product_id:it.product_id||it.id, product:it.slug})})
+  fetch('/store/api/cart/update/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({index:i, qty:newQty, slug:it.slug, product_id:it.product_id||it.id, product:it.slug, is_wholesale: it.is_wholesale||false})})
     .then(function(r){ return r.json(); }).then(function(d){ AX_CART=(d.cart||AX_CART).filter(function(x){ return Number(x.qty||0)>0; }); AX_update(); });
 }
 function AX_remove(i){
   var it=AX_CART[i];
-  fetch('/store/api/cart/remove/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({index:i, slug:it?it.slug:null, product_id:it?(it.product_id||it.id):null})})
+  fetch('/store/api/cart/remove/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({index:i, slug:it?it.slug:null, product_id:it?(it.product_id||it.id):null, is_wholesale: it?it.is_wholesale||false:false})})
     .then(function(r){ return r.json(); }).then(function(d){ AX_CART=(d.cart||[]).filter(function(x){ return Number(x.qty||0)>0; }); AX_update(); AX_toast('Item removed'); });
 }
 function AX_clear(){
@@ -301,7 +318,7 @@ function AX_clear(){
 }
 function AX_applyCoupon(){
   var code=document.getElementById('AX_couponInput').value.trim().toUpperCase();
-  if(!code){ document.getElementById('AX_couponMsg').innerHTML='<span style="color:#E00">Enter coupon code first</span>'; return; }
+  if(!code){ document.getElementById('AX_couponMsg').innerHTML='<span style="color:#E00">Please enter a coupon code first</span>'; return; }
   var sub=0; AX_CART.forEach(function(it){ sub+=Number(String(it.price||0).replace(/,/g,''))*Number(it.qty||1); });
   fetch('/store/api/coupon/validate/?code='+encodeURIComponent(code)+'&subtotal='+sub)
     .then(function(r){ return r.json(); }).then(function(data){
@@ -313,7 +330,7 @@ function AX_applyCoupon(){
 }
 function AX_removeCoupon(){ AX_coupon=null; document.getElementById('AX_couponInput').value=''; document.getElementById('AX_couponMsg').innerHTML=''; AX_calcTotals(); }
 function AX_checkout(){
-  if(!AX_CART.length){ AX_toast('Cart empty'); return; }
+  if(!AX_CART.length){ AX_toast('Cart is empty'); return; }
   fetch('/store/api/cart/save-meta/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({state:AX_shipState, lga:AX_shipLGA, shipping:AX_shipCost, coupon: AX_coupon ? AX_coupon.code : ''})})
     .then(function(){ window.location.href='/store/checkout/'; })
     .catch(function(){ window.location.href='/store/checkout/'; });

@@ -47,12 +47,12 @@ def send_otp_view(request):
     try:
         validate_email(email)
     except Exception:
-        return render(request, "account/send_otp.html", {"error": "Enter a valid email address."}, status=400)
+        return render(request, "account/send_otp.html", {"error": "Please enter a valid email address."}, status=400)
     if not name or not password:
         return render(request, "account/send_otp.html", {"error": "Name and password are required."}, status=400)
     if User.objects.filter(email=email).exists():
         return render(request, "account/send_otp.html", {
-            "error": "Account already exists with this email. Please login instead.",
+            "error": "An account already exists with this email address. Please log in instead.",
             "account_exists": True,
             "email": email,
         }, status=400)
@@ -69,9 +69,9 @@ def send_otp_view(request):
             "otp": code,
             "site_url": "http://127.0.0.1:8000",
         })
-        text_content = f"Hello {name},\n\nYour verification code is: {code}\n\nIt expires in 5 minutes. Do not share it with anybody.\n\n- NaturesCure Team"
+        text_content = f"Hello {name},\n\nYour verification code is: {code}\n\nIt expires in 5 minutes. Do not share it with anyone.\n\n- NaturesCure Supplements Support Team"
         msg = EmailMultiAlternatives(
-            "🌿 Your NaturesCure OTP Code - Verify Now",
+            "🌿 Your NaturesCure Supplements OTP Code - Verify Now",
             text_content,
             settings.DEFAULT_FROM_EMAIL,
             [email],
@@ -132,10 +132,64 @@ def verify_otp_view(request):
                 request.session.pop(key, None)
             return redirect("dashboard")
         return render(request, "account/verify_otp.html", {
-            "error": "Code is incorrect or has expired. Please try again.",
+            "error": "The code is incorrect or has expired. Please try again.",
             "email": email,
         }, status=400)
     return render(request, "account/verify_otp.html", {"email": email})
+
+@require_POST
+def resend_otp_view(request):
+    email = request.session.get("otp_email")
+    name = request.session.get("otp_name", "")
+
+    if not email:
+        # Session has expired - redirect back to signup
+        return redirect("send_otp")
+
+    # Delete old unused OTPs, create a new one
+    EmailOTP.objects.filter(email=email, is_used=False).delete()
+    code = f"{secrets.randbelow(900000) + 100000:06d}"
+    EmailOTP.objects.create(email=email, code=code)
+
+    try:
+        html_content = render_to_string("emails/otp_email.html", {
+            "name": name,
+            "otp": code,
+            "site_url": "http://127.0.0.1:8000",
+        })
+        text_content = f"Hello {name},\n\nYour new verification code is: {code}\n\nIt expires in 5 minutes. Do not share it with anyone.\n\n- NaturesCure Supplements Support Team"
+        msg = EmailMultiAlternatives(
+            "🌿 Your NaturesCure Supplements OTP Code - Verify Now",
+            text_content,
+            settings.DEFAULT_FROM_EMAIL,
+            [email],
+        )
+        msg.attach_alternative(html_content, "text/html")
+        try:
+            import os
+            from django.contrib.staticfiles import finders
+            from email.mime.image import MIMEImage
+            logo_path = finders.find("Natures-cure-logo.jpg")
+            if logo_path and os.path.exists(logo_path):
+                with open(logo_path, "rb") as f:
+                    logo_img = MIMEImage(f.read())
+                    logo_img.add_header("Content-ID", "<naturescure_logo>")
+                    logo_img.add_header("Content-Disposition", "inline", filename="logo.jpg")
+                    msg.attach(logo_img)
+        except Exception:
+            pass
+        msg.send(fail_silently=False)
+    except Exception:
+        EmailOTP.objects.filter(email=email, code=code).delete()
+        return render(request, "account/verify_otp.html", {
+            "error": "We could not resend the code. Please try again.",
+            "email": email,
+        }, status=503)
+
+    return render(request, "account/verify_otp.html", {
+        "email": email,
+        "success": "A new OTP has been sent to your email. Please check your inbox.",
+    })
 
 @require_POST
 def set_preference(request):

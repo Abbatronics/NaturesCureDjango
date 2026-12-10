@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block seo_title %}{{ product.name }} Wholesale - {{ product.pieces_per_carton }}pcs Carton - ₦{{ product.carton_price|floatformat:0 }} | Nature's Cure{% endblock %}
+{% block seo_desc %}Buy {{ product.name }} wholesale in Nigeria. {{ product.pieces_per_carton }} pcs per carton, ₦{{ product.carton_price|floatformat:0 }} per carton, ₦{{ product.price_per_piece|floatformat:0 }} per piece. Sealed carton, fast delivery for resellers.{% endblock %}
+{% block og_title %}{{ product.name }} - Wholesale Carton{% endblock %}
+{% block og_desc %}{{ product.pieces_per_carton }} pcs / carton - ₦{{ product.carton_price|floatformat:0 }} - {{ product.sold_count }} sold{% endblock %}
+{% block og_image %}{% if product.carton_image %}{{ request.build_absolute_uri }}{{ product.carton_image.url }}{% elif product.image %}{{ request.build_absolute_uri }}{{ product.image.url }}{% endif %}{% endblock %}
+
+{% block content %}
+<style>
+.detail-wrap{max-width:1100px;margin:0 auto;padding:16px}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.top img{width:100%;border-radius:14px;object-fit:cover}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px}
+.tag-new{background:#e6f4ea;color:#137333}
+.tag-best{background:#fef3c7;color:#92400e}
+.cat-name{font-size:12px;color:#888;text-transform:uppercase}
+.price{font-size:28px;font-weight:700;margin:8px 0 4px}
+.per-piece{color:#666}
+.qty-box{display:flex;align-items:center;gap:12px;margin:16px 0}
+.qty-box button{width:42px;height:42px;font-size:22px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer}
+.qty-box span{font-size:18px;font-weight:700}
+.total-box{background:#f7f7f7;padding:14px;border-radius:10px;margin:16px 0}
+.btn{width:100%;display:block;text-align:center;background:#111;color:#fff;padding:14px;border-radius:10px;font-weight:700;border:none;cursor:pointer}
+.desc{margin-top:24px;line-height:1.7;color:#333}
+.desc h3{margin-bottom:8px}
+.more{margin-top:32px}
+.more h2{font-size:20px}
+.more-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:12px}
+.m-card{border:1px solid #eee;border-radius:14px;overflow:hidden;background:#fff}
+.m-card img{width:100%;height:180px;object-fit:cover}
+.m-card-body{padding:12px}
+.m-price{font-weight:700;font-size:18px}
+@media(max-width:700px){.top{grid-template-columns:1fr}}
+</style>
+
+<div class="detail-wrap">
+  <div class="top">
+    <div>
+      {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">
+      {% else %}<img src="{% static 'no-image.png' %}">{% endif %}
+    </div>
+    <div>
+      <div class="tag-row">
+        {% if product.is_new %}<span class="tag tag-new">NEW</span>{% endif %}
+        {% if product.is_best_seller %}<span class="tag tag-best">★ BEST SELLER</span>{% endif %}
+      </div>
+      <span class="cat-name">{{ product.category.name }}</span>
+      <h1 style="margin:4px 0">{{ product.name }}</h1>
+      <div>{{ product.pieces_per_carton }} pcs / carton</div>
+      <div class="price">₦{{ product.carton_price|floatformat:0|intcomma }}</div>
+      <div class="per-piece">₦{{ product.price_per_piece|floatformat:0|intcomma }} per piece • {{ product.sold_count }} sold</div>
+      <p><b>Min Order:</b> {{ product.min_cartons }} carton(s) | <b>Availability:</b> {% if product.stock_cartons > 0 %}In Stock{% else %}Out of Stock{% endif %}</p>
+
+      <form method="post" action="/wholesale/{{ product.slug }}/add/">
+        {% csrf_token %}
+        <div class="qty-box">
+          <button type="button" onclick="changeQty(-1)">−</button>
+          <span id="qtyDisplay">{{ product.min_cartons }}</span> carton(s)
+          <button type="button" onclick="changeQty(1)">+</button>
+        </div>
+        <input type="hidden" name="cartons" id="qtyInput" value="{{ product.min_cartons }}">
+        <div class="total-box">
+          Total Pieces: <b><span id="totalPcs">{{ product.pieces_per_carton }}</span> pcs</b><br>
+          Total Price: <b>₦<span id="totalPrice">{{ product.carton_price|floatformat:0|intcomma }}</span></b>
+        </div>
+        <button type="submit" class="btn">Add to Cart</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="desc">
+    <h3>Description</h3>
+    <p>{{ product.description|default:"Buy in cartons for the best price. Perfect for shops, resellers and bulk buyers. Each carton contains "|add:product.pieces_per_carton|add:" pieces."|linebreaks }}</p>
+  </div>
+
+  {% if related_products %}
+  <div class="more">
+    <h2>More to Love</h2>
+    <div class="more-grid">
+      {% for p in related_products %}
+      <div class="m-card">
+        <a href="/wholesale/{{ p.slug }}/">
+          {% if product.carton_image %}
+          <img src="{{ product.carton_image.url }}" alt="{{ product.name }} - Carton">
+          <div style="display:flex;gap:10px;margin-top:10px">
+            <img src="{{ product.carton_image.url }}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;border:2px solid #111">
+            {% if product.image %}<img src="{{ product.image.url }}" style="width:80px;height:80px;object-fit:cover;border-radius:8px">{% endif %}
+          </div>
+        {% elif product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% endif %}
+        </a>
+        <div class="m-card-body">
+          <div><a href="/wholesale/{{ p.slug }}/" style="color:#111;text-decoration:none">{{ p.name }}</a></div>
+          <div style="font-size:13px;color:#666">{{ p.pieces_per_carton }} pcs / carton</div>
+          <div class="m-price">₦{{ p.carton_price|floatformat:0|intcomma }}</div>
+          <div style="font-size:13px;color:#666">₦{{ p.price_per_piece|floatformat:0|intcomma }} per piece • {{ p.sold_count }} sold</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+const pcs = {{ product.pieces_per_carton }};
+const price = {{ product.carton_price }};
+const minQ = {{ product.min_cartons }};
+let qty = minQ;
+function changeQty(d){
+  qty += d;
+  if(qty < minQ) qty = minQ;
+  document.getElementById('qtyDisplay').innerText = qty;
+  document.getElementById('qtyInput').value = qty;
+  document.getElementById('totalPcs').innerText = qty * pcs;
+  document.getElementById('totalPrice').innerText = (qty * price).toLocaleString();
+}
+</script>
+<!-- JSON-LD - Google Product Rich Result -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": "{{ product.name }} - Wholesale Carton",
+  "image": "{% if product.carton_image %}{{ request.build_absolute_uri }}{{ product.carton_image.url }}{% endif %}",
+  "description": "{{ product.description|truncatechars:200 }}",
+  "brand": {"@type": "Brand", "name": "Nature's Cure"},
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": "NGN",
+    "price": "{{ product.carton_price }}",
+    "availability": "{% if product.stock_cartons > 0 %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}"
+  }
+}
+</script>
+
+{% endblock %}

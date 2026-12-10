@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Allow: /wholesale/
+Allow: /store/
+Disallow: /admin/
+Disallow: /cart/
+Disallow: /store/checkout/
+Disallow: /accounts/
+
+Sitemap: https://naturescuresupplements.com/sitemap.xml

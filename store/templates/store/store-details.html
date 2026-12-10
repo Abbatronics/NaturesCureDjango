@@ -1,21 +1,38 @@
 {% extends "base.html" %}
+
+{% block seo_title %}{{ product.name }} - ₦{{ product.price }} | Buy in Nigeria - Nature's Cure{% endblock %}
+{% block seo_desc %}Buy original {{ product.name }} in Nigeria. ₦{{ product.price }}, fast delivery Lagos & Abuja. {{ product.description|truncatechars:140 }}{% endblock %}
+
 {% block content %}
+
+<style>
+/* --- OUT OF STOCK - DETAIL PAGE ONLY --- */
+.pd-oos-img{ filter: grayscale(100%) !important; opacity:.55; }
+.pd-oos-badge{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:#111; color:#fff; padding:10px 22px; border-radius:30px; font-weight:800; letter-spacing:1px; font-size:14px; white-space:nowrap; z-index:5; }
+.pd-disabled{ opacity:.45 !important; pointer-events:none !important; cursor:not-allowed !important; background:#eee !important; color:#999 !important; }
+.pd-oos-btn{ background:#ccc !important; color:#666 !important; cursor:not-allowed !important; pointer-events:none !important; }
+</style>
 
 <div class="pd-wrap">
   <div class="pd-left">
     <div class="pd-thumbs">
-      <img src="{{ p.image.url }}" class="active" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">
-      {% if p.image2 %}<img src="{{ p.image2.url }}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
-      {% if p.image3 %}<img src="{{ p.image3.url }}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
-      {% if p.image4 %}<img src="{{ p.image4.url }}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
+      <img src="{{ p.image.url }}" class="active {% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">
+      {% if p.image2 %}<img src="{{ p.image2.url }}" class="{% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
+      {% if p.image3 %}<img src="{{ p.image3.url }}" class="{% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
+      {% if p.image4 %}<img src="{{ p.image4.url }}" class="{% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
       {% if p.video %}
       <div class="pd-thumb-video" onclick="PD_showVideo(this)">
         <img src="{{ p.image.url }}"><span>▶</span>
       </div>
       {% endif %}
     </div>
-    <div class="pd-main">
-      <img id="PD_mainImg" src="{{ p.image.url }}" alt="{{ p.name }}">
+    <div class="pd-main" style="position:relative;">
+      <img id="PD_mainImg" src="{{ p.image.url }}" alt="{{ p.name }}" class="{% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}">
+      {% if p.stock <= 0 and not p.variants.all %}
+      <div id="PD_oosBadge" class="pd-oos-badge">OUT OF STOCK</div>
+      {% else %}
+      <div id="PD_oosBadge" class="pd-oos-badge" style="display:none;">OUT OF STOCK</div>
+      {% endif %}
       {% if p.video %}
       <video id="PD_mainVideo" controls playsinline preload="none"><source src="{{ p.video.url }}" type="video/mp4"></video>
       {% endif %}
@@ -23,16 +40,17 @@
   </div>
 
   <div class="pd-mid">
-    <h1>{{ p.name }} - {{ p.description|truncatechars:100 }}</h1>
+    <h1 style="font-size:22px; line-height:1.35; margin:0 0 8px;">{{ p.name }}</h1>
     {% if p.review_count > 0 %}
-    <div class="pd-stars"><span style="color:#F68B1E">{{ p.stars_display }}</span> <span>{{ p.avg_rating }} &nbsp; {{ p.review_count }} Review{% if p.review_count != 1 %}s{% endif %} &nbsp; | &nbsp; {{ p.stock }} in stock</span></div>
+    <div class="pd-stars"><span style="color:#F68B1E">{{ p.stars_display }}</span> <span>{{ p.avg_rating }} &nbsp; {{ p.review_count }} Review{% if p.review_count != 1 %}s{% endif %} &nbsp; | &nbsp; <span id="PD_stockTop">{{ p.stock }} in stock</span></span></div>
     {% else %}
     <div class="pd-stars"><span style="color:#999">☆☆☆☆☆</span> <span>No reviews yet — Be the first to review</span></div>
     {% endif %}
     <div class="pd-welcome">Welcome deal</div>
     <div class="pd-price">₦<span id="PD_showPrice">{{ p.price }}</span> {% if p.old_price %}<s>₦{{ p.old_price }}</s>{% endif %}</div>
-    <p style="font-size:13px;color:#E00">New shoppers save ₦10,644 &nbsp; Tax excluded, add at checkout if applicable</p>
+    <p style="font-size:13px;color:#E00">New shoppers save ₦10,644 &nbsp; Tax excluded, added at checkout if applicable</p>
     <div id="PD_saveLine" class="save-line" style="display:none"></div>
+    <p id="PD_stockMsg" style="font-size:13px;font-weight:700;color:#0a7a2f;display:none;"></p>
 
     {% if p.variants.all %}
       <div class="pd-label">Form: <span id="PD_selForm">{{ p.variants.all.0.form }}</span></div>
@@ -111,9 +129,9 @@
     <p><b>Security & Privacy:</b> Secure payments, we do not share your personal details.</p>
     <div class="pd-label">Buy Bulk & Save</div>
     <div class="bulk-box">
-      <div class="bulk-row active" onclick="PD_pickBulk(this,1)"><span>1 piece</span><b>₦{{ p.price }} each</b></div>
-      <div class="bulk-row" onclick="PD_pickBulk(this,10)"><span>10 pieces <small>- Save 1.5%</small></span><b>₦<span id="PD_bulk10Price">{{ p.price }}</span> each</b></div>
-      <div class="bulk-row" onclick="PD_pickBulk(this,50)"><span>50 pieces <small>- Save 2%</small></span><b>₦<span id="PD_bulk50Price">{{ p.price }}</span> each</b></div>
+      <div class="bulk-row active" id="PD_bulk1" onclick="PD_pickBulk(this,1)"><span>1 piece</span><b>₦{{ p.price }} each</b></div>
+      <div class="bulk-row" id="PD_bulk10" onclick="PD_pickBulk(this,10)"><span>10 pieces <small>- Save 1.5%</small></span><b>₦<span id="PD_bulk10Price">{{ p.price }}</span> each</b><span class="PD_bulkNote" style="font-size:11px;color:#E00;display:none;"></span></div>
+      <div class="bulk-row" id="PD_bulk50" onclick="PD_pickBulk(this,50)"><span>50 pieces <small>- Save 2%</small></span><b>₦<span id="PD_bulk50Price">{{ p.price }}</span> each</b><span class="PD_bulkNote" style="font-size:11px;color:#E00;display:none;"></span></span></div>
     </div>
     <div class="pd-label">Quantity</div>
     <div class="pd-qty">
@@ -121,12 +139,12 @@
       <b id="PD_qty">1</b>
       <button type="button" onclick="PD_changeQty(1); return false;">+</button>
     </div>
-    <p style="font-size:12px">Stock: <span id="PD_stockText">{{ p.stock }}</span> pcs available</p>
+    <p style="font-size:12px">Stock: <span id="PD_stockText">{{ p.stock }}</span> pieces available</p>
     <p style="font-size:14px"><b>Total: ₦<span id="PD_totalPrice">{{ p.price }}</span></b></p>
     <p style="font-size:14px"><b>Grand Total (incl. shipping): ₦<span id="PD_grandTotal">{{ p.price }}</span></b></p>
     <p id="PD_totalSave" class="save-line" style="display:none"></p>
-    <button type="button" class="buy-btn" onclick="PD_buyNow('{{ p.slug }}')">Buy now</button>
-    <button type="button" class="cart-btn" onclick="PD_addToCart('{{ p.slug }}')">Add to cart</button>
+    <button type="button" class="buy-btn" id="PD_buyBtn" onclick="PD_buyNow('{{ p.slug }}')">Buy Now</button>
+    <button type="button" class="cart-btn" id="PD_cartBtn" onclick="PD_addToCart('{{ p.slug }}')">Add to Cart</button>
     <a class="wa-btn" id="PD_waLink" href="https://wa.me/2348000000000?text=Hello, I want {{ p.name }}" target="_blank">Ask on WhatsApp</a>
   </div>
 </div>
@@ -160,7 +178,7 @@
 <div style="max-width:1200px;margin:16px auto 0;background:#fff;border:1px solid #eee;border-radius:12px;padding:20px">
   <h2 style="margin:0 0 6px">Write a Review</h2>
   {% if can_review %}
-    <p style="color:#666;font-size:13px;margin:0 0 16px">Thanks for buying {{ p.name }} — share your experience. E go show for this page after you submit.</p>
+    <p style="color:#666;font-size:13px;margin:0 0 16px">Thanks for buying {{ p.name }} — share your experience. It will appear on this page after you submit.</p>
     <form method="POST" action="{% url 'submit_review' p.slug %}">
       {% csrf_token %}
       <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px">Your Name *</label>
@@ -179,9 +197,9 @@
     </form>
   {% else %}
     {% if not request.user.is_authenticated %}
-      <p style="color:#666;font-size:14px;line-height:1.6">Only customers with a completed order can review this product.<br><a href="/accounts/login/?next=/store/product/{{ p.slug }}/" style="color:#00A651;font-weight:800">Login to check if you can review →</a></p>
+      <p style="color:#666;font-size:14px;line-height:1.6">Only customers with a completed order can review this product.<br><a href="/accounts/login/?next=/store/product/{{ p.slug }}/" style="color:#00A651;font-weight:800">Log in to check if you can review →</a></p>
     {% else %}
-      <p style="color:#666;font-size:14px;line-height:1.6">Only customers with a <b>completed / delivered</b> order for this product can review.<br>You never buy this product yet, or your order never delivered yet.</p>
+      <p style="color:#666;font-size:14px;line-height:1.6">Only customers with a <b>completed / delivered</b> order for this product can review.<br>You have not bought this product yet, or your order has not been delivered yet.</p>
       <a href="{% url 'my_orders' %}" style="display:inline-block;margin-top:10px;background:#111;color:#fff;padding:11px 20px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none">View My Orders</a>
     {% endif %}
   {% endif %}
@@ -232,239 +250,70 @@ var PD_selStrength = "{{ p.strength|default:'' }}";
 var PD_selPack = "{{ p.pack_size|default:'' }}";
 var PD_bulk10 = Math.round(PD_basePrice * 0.985);
 var PD_bulk50 = Math.round(PD_basePrice * 0.98);
+{% if p.variants.all %}var PD_MAX_STOCK = Number("{{ p.variants.all.0.stock }}");
+{% else %}var PD_MAX_STOCK = Number("{{ p.stock }}");
+{% endif %}
 function PD_getBulkUnit(qty){ if(qty >= 50) return PD_bulk50; if(qty >= 10) return PD_bulk10; return PD_basePrice; }
 function PD_toast(html){
   var t = document.getElementById('PD_toast');
   t.innerHTML = html;
   t.style.display = 'flex';
-  setTimeout(function(){ t.style.display = 'none'; }, 2000);
+  setTimeout(function(){ t.style.display = 'none'; }, 2500);
 }
+/* ===== CART BADGE - DB ONLY, NO localStorage CART ===== */
 function PD_updateCartBadge(){
-  try{
-    var cart = JSON.parse(localStorage.getItem('hmn_cart')||'[]');
+  fetch('/store/api/get-cart/').then(function(r){ return r.json(); }).then(function(d){
+    var cart = d.cart || [];
     var total = 0; cart.forEach(function(i){ total += Number(i.qty||0); });
     var badge = document.getElementById('cartCount');
     if(badge){ badge.innerText = total; badge.style.display = total > 0 ? 'inline-block' : 'none'; }
-  }catch(e){}
+    document.querySelectorAll('#cart-count, .cart-count').forEach(function(b){ b.innerText = total; });
+  }).catch(function(){});
 }
-/* ===== SHIPPING: 36 STATES + FCT, LGA TIERS LIKE KANO ===== */
-var PD_NG = {
-"Kano":{base:2000,lgas:["Ajingi:2","Albasu:2","Bagwai:2","Bebeji:2","Bichi:2","Bunkure:2","Dala:0","Dambatta:2","Dawakin Kudu:1","Dawakin Tofa:1","Doguwa:2","Fagge:0","Gabasawa:2","Garko:2","Garun Mallam:1","Gaya:2","Gezawa:1","Gwale:0","Gwarzo:2","Kabo:2","Kano Municipal:0","Karaye:2","Kibiya:2","Kiru:2","Kumbotso:1","Kunchi:2","Kura:1","Madobi:1","Makoda:2","Minjibir:1","Nasarawa:0","Rano:2","Rimin Gado:1","Rogo:2","Shanono:2","Sumaila:2","Takai:2","Tarauni:0","Tofa:1","Tsanyawa:2","Tudun Wada:2","Ungogo:1","Warawa:2","Wudil:2"]},
-"Jigawa":{base:3000,lgas:["Auyo:2","Babura:1","Biriniwa:2","Birnin Kudu:0","Buji:1","Dutse:0","Gagarawa:2","Garki:1","Gumel:0","Guri:2","Gwaram:1","Gwiwa:2","Hadejia:0","Jahun:1","Kafin Hausa:1","Kaugama:2","Kazaure:0","Kiri Kasama:2","Kiyawa:1","Maigatari:2","Malam Madori:2","Miga:1","Ringim:1","Roni:2","Sule Tankarkar:2","Taura:1","Yankwashi:2"]},
-"Katsina":{base:3000,lgas:["Bakori:1","Batagarawa:1","Batsari:2","Baure:2","Bindawa:1","Charanchi:1","Dandume:2","Danja:2","Dan Musa:2","Daura:0","Dutsi:2","Dutsin-Ma:0","Faskari:2","Funtua:0","Ingawa:1","Jibia:1","Kafur:1","Kaita:1","Kankara:2","Kankia:1","Katsina:0","Kurfi:1","Kusada:1","Mai'Adua:2","Malumfashi:0","Mani:1","Mashi:1","Matazu:1","Musawa:1","Rimi:1","Sabuwa:2","Safana:1","Sandamu:2","Zango:2"]},
-"Kaduna":{base:3000,lgas:["Birnin Gwari:2","Chikun:1","Giwa:1","Igabi:1","Ikara:2","Jaba:2","Jema'a:0","Kachia:1","Kaduna North:0","Kaduna South:0","Kagarko:2","Kajuru:1","Kaura:2","Kauru:2","Kubau:2","Kudan:1","Lere:2","Makarfi:1","Sabon Gari:0","Sanga:2","Soba:1","Zangon Kataf:1","Zaria:0"]},
-"Bauchi":{base:3000,lgas:["Alkaleri:1","Bauchi:0","Bogoro:2","Damban:2","Darazo:1","Dass:2","Gamawa:2","Ganjuwa:1","Giade:2","Itas/Gadau:2","Jama'are:1","Katagum:0","Kirfi:1","Misau:0","Ningi:1","Shira:1","Tafawa Balewa:0","Toro:1","Warji:2","Zaki:2"]},
-"Sokoto":{base:4000,lgas:["Binji:1","Bodinga:1","Dange Shuni:1","Gada:2","Goronyo:1","Gudu:2","Gwadabawa:1","Illela:2","Isa:2","Kebbe:2","Kware:1","Rabah:2","Sabon Birni:2","Shagari:1","Silame:1","Sokoto North:0","Sokoto South:0","Tambuwal:0","Tangaza:2","Tureta:1","Wamako:0","Wurno:1","Yabo:1"]},
-"Zamfara":{base:4000,lgas:["Anka:1","Bakura:1","Birnin Magaji:1","Bukkuyum:2","Bungudu:0","Chafe:1","Gummi:1","Gusau:0","Kaura Namoda:0","Maradun:1","Maru:1","Shinkafi:2","Talata Mafara:0","Zurmi:2"]},
-"Kebbi":{base:4000,lgas:["Aleiro:1","Arewa Dandi:2","Argungu:0","Augie:1","Bagudo:2","Birnin Kebbi:0","Bunza:1","Dandi:2","Fakai:2","Gwandu:1","Jega:0","Kalgo:1","Koko/Besse:2","Maiyama:1","Ngaski:2","Sakaba:2","Shanga:2","Suru:1","Wasagu/Danko:2","Yauri:0","Zuru:1"]},
-"Borno":{base:4000,lgas:["Abadam:2","Askira/Uba:2","Bama:1","Bayo:2","Biu:0","Chibok:2","Damboa:1","Dikwa:1","Gubio:2","Guzamala:2","Gwoza:1","Hawul:2","Jere:0","Kaga:1","Kala/Balge:2","Konduga:1","Kukawa:2","Kwaya Kusar:2","Mafa:1","Magumeri:1","Maiduguri:0","Marte:2","Mobbar:2","Monguno:1","Ngala:2","Nganzai:2","Shani:2"]},
-"Yobe":{base:4000,lgas:["Bade:1","Bursari:2","Damaturu:0","Fika:1","Fune:1","Geidam:1","Gujba:1","Gulani:2","Jakusko:1","Karasuwa:2","Machina:2","Nangere:1","Nguru:0","Potiskum:0","Tarmuwa:2","Yunusari:2","Yusufari:2"]},
-"Gombe":{base:4000,lgas:["Akko:1","Balanga:1","Billiri:1","Dukku:1","Funakaye:1","Gombe:0","Kaltungo:1","Kwami:1","Nafada:2","Shongom:1","Yamaltu/Deba:0"]},
-"Adamawa":{base:4000,lgas:["Demsa:1","Fufore:1","Ganye:1","Girei:1","Gombi:1","Guyuk:2","Hong:1","Jada:2","Lamurde:2","Madagali:2","Maiha:2","Mayo Belwa:1","Michika:1","Mubi North:0","Mubi South:0","Numan:0","Shelleng:2","Song:1","Toungo:2","Yola North:0","Yola South:0"]},
-"Taraba":{base:4000,lgas:["Ardo Kola:1","Bali:1","Donga:2","Gashaka:2","Gassol:1","Ibi:2","Jalingo:0","Karim Lamido:1","Kurmi:2","Lau:1","Sardauna:1","Takum:1","Ussa:2","Wukari:0","Yorro:1","Zing:1"]},
-"Plateau":{base:4000,lgas:["Barkin Ladi:1","Bassa:1","Bokkos:1","Jos East:1","Jos North:0","Jos South:0","Kanam:2","Kanke:1","Langtang North:1","Langtang South:2","Mangu:0","Mikang:2","Pankshin:0","Qua'an Pan:2","Riyom:1","Shendam:0","Wase:1"]},
-"Nasarawa":{base:4000,lgas:["Akwanga:0","Awe:2","Doma:1","Karu:0","Keana:1","Keffi:0","Kokona:1","Lafia:0","Nasarawa:0","Nasarawa Eggon:1","Obi:1","Toto:2","Wamba:2"]},
-"Niger":{base:4000,lgas:["Agaie:1","Agwara:2","Bida:0","Borgu:2","Bosso:1","Chanchaga:0","Edati:2","Gbako:1","Gurara:1","Katcha:1","Kontagora:0","Lapai:0","Lavun:1","Magama:2","Mariga:2","Mashegu:2","Mokwa:1","Munya:2","Paikoro:1","Rafi:1","Rijau:2","Shiroro:1","Suleja:0","Tafa:1","Wushishi:1"]},
-"FCT - Abuja":{base:5000,lgas:["Abaji:2","Bwari:1","Gwagwalada:0","Kuje:1","Kwali:2","Municipal Area Council:0"]},
-"Kwara":{base:5000,lgas:["Asa:1","Baruten:2","Edu:2","Ekiti:2","Ifelodun:1","Ilorin East:0","Ilorin South:0","Ilorin West:0","Irepodun:1","Isin:2","Kaiama:2","Moro:1","Offa:0","Oke Ero:2","Oyun:1","Pategi:1"]},
-"Kogi":{base:5000,lgas:["Adavi:1","Ajaokuta:0","Ankpa:0","Bassa:2","Dekina:1","Ibaji:2","Idah:0","Igalamela-Odolu:2","Ijumu:1","Kabba/Bunu:0","Kogi:1","Lokoja:0","Mopa-Muro:1","Ofu:1","Ogori/Magongo:1","Okehi:1","Okene:0","Olamaboro:1","Omala:2","Yagba East:1","Yagba West:2"]},
-"Benue":{base:5000,lgas:["Ado:2","Agatu:2","Apa:2","Buruku:1","Gboko:0","Guma:1","Gwer East:1","Gwer West:1","Katsina-Ala:0","Konshisha:1","Kwande:1","Logo:2","Makurdi:0","Obi:2","Ogbadibo:2","Ohimini:2","Oju:1","Okpokwu:1","Otukpo:0","Tarka:1","Ukum:1","Ushongo:1","Vandeikya:1"]},
-"Lagos":{base:5000,lgas:["Agege:0","Ajeromi-Ifelodun:0","Alimosho:0","Amuwo-Odofin:0","Apapa:0","Badagry:1","Epe:2","Eti Osa:0","Ibeju-Lekki:1","Ifako-Ijaiye:0","Ikeja:0","Ikorodu:1","Kosofe:0","Lagos Island:0","Lagos Mainland:0","Mushin:0","Ojo:1","Oshodi-Isolo:0","Shomolu:0","Surulere:0"]},
-"Oyo":{base:5000,lgas:["Afijio:1","Akinyele:1","Atiba:0","Atisbo:2","Egbeda:1","Ibadan North:0","Ibadan North-East:0","Ibadan North-West:0","Ibadan South-East:0","Ibadan South-West:0","Ibarapa Central:1","Ibarapa East:1","Ibarapa North:2","Ido:1","Irepo:2","Iseyin:0","Itesiwaju:2","Iwajowa:2","Kajola:1","Lagelu:1","Ogbomosho North:0","Ogbomosho South:0","Ogo Oluwa:2","Olorunsogo:2","Ona Ara:1","Oorelope:2","Ori Ire:2","Oyo:0","Oyo East:1","Saki East:2","Saki West:1","Surulere:1"]},
-"Ogun":{base:5000,lgas:["Abeokuta North:0","Abeokuta South:0","Ado-Odo/Ota:0","Egbado North:1","Egbado South:1","Ewekoro:1","Ifo:0","Ijebu East:1","Ijebu North:0","Ijebu North East:1","Ijebu Ode:0","Ikenne:1","Imeko Afon:2","Ipokia:2","Obafemi Owode:1","Odeda:1","Odogbolu:1","Ogun Waterside:2","Remo North:1","Sagamu:0"]},
-"Osun":{base:5000,lgas:["Atakunmosa East:2","Atakunmosa West:1","Ayedaade:1","Ayedire:1","Boluwaduro:2","Boripe:1","Ede North:0","Ede South:1","Egbedore:1","Ejigbo:1","Ife Central:0","Ife East:1","Ife North:1","Ife South:2","Ifedayo:2","Ifelodun:1","Ila:1","Ilesa East:0","Ilesa West:0","Irepodun:1","Irewole:1","Isokan:1","Iwo:0","Obokun:1","Odo Otin:1","Ola Oluwa:2","Olorunda:0","Oriade:1","Orolu:1","Osogbo:0"]},
-"Ondo":{base:5000,lgas:["Akoko North-East:1","Akoko North-West:1","Akoko South-East:2","Akoko South-West:0","Akure North:1","Akure South:0","Ese Odo:2","Idanre:1","Ifedore:1","Ilaje:2","Ile Oluji/Okeigbo:1","Irele:2","Odigbo:1","Okitipupa:0","Ondo East:1","Ondo West:0","Ose:2","Owo:0"]},
-"Ekiti":{base:5000,lgas:["Ado Ekiti:0","Efon:1","Ekiti East:1","Ekiti South-West:1","Ekiti West:1","Emure:1","Gbonyin:1","Ido Osi:0","Ijero:0","Ikere:0","Ikole:0","Ilejemeje:2","Irepodun/Ifelodun:1","Ise/Orun:1","Moba:1","Oye:1"]},
-"Enugu":{base:5000,lgas:["Aninri:1","Awgu:1","Enugu East:0","Enugu North:0","Enugu South:0","Ezeagu:1","Igbo Etiti:1","Igbo Eze North:1","Igbo Eze South:2","Isi Uzo:2","Nkanu East:1","Nkanu West:1","Nsukka:0","Oji River:1","Udenu:1","Udi:0","Uzo-Uwani:2"]},
-"Anambra":{base:5000,lgas:["Aguata:0","Anambra East:1","Anambra West:2","Anaocha:1","Awka North:1","Awka South:0","Ayamelum:2","Dunukofia:1","Ekwusigo:1","Idemili North:0","Idemili South:1","Ihiala:1","Njikoka:1","Nnewi North:0","Nnewi South:1","Ogbaru:1","Onitsha North:0","Onitsha South:0","Orumba North:1","Orumba South:1","Oyi:1"]},
-"Imo":{base:5000,lgas:["Aboh Mbaise:1","Ahiazu Mbaise:1","Ehime Mbano:1","Ezinihitte:1","Ideato North:1","Ideato South:2","Ihitte/Uboma:2","Ikeduru:1","Isiala Mbano:1","Isu:2","Mbaitoli:1","Ngor Okpala:1","Njaba:1","Nkwerre:1","Nwangele:1","Obowo:1","Oguta:1","Ohaji/Egbema:2","Okigwe:0","Onuimo:2","Orlu:0","Orsu:2","Oru East:1","Oru West:1","Owerri Municipal:0","Owerri North:0","Owerri West:0"]},
-"Abia":{base:5000,lgas:["Aba North:0","Aba South:0","Arochukwu:2","Bende:1","Ikwuano:1","Isiala Ngwa North:1","Isiala Ngwa South:1","Isuikwuato:2","Obi Ngwa:1","Ohafia:1","Osisioma:0","Ugwunagbo:1","Ukwa East:2","Ukwa West:1","Umuahia North:0","Umuahia South:0","Umu Nneochi:2"]},
-"Ebonyi":{base:5000,lgas:["Abakaliki:0","Afikpo North:0","Afikpo South:1","Ebonyi:1","Ezza North:1","Ezza South:1","Ikwo:1","Ishielu:1","Ivo:2","Izzi:1","Ohaozara:1","Ohaukwu:1","Onicha:1"]},
-"Delta":{base:5000,lgas:["Aniocha North:1","Aniocha South:1","Bomadi:2","Burutu:2","Ethiope East:1","Ethiope West:1","Ika North East:1","Ika South:1","Isoko North:1","Isoko South:1","Ndokwa East:2","Ndokwa West:1","Okpe:1","Oshimili North:0","Oshimili South:0","Patani:2","Sapele:0","Udu:1","Ughelli North:0","Ughelli South:1","Ukwuani:1","Uvwie:0","Warri North:1","Warri South:0","Warri South West:2"]},
-"Edo":{base:5000,lgas:["Akoko-Edo:2","Egor:0","Esan Central:1","Esan North-East:1","Esan South-East:2","Esan West:1","Etsako Central:1","Etsako East:1","Etsako West:0","Igueben:1","Ikpoba Okha:0","Oredo:0","Orhionmwon:1","Ovia North-East:1","Ovia South-West:2","Owan East:2","Owan West:2","Uhunmwonde:1"]},
-"Rivers":{base:5000,lgas:["Abua/Odual:2","Ahoada East:1","Ahoada West:2","Akuku-Toru:2","Andoni:2","Asari-Toru:1","Bonny:2","Degema:2","Eleme:1","Emohua:1","Etche:1","Gokana:1","Ikwerre:1","Khana:1","Obio/Akpor:0","Ogba/Egbema/Ndoni:1","Ogu/Bolo:2","Okrika:1","Omuma:2","Opobo/Nkoro:2","Oyigbo:1","Port Harcourt:0","Tai:1"]},
-"Cross River":{base:5000,lgas:["Abi:2","Akamkpa:1","Akpabuyo:1","Bakassi:2","Bekwarra:2","Biase:2","Boki:2","Calabar Municipal:0","Calabar South:0","Etung:2","Ikom:1","Obanliku:2","Obubra:1","Obudu:1","Odukpani:1","Ogoja:0","Yakuur:1","Yala:1"]},
-"Akwa Ibom":{base:5000,lgas:["Abak:1","Eastern Obolo:2","Eket:0","Esit Eket:1","Essien Udim:1","Etim Ekpo:2","Etinan:1","Ibeno:2","Ibesikpo Asutan:1","Ibiono-Ibom:1","Ika:2","Ikono:1","Ikot Abasi:0","Ikot Ekpene:0","Ini:2","Itu:1","Mbo:2","Mkpat-Enin:1","Nsit Atai:1","Nsit Ibom:1","Nsit Ubium:1","Obot Akara:2","Okobo:1","Onna:1","Oron:0","Oruk Anam:1","Udung-Uko:2","Ukanafun:1","Uruan:1","Urue-Offong/Oruko:2","Uyo:0"]},
-"Bayelsa":{base:5000,lgas:["Brass:2","Ekeremor:2","Kolokuma/Opokuma:1","Nembe:1","Ogbia:1","Sagbama:1","Southern Ijaw:2","Yenagoa:0"]}
-};
-var PD_shipState = "Kano";
-var PD_shipLGA = "Kano Municipal";
-var PD_shipTier = 0;
-var PD_shipCost = 2000;
-var PD_saveTimer = null;
-
-/* ===== SAVE TO BOTH: localStorage (fast) + DATABASE (persistent) ===== */
-function PD_saveShipping(){
-  try{
-    localStorage.setItem('PD_ship_state', PD_shipState);
-    localStorage.setItem('PD_ship_lga', PD_shipLGA);
-    localStorage.setItem('PD_ship_tier', String(PD_shipTier));
-    localStorage.setItem('PD_ship_cost', String(PD_shipCost));
-  }catch(e){}
-  // Database: same API Cart already uses - so Cart/Checkout fetch from DB
-  clearTimeout(PD_saveTimer);
-  PD_saveTimer = setTimeout(function(){
-    try{
-      fetch('/store/api/cart/save-meta/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':PD_getCookie('csrftoken')}, body:JSON.stringify({state:PD_shipState, lga:PD_shipLGA, shipping:PD_shipCost, tier:PD_shipTier})}).catch(function(){});
-    }catch(e){}
-  }, 400);
-}
-function PD_restoreShipping(){
-  // 1. Try localStorage first (instant)
-  try{
-    var s = localStorage.getItem('PD_ship_state');
-    var l = localStorage.getItem('PD_ship_lga');
-    var t = localStorage.getItem('PD_ship_tier');
-    if(s && PD_NG[s]){ PD_shipState = s; if(l) PD_shipLGA = l; if(t!==null) PD_shipTier = Number(t)||0; }
-  }catch(e){}
-  // 2. Try cart item saved before (hmn_cart)
-  try{
-    var c = JSON.parse(localStorage.getItem('hmn_cart')||'[]');
-    if(c.length && c[0].state && PD_NG[c[0].state]){ PD_shipState = c[0].state; if(c[0].lga) PD_shipLGA = c[0].lga; }
-  }catch(e){}
-  // 3. Try DATABASE - if DB has newer value, it wins
-  try{
-    fetch('/store/api/get-cart/').then(function(r){ return r.json(); }).then(function(d){
-      var meta = d.meta || d.cart_meta || null;
-      var fromDB = null;
-      if(meta && meta.state) fromDB = meta;
-      else if(d.state) fromDB = d;
-      else if(d.cart && d.cart.length && d.cart[0].state) fromDB = d.cart[0];
-      if(fromDB && fromDB.state && PD_NG[fromDB.state]){
-        PD_shipState = fromDB.state;
-        if(fromDB.lga) PD_shipLGA = fromDB.lga;
-        // re-calc tier from LGA name
-        var f=null; PD_NG[PD_shipState].lgas.forEach(function(it){ var p=it.split(':'); if(p[0]===PD_shipLGA) f=Number(p[1]||0); });
-        if(f!==null) PD_shipTier=f;
-        PD_fillStates(); PD_updateTotal();
-      }
-    }).catch(function(){});
-  }catch(e){}
-}
-function PD_getQtyExtra(qty){ if(qty >= 21) return 2000; if(qty >= 6) return 1000; return 0; }
-function PD_calcShipping(){
-  var st = PD_NG[PD_shipState]; if(!st) return 2000;
-  var base = st.base + (PD_shipTier * 1000);
-  return base + PD_getQtyExtra(PD_QTY);
-}
-function PD_fillStates(){
-  var sel = document.getElementById('PD_state'); if(!sel) return;
-  sel.innerHTML = "";
-  Object.keys(PD_NG).forEach(function(s){
-    var o = document.createElement('option'); o.value = s; o.text = s; if(s === PD_shipState) o.selected = true; sel.appendChild(o);
-  });
-  PD_fillLGAs();
-}
-function PD_fillLGAs(){
-  var sel = document.getElementById('PD_lga'); if(!sel) return;
-  var st = PD_NG[PD_shipState]; sel.innerHTML = "";
-  if(!st) return;
-  var found = false;
-  st.lgas.forEach(function(item){
-    var parts = item.split(':'); var name = parts[0]; var tier = Number(parts[1]||0);
-    var o = document.createElement('option'); o.value = name; o.setAttribute('data-tier', tier); o.text = name + (tier===0 ? " - Near" : tier===1 ? " - Middle" : " - Far");
-    if(name === PD_shipLGA){ o.selected = true; PD_shipTier = tier; found = true; }
-    sel.appendChild(o);
-  });
-  if(!found && sel.options.length){ sel.options[0].selected = true; PD_shipLGA = sel.value; PD_shipTier = Number(sel.options[sel.selectedIndex].getAttribute('data-tier')||0); }
-  else if(sel.value){ PD_shipLGA = sel.value; }
-}
-function PD_onStateChange(){
-  var sel = document.getElementById('PD_state'); if(!sel) return;
-  PD_shipState = sel.value;
-  // reset to first LGA of new state, then user picks
-  PD_shipLGA = PD_NG[PD_shipState].lgas[0].split(':')[0];
-  PD_fillLGAs();
-  PD_updateTotal();
-}
-function PD_updateTotal(){
-  var lgaSel = document.getElementById('PD_lga');
-  if(lgaSel && lgaSel.value){ PD_shipLGA = lgaSel.value; PD_shipTier = Number(lgaSel.options[lgaSel.selectedIndex].getAttribute('data-tier')||0); }
-  PD_UNIT = PD_getBulkUnit(PD_QTY);
-  var total = PD_UNIT * PD_QTY;
-  var save = (PD_basePrice - PD_UNIT) * PD_QTY;
-  PD_shipCost = PD_calcShipping();
-  var grand = total + PD_shipCost;
-  document.getElementById('PD_showPrice').innerText = PD_UNIT.toLocaleString();
-  document.getElementById('PD_totalPrice').innerText = total.toLocaleString();
-  var gt = document.getElementById('PD_grandTotal'); if(gt) gt.innerText = grand.toLocaleString();
-  var sl = document.getElementById('PD_shipLabel'); if(sl) sl.innerText = "₦" + PD_shipCost.toLocaleString();
-  var sd = document.getElementById('PD_shipDetail'); if(sd) sd.innerText = "(" + PD_shipState + " - " + PD_shipLGA + (PD_shipTier===0?" - Near":PD_shipTier===1?" - Middle":" - Far") + (PD_getQtyExtra(PD_QTY)>0 ? " + ₦"+PD_getQtyExtra(PD_QTY).toLocaleString()+" bulk qty" : "") + ")";
-  document.getElementById('PD_qty').innerText = PD_QTY;
-  var saveLine = document.getElementById('PD_saveLine');
-  var totalSave = document.getElementById('PD_totalSave');
-  if(save > 0){ if(saveLine){ saveLine.style.display='block'; saveLine.innerText = 'Bulk price! You save ₦' + save.toLocaleString(); } if(totalSave){ totalSave.style.display='block'; totalSave.innerText = 'You save ₦' + save.toLocaleString() + ' for bulk!'; } }
-  else { if(saveLine) saveLine.style.display='none'; if(totalSave) totalSave.style.display='none'; }
-  var rows = document.querySelectorAll('.bulk-row');
-  rows.forEach(function(r){ r.classList.remove('active'); });
-  if(rows.length >= 3){ if(PD_QTY >= 50) rows[2].classList.add('active'); else if(PD_QTY >= 10) rows[1].classList.add('active'); else rows[0].classList.add('active'); }
-  var wa = document.getElementById('PD_waLink');
-  if(wa){ wa.href = "https://wa.me/2348000000000?text=" + encodeURIComponent("Hello, I want {{ p.name }} - Form: "+PD_selForm+" Flavor: "+PD_selFlavor+" Strength: "+PD_selStrength+" Pack: "+PD_selPack+" Qty: "+PD_QTY+" Price: ₦"+total+" Shipping: ₦"+PD_shipCost+" ("+PD_shipState+" - "+PD_shipLGA+") Grand Total: ₦"+grand); }
-  PD_saveShipping();
-}
-function PD_changeQty(n){ PD_QTY = PD_QTY + n; if(PD_QTY < 1) PD_QTY = 1; if(PD_QTY > 999) PD_QTY = 999; PD_updateTotal(); }
-function PD_pickBulk(el, qty){ PD_QTY = qty; PD_updateTotal(); }
-function PD_pickOpt(btn,type,val){
-  var row = btn.parentElement; row.querySelectorAll('.opt-btn').forEach(function(b){ b.classList.remove('active'); }); btn.classList.add('active');
-  if(type=='flavor'){ PD_selFlavor=val; var e=document.getElementById('PD_selFlavor'); if(e) e.innerText=val; }
-  if(type=='strength'){ PD_selStrength=val; var e3=document.getElementById('PD_selStrength'); if(e3) e3.innerText=val; }
-  PD_updateTotal();
-}
-function PD_pickVariant(btn,type,val,price,stock){
-  var row = btn.parentElement; row.querySelectorAll('.opt-btn').forEach(function(b){ b.classList.remove('active'); }); btn.classList.add('active');
-  if(type=='form'){ PD_selForm=val; var e=document.getElementById('PD_selForm'); if(e) e.innerText=val; }
-  if(type=='pack'){ PD_selPack=val; var e2=document.getElementById('PD_selPack'); if(e2) e2.innerText=val; }
-  if(price){ PD_basePrice = Number(price); PD_bulk10 = Math.round(PD_basePrice * 0.985); PD_bulk50 = Math.round(PD_basePrice * 0.98); }
-  if(stock){ var st=document.getElementById('PD_stockText'); if(st) st.innerText=stock; }
-  PD_updateTotal();
-}
-function PD_changeImg(el){
-  var v=document.getElementById('PD_mainVideo');
-  if(v){ v.pause(); v.style.display='none'; }
-  var img=document.getElementById('PD_mainImg');
-  img.style.display='block'; img.src=el.src;
-  document.querySelectorAll('.pd-thumbs img').forEach(function(i){ i.classList.remove('active'); });
-  el.classList.add('active');
-}
-function PD_showVideo(el){
-  var img=document.getElementById('PD_mainImg'); var v=document.getElementById('PD_mainVideo');
-  if(!v) return; img.style.display='none'; v.style.display='block'; v.play();
-}
-function PD_buyNow(slug){
-  PD_saveShipping();
-  // Save to DB first, then go to checkout - so checkout fetches from DB
-  try{
-    fetch('/store/api/cart/save-meta/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':PD_getCookie('csrftoken')}, body:JSON.stringify({state:PD_shipState, lga:PD_shipLGA, shipping:PD_shipCost, tier:PD_shipTier})}).catch(function(){});
-  }catch(e){}
-  window.location.href='/store/checkout/?product='+slug+'&qty='+PD_QTY+'&form='+encodeURIComponent(PD_selForm)+'&flavor='+encodeURIComponent(PD_selFlavor)+'&strength='+encodeURIComponent(PD_selStrength)+'&pack='+encodeURIComponent(PD_selPack)+'&price='+PD_UNIT+'&base='+PD_basePrice+'&state='+encodeURIComponent(PD_shipState)+'&lga='+encodeURIComponent(PD_shipLGA)+'&shipping='+PD_shipCost;
-}
-function PD_addToCart(slug){
-  var cart = [];
-  try{ cart = JSON.parse(localStorage.getItem('hmn_cart')||'[]'); }catch(e){ cart = []; }
-  var found = null;
-  for(var i=0;i<cart.length;i++){
-    var it = cart[i];
-    if(String(it.slug) === String(slug) && it.form === PD_selForm && it.flavor === PD_selFlavor && it.strength === PD_selStrength && it.pack === PD_selPack){
-      found = it; break;
-    }
+function PD_refreshStockUI(){
+  var mainImg = document.getElementById('PD_mainImg');
+  var badge = document.getElementById('PD_oosBadge');
+  var buyBtn = document.getElementById('PD_buyBtn');
+  var cartBtn = document.getElementById('PD_cartBtn');
+  var stockMsg = document.getElementById('PD_stockMsg');
+  var stockTop = document.getElementById('PD_stockTop');
+  var stockText = document.getElementById('PD_stockText');
+  if(stockTop) stockTop.innerText = PD_MAX_STOCK + ' in stock';
+  if(stockText) stockText.innerText = PD_MAX_STOCK;
+  var isOOS = PD_MAX_STOCK <= 0;
+  if(mainImg) mainImg.classList.toggle('pd-oos-img', isOOS);
+  document.querySelectorAll('.pd-thumbs img').forEach(function(im){ im.classList.toggle('pd-oos-img', isOOS); });
+  if(badge) badge.style.display = isOOS ? 'block' : 'none';
+  if(stockMsg){
+    if(isOOS){ stockMsg.style.display='block'; stockMsg.style.color='#E00'; stockMsg.innerText='This product is OUT OF STOCK'; }
+    else { stockMsg.style.display='block'; stockMsg.style.color='#0a7a2f'; stockMsg.innerText='Only ' + PD_MAX_STOCK + ' available'; }
   }
-  if(found){
-    found.qty = Number(found.qty||0) + PD_QTY;
-    found.price = PD_UNIT;
-    found.state = PD_shipState; found.lga = PD_shipLGA; found.shipping = PD_shipCost;
-  } else {
-    cart.push({slug:slug, id:slug, name:"{{ p.name }}", price:PD_UNIT, basePrice:PD_basePrice, qty:PD_QTY, form:PD_selForm, flavor:PD_selFlavor, strength:PD_selStrength, pack:PD_selPack, image:"{{ p.image.url }}", state:PD_shipState, lga:PD_shipLGA, shipping:PD_shipCost});
+  var b10 = document.getElementById('PD_bulk10');
+  var b50 = document.getElementById('PD_bulk50');
+  var b1 = document.getElementById('PD_bulk1');
+  if(b1) b1.classList.toggle('pd-disabled', isOOS);
+  if(b10){
+    var dis10 = PD_MAX_STOCK < 10;
+    b10.classList.toggle('pd-disabled', dis10);
+    var n10 = b10.querySelector('.PD_bulkNote');
+    if(n10){ n10.style.display = dis10 ? 'inline' : 'none'; n10.innerText = dis10 ? ' (Only ' + PD_MAX_STOCK + ' left)' : ''; }
   }
-  localStorage.setItem('hmn_cart', JSON.stringify(cart));
-  PD_saveShipping();
-  PD_updateCartBadge();
-  PD_toast('<span>✓</span> Added to Cart');
+  if(b50){
+    var dis50 = PD_MAX_STOCK < 50;
+    b50.classList.toggle('pd-disabled', dis50);
+    var n50 = b50.querySelector('.PD_bulkNote');
+    if(n50){ n50.style.display = dis50 ? 'inline' : 'none'; n50.innerText = dis50 ? ' (Only ' + PD_MAX_STOCK + ' left)' : ''; }
+  }
+  [buyBtn, cartBtn].forEach(function(btn){
+    if(!btn) return;
+    if(isOOS){ btn.classList.add('pd-oos-btn'); btn.innerText = 'Out of Stock'; btn.disabled = true; }
+    else { btn.classList.remove('pd-oos-btn'); btn.disabled = false; if(btn.id==='PD_buyBtn') btn.innerText='Buy Now'; if(btn.id==='PD_cartBtn') btn.innerText='Add to Cart'; }
+  });
+  if(PD_QTY > PD_MAX_STOCK && PD_MAX_STOCK > 0){ PD_QTY = PD_MAX_STOCK; }
 }
-var _b10 = document.getElementById('PD_bulk10Price'); if(_b10) _b10.innerText = PD_bulk10.toLocaleString();
-var _b50 = document.getElementById('PD_bulk50Price'); if(_b50) _b50.innerText = PD_bulk50.toLocaleString();
-PD_restoreShipping();
-PD_fillStates();
-PD_updateTotal();
-PD_updateCartBadge();
+function PD_checkQtyOk(){
+  if(PD_MAX_STOCK <= 0){ PD_toast('<span>⛔</span> Sorry, this product is OUT OF STOCK'); return false; }
+  if(PD_QTY > PD_MAX_STOCK){ PD_toast('<span>⛔</span> Sorry, only ' + PD_MAX_STOCK + ' available. You cannot add ' + PD_QTY + '.'); PD_QTY = PD_MAX_STOCK; PD_updateTotal(); return false; }
+  return true;
+}
 </script>
-{% endblock %}

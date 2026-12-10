@@ -2,20 +2,31 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-
+from django.views.generic import TemplateView
 from store import views as store_views
+from django.contrib.sitemaps.views import sitemap
+from store.sitemaps import StaticSitemap, ProductSitemap, WholesaleSitemap
+
+sitemaps = {
+    'static': StaticSitemap,
+    'products': ProductSitemap,
+    'wholesale': WholesaleSitemap,
+}
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", store_views.home, name="home"),
-    # ✅ FIX: Make /dashboard/ work too, same view, same name
     path("dashboard/", store_views.dashboard_view, name="dashboard"),
     path("payment/", store_views.payment_view, name="payment"),
     path("accounts/", include("allauth.urls")),
     path("store/", include("store.urls")),
     path("", include("accounts.urls")),
     path('marketing/', include('marketing.urls')),
-   path('chatbot/', include('chatbot.urls')),  # <-- ADD THIS
+    path('chatbot/', include('chatbot.urls')),
+    path('wholesale/', include('wholesale.urls')),
+    path('dispute/', include('dispute.urls')),
+    path('robots.txt', TemplateView.as_view(template_name='robots.txt', content_type='text/plain')),
+    path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='sitemap'),
 ]
 
 if settings.DEBUG:

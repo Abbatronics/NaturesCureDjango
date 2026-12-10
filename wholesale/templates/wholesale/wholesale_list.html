@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static humanize %}
+{% block seo_title %}Wholesale Supplements in Nigeria | Buy Cartons at Best Price - Nature's Cure{% endblock %}
+{% block seo_desc %}Buy wholesale supplements, Juliet Eve, collagen, gummies in cartons. 72 pcs per carton, sealed boxes, lowest wholesale price for resellers & shops in Lagos, Abuja, Nigeria.{% endblock %}
+{% block seo_keywords %}wholesale supplements Nigeria, wholesale Juliet Eve, buy cartons Nigeria, wholesale collagen, wholesale gummies{% endblock %}
+
+{% block content %}
+
+<style>
+.wh-hero{position:relative;border-radius:16px;overflow:hidden;background:#111;color:#fff;padding:36px 24px;margin:0 0 20px}
+.wh-hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
+.wh-hero-inner{position:relative;z-index:1}
+.wh-hero h1{font-size:32px;line-height:1.1;margin:0 0 8px}
+.wh-hero p{color:#ddd;max-width:520px}
+.wh-pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.wh-pill{background:#fff;color:#111;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none}
+.wh-pill.active{background:#facc15}
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.trust div{background:#f7f7f7;border-radius:12px;padding:12px;text-align:center;font-size:13px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{border:1px solid #eee;border-radius:16px;overflow:hidden;background:#fff}
+.card-img{position:relative}
+.card-img img{width:100%;height:220px;object-fit:cover;display:block}
+.carton-badge{position:absolute;top:10px;left:10px;background:#111;color:#fff;font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px}
+.save-badge{position:absolute;top:10px;right:10px;background:#facc15;color:#111;font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px}
+.body{padding:14px}
+.body h3{margin:4px 0;font-size:16px}
+.body h3 a{color:#111;text-decoration:none}
+.pcs{font-size:13px;color:#666}
+.price{font-size:22px;font-weight:800;margin:6px 0 2px}
+.per-piece{font-size:13px;color:#666}
+.min-row{display:flex;justify-content:space-between;font-size:12px;color:#666;margin:8px 0}
+.btn{display:block;text-align:center;background:#111;color:#fff;padding:12px;border-radius:10px;font-weight:700;text-decoration:none}
+@media(max-width:700px){.trust{grid-template-columns:1fr 1fr}.wh-hero h1{font-size:26px}}
+</style>
+
+<div style="max-width:1150px;margin:0 auto;padding:16px">
+
+  <!-- 1. WAREHOUSE HERO -->
+  <div class="wh-hero">
+    <!-- Change this image to your warehouse photo -->
+    <img class="bg" src="https://images.unsplash.com/photo-1553413077-190dd305871c?w=1200&q=80" alt="Warehouse">
+    <div class="wh-hero-inner">
+      <div style="background:#facc15;color:#111;display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800">WHOLESALE • BULK ONLY</div>
+      <h1>Buy In Cartons.<br>Sell More. Earn More.</h1>
+      <p>Sealed cartons direct from warehouse. Best price for shops, resellers and distributors across Nigeria.</p>
+      <div class="wh-pills">
+        <a class="wh-pill {% if not selected_category %}active{% endif %}" href="/wholesale/">All Products</a>
+        {% for c in categories %}
+        <a class="wh-pill {% if selected_category|stringformat:'s' == c.id|stringformat:'s' %}active{% endif %}" href="/wholesale/?category={{ c.id }}">{{ c.name }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. TRUST ROW -->
+  <div class="trust">
+    <div>📦 Sealed Cartons</div>
+    <div>🚚 Nationwide Delivery</div>
+    <div>💰 Lowest Wholesale Price</div>
+    <div>🏪 For Resellers & Shops</div>
+  </div>
+
+  <!-- 3. CARTON CARDS -->
+  <div class="grid">
+    {% for p in products %}
+    <div class="card">
+      <div class="card-img">
+        <a href="/wholesale/{{ p.slug }}/">
+          {% if p.carton_image %}<img src="{{ p.carton_image.url }}">
+          {% elif p.image %}<img src="{{ p.image.url }}">
+          {% else %}<img src="{% static 'no-image.png' %}">{% endif %}
+        </a>
+        <span class="carton-badge">📦 {{ p.pieces_per_carton }} PCS / CARTON</span>
+        {% if p.is_best_seller %}<span class="save-badge">★ BEST SELLER</span>{% endif %}
+      </div>
+      <div class="body">
+        <div style="font-size:11px;color:#888;text-transform:uppercase">{{ p.category.name }}</div>
+        <h3><a href="/wholesale/{{ p.slug }}/">{{ p.name }}</a></h3>
+        <div class="pcs">{{ p.sold_count }} sold • {% if p.stock_cartons > 0 %}In Stock{% else %}Out of Stock{% endif %}</div>
+        <div class="price">₦{{ p.carton_price|floatformat:0|intcomma }}</div>
+        <div class="per-piece">₦{{ p.price_per_piece|floatformat:0|intcomma }} per piece</div>
+        
+        <a class="btn" href="/wholesale/{{ p.slug }}/">View & Buy in Cartons →</a>
+      </div>
+    </div>
+    {% empty %}
+    <p>No wholesale products yet. Add from Admin.</p>
+    {% endfor %}
+  </div>
+
+  <!-- 4. HOW IT WORKS -->
+  <div style="background:#111;color:#fff;border-radius:16px;padding:20px;margin-top:24px">
+    <h3 style="margin:0 0 10px">How Wholesale Works</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:14px">
+      <div><b>1. Pick Cartons</b><br><span style="color:#ccc">Choose product, choose how many cartons.</span></div>
+      <div><b>2. We Pack & Ship</b><br><span style="color:#ccc">Sealed cartons leave our warehouse.</span></div>
+      <div><b>3. You Resell</b><br><span style="color:#ccc">Sell per piece and keep the profit.</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

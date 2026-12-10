@@ -6,7 +6,7 @@
 <div class="section">
   <div class="login-wrap">
     <h2>Welcome Back 👋</h2>
-    <p>Login to Natures Cure Pharmaceutical</p>
+    <p>Log in to Natures Cure Pharmaceutical</p>
 
     <!-- GOOGLE LOGIN BUTTON -->
     <a href="/accounts/google/login/" class="google-btn">
@@ -14,23 +14,31 @@
       Continue with Google
     </a>
 
-    <div class="divider"><span>OR LOGIN WITH EMAIL</span></div>
+    <div class="divider"><span>OR LOG IN WITH EMAIL</span></div>
 
-    <!-- RED ERROR IF LOGIN FAIL -->
+    <!-- RED ERROR IF LOGIN FAILS -->
     {% if form.errors %}
       <div class="error-box">
-        Email or password no correct. Try again.
+        Email or password is incorrect. Please try again.
       </div>
     {% endif %}
+
+    <!-- MESSAGES - FIXED: SUCCESS = GREEN, ERROR = RED, INFO = BLUE -->
     {% if messages %}
       {% for message in messages %}
-        <div class="error-box">{{ message }}</div>
+        {% if 'success' in message.tags %}
+          <div class="success-box">{{ message }}</div>
+        {% elif 'error' in message.tags %}
+          <div class="error-box">{{ message }}</div>
+        {% else %}
+          <div class="info-box">{{ message }}</div>
+        {% endif %}
       {% endfor %}
     {% endif %}
 
     <form method="POST" autocomplete="off">
       {% csrf_token %}
-      <!-- MAKE E GO BACK TO CHECKOUT / DASHBOARD AFTER LOGIN - FIXED -->
+      <!-- REDIRECT BACK TO CHECKOUT / DASHBOARD AFTER LOGIN - FIXED -->
       {% if redirect_field_value %}
         <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
       {% endif %}
@@ -48,7 +56,7 @@
       <button type="submit" class="btn-green">Log In</button>
     </form>
 
-    <p style="margin-top:16px">No account? <a href="/accounts/signup/" style="color:#0A7A42;font-weight:800">Sign Up with Google</a></p>
+    <p style="margin-top:16px">Don't have an account? <a href="/accounts/signup/" style="color:#0A7A42;font-weight:800">Sign Up</a></p>
   </div>
 </div>
 {% endblock %}

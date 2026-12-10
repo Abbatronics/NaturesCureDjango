@@ -5,13 +5,13 @@
 
 <div class="signup-in-auth">
   <h2>Create Account</h2>
-  <p class="sub">Join NaturesCure — Natural healing for Naija</p>
+  <p class="sub">Join NaturesCure — Natural healing for Nigeria</p>
 
-  <!-- NEW: THIS NA WHERE ERROR GO SHOW - E NO DEY BEFORE -->
+  <!-- Error message will appear here -->
   {% if error %}
     <div class="error-box">{{ error }}</div>
     {% if account_exists %}
-      <a href="{% url 'account_login' %}" class="exists-login-btn">Login Now →</a>
+      <a href="{% url 'account_login' %}" class="exists-login-btn">Log In Now →</a>
     {% endif %}
   {% endif %}
 
@@ -51,7 +51,7 @@
       <input type="tel" id="phoneNumber" required placeholder="803 123 4567" autocomplete="off" value="" readonly onfocus="this.removeAttribute('readonly');">
     </div>
     <input type="hidden" name="phone" id="phoneFull">
-    <p class="hint">We go use your country to show your flag & currency. E.g. 🇳🇬 NGN for Nigeria.</p>
+    <p class="hint">We will use your country to show your flag & currency. E.g. 🇳🇬 NGN for Nigeria.</p>
 
     <label>Password</label>
     <div class="pass-wrap">
@@ -67,12 +67,12 @@
       <div id="checkNum"><span class="box">☐</span> At least 1 number (0-9)</div>
       <div id="checkSpecial"><span class="box">☐</span> At least 1 special character (! @ # $ %)</div>
     </div>
-    <div id="passError">Password never strong. Check the list above.</div>
+    <div id="passError">Password is not strong enough. Please check the list above.</div>
 
     <button type="submit" style="width: 100%; background: #1a7f4b; color: white; padding: 13px; border: none; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer;">Send OTP Code →</button>
   </form>
 
-  <p class="login-link">Already get account? <a href="{% url 'account_login' %}">Login</a></p>
+  <p class="login-link">Already have an account? <a href="{% url 'account_login' %}">Log In</a></p>
 </div>
 
 <script>

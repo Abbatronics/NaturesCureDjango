@@ -21,6 +21,8 @@ QUICK_REPLIES = [
     "Thank you for your patience. Let me check for you.",
     "Here is your Paystack payment link, please pay securely.",
     "Is there anything else I can help you with?",
+    "Sannu",
+    "Slm",
 ]
 
 @admin.register(AgentProfile)
@@ -44,6 +46,17 @@ class LiveChatSessionAdmin(admin.ModelAdmin):
         return format_html('<a class="button" href="chat/{}/">💬 OPEN CHAT</a>', obj.id)
     open_chat_btn.short_description = 'Chat'
 
+    # ===== BEAUTIFUL LOCK FOR LIVE CHAT LIST PAGE =====
+    def changelist_view(self, request, extra_context=None):
+        # Allowed: Owner + Store Manager + Customer Care
+        # NOT allowed: Fulfillment (Ismail)
+        if not (request.user.is_superuser or request.user.groups.filter(name__in=['Store Manager', 'Customer Care']).exists()):
+            return render(request, 'admin/chatbot/permission_denied.html', {
+                'title': 'Access Denied',
+                'opts': self.model._meta,
+            }, status=403)
+        return super().changelist_view(request, extra_context=extra_context)
+
     # ===== ONLY ONE get_urls - INSIDE CLASS =====
     def get_urls(self):
         urls = super().get_urls()
@@ -61,6 +74,12 @@ class LiveChatSessionAdmin(admin.ModelAdmin):
         return custom + urls
 
     def chat_view(self, request, session_id):
+        # ===== BEAUTIFUL LOCK FOR CHAT PAGE =====
+        if not (request.user.is_superuser or request.user.groups.filter(name__in=['Store Manager', 'Customer Care']).exists()):
+            return render(request, 'admin/chatbot/permission_denied.html', {
+                'title': 'Access Denied',
+                'opts': self.model._meta,
+            }, status=403)
         session = get_object_or_404(LiveChatSession, id=session_id)
         messages = LiveChatMessage.objects.filter(session=session).order_by('created_at')
         profile, _ = AgentProfile.objects.get_or_create(user=request.user)
@@ -73,6 +92,8 @@ class LiveChatSessionAdmin(admin.ModelAdmin):
         })
 
     def chat_send(self, request, session_id):
+        if not (request.user.is_superuser or request.user.groups.filter(name__in=['Store Manager', 'Customer Care']).exists()):
+            return JsonResponse({'error': 'Permission denied'}, status=403)
         if request.method == 'POST':
             data = json.loads(request.body)
             session = get_object_or_404(LiveChatSession, id=session_id)
@@ -86,11 +107,15 @@ class LiveChatSessionAdmin(admin.ModelAdmin):
         return JsonResponse({'ok': False})
 
     def chat_poll(self, request, session_id):
+        if not (request.user.is_superuser or request.user.groups.filter(name__in=['Store Manager', 'Customer Care']).exists()):
+            return JsonResponse({'error': 'Permission denied'}, status=403)
         msgs = LiveChatMessage.objects.filter(session_id=session_id).order_by('created_at')
         data = [{'sender': m.sender, 'message': m.message, 'time': m.created_at.strftime('%H:%M')} for m in msgs]
         return JsonResponse({'messages': data})
 
     def chat_end(self, request, session_id):
+        if not (request.user.is_superuser or request.user.groups.filter(name__in=['Store Manager', 'Customer Care']).exists()):
+            return JsonResponse({'error': 'Permission denied'}, status=403)
         session = get_object_or_404(LiveChatSession, id=session_id)
         session.status = 'closed'
         session.save()
@@ -98,6 +123,8 @@ class LiveChatSessionAdmin(admin.ModelAdmin):
         return JsonResponse({'ok': True})
 
     def check_new(self, request):
+        if not (request.user.is_superuser or request.user.groups.filter(name__in=['Store Manager', 'Customer Care']).exists()):
+            return JsonResponse({'error': 'Permission denied'}, status=403)
         count = LiveChatSession.objects.filter(status='waiting', is_new_request=True).count()
         latest = LiveChatSession.objects.filter(status__in=['waiting', 'active']).order_by('-updated_at').first()
         return JsonResponse({
@@ -107,6 +134,12 @@ class LiveChatSessionAdmin(admin.ModelAdmin):
         })
 
     def live_visitors_view(self, request):
+        # LOCK: Only Owner (Abba) and Store Manager (Yusuf) can see Live Visitors
+        if not (request.user.is_superuser or request.user.groups.filter(name='Store Manager').exists()):
+            return render(request, 'admin/chatbot/permission_denied.html', {
+                'title': 'Access Denied',
+                'opts': self.model._meta,
+            }, status=403)
         from django.utils import timezone
         from datetime import timedelta
         visitors = []
@@ -123,24 +156,38 @@ class LiveChatSessionAdmin(admin.ModelAdmin):
         })
 
     def live_visitors_api(self, request):
+        # LOCK: Only Owner (Abba) and Store Manager (Yusuf)
+        if not (request.user.is_superuser or request.user.groups.filter(name='Store Manager').exists()):
+            from django.http import JsonResponse as _JR
+            return _JR({'error': 'Permission denied'}, status=403)
         from django.utils import timezone
         from datetime import timedelta
-        if not HAS_VISITOR:
-            return JsonResponse({'total': 0, 'customers': 0, 'visitors': []})
-        LiveVisitor.objects.filter(last_seen__lt=timezone.now() - timedelta(minutes=2)).delete()
-        visitors = LiveVisitor.objects.all().order_by('-last_seen')
-        data = [{'page': v.page, 'ip': v.ip or 'Unknown', 'is_staff': v.is_staff,
-                 'last_seen': v.last_seen.strftime('%H:%M:%S'),
-                 'device': 'Mobile' if 'Mobile' in (v.user_agent or '') else 'Desktop'} for v in visitors]
-        return JsonResponse({'total': visitors.count(), 'customers': visitors.filter(is_staff=False).count(), 'visitors': data})
+        visitors = []
+        if HAS_VISITOR:
+            LiveVisitor.objects.filter(last_seen__lt=timezone.now() - timedelta(minutes=2)).delete()
+            visitors = list(LiveVisitor.objects.all().order_by('-last_seen').values('page', 'ip', 'is_staff', 'last_seen'))
+            for v in visitors:
+                v['last_seen'] = v['last_seen'].strftime('%H:%M:%S') if v['last_seen'] else ''
+        return JsonResponse({'visitors': visitors, 'total': len(visitors)})
 
     # ===== ANALYTICS - INSIDE CLASS =====
     def analytics_view(self, request):
+        # LOCK: Only Owner (Abba) and Store Manager (Yusuf) can see money
+        if not (request.user.is_superuser or request.user.groups.filter(name='Store Manager').exists()):
+            return render(request, 'admin/chatbot/permission_denied.html', {
+                'title': 'Access Denied',
+                'opts': self.model._meta,
+            }, status=403)
         return render(request, 'admin/chatbot/analytics.html', {
-            'opts': self.model._meta, 'title': 'Analytics - NaturesCure',
+            'opts': self.model._meta,
+            'title': 'Analytics',
         })
 
     def analytics_api(self, request):
+        # LOCK: Only Owner (Abba) and Store Manager (Yusuf) can get numbers
+        if not (request.user.is_superuser or request.user.groups.filter(name='Store Manager').exists()):
+            from django.http import JsonResponse as _JR
+            return _JR({'error': 'Permission denied'}, status=403)
         from store.models import Product, Order, OrderItem
         from django.contrib.auth import get_user_model
         from django.db.models import Count, Sum
@@ -218,7 +265,6 @@ class LiveChatSessionAdmin(admin.ModelAdmin):
             'pie_data': [s['count'] for s in status_data],
             'line_labels': labels, 'line_data': ord_data, 'rev_labels': labels, 'rev_data': rev_data,
         })
-
 
 @admin.register(LiveChatMessage)
 class LiveChatMessageAdmin(admin.ModelAdmin):

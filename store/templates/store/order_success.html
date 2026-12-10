@@ -6,12 +6,12 @@
     {% if pay_error %}
       <div class="os-error">⚠️ {{ pay_error }}</div>
       <div class="os-icon">😕</div>
-      <h2>Payment No Complete</h2>
-      <p>Your order <b>{{ order.order_number }}</b> don enter, but payment no confirm yet.<br>Try pay again or contact us for WhatsApp.</p>
+      <h2>Payment Not Complete</h2>
+      <p>Your order <b>{{ order.order_number }}</b> has been placed, but payment has not been confirmed yet.<br>Try paying again or contact us on WhatsApp.</p>
     {% else %}
       <div class="os-icon">✅</div>
       <h2>Thank You, {{ order.customer_name }}!</h2>
-      <p>Your order <b>{{ order.order_number }}</b> don enter successfully.<br>We go call you for <b>{{ order.phone }}</b> to confirm delivery.</p>
+      <p>Your order <b>{{ order.order_number }}</b> has been placed successfully.<br>We will call you on <b>{{ order.phone }}</b> to confirm delivery.</p>
     {% endif %}
 
     <div style="margin:10px 0">
@@ -31,7 +31,7 @@
       <div class="os-row"><span>Status</span><b>{{ order.status|title }}</b></div>
       {% if order.payment_method == "cod" or order.payment_method == "transfer" %}
       <div class="os-row"><span>Note</span><b>
-        {% if order.payment_method == "cod" %}Rider go call you. Prepare cash / transfer on delivery.{% else %}We go send account number for WhatsApp / SMS.{% endif %}
+        {% if order.payment_method == "cod" %}The rider will call you. Please prepare cash or transfer on delivery.{% else %}We will send the account number via WhatsApp / SMS.{% endif %}
       </b></div>
       {% endif %}
     </div>
@@ -53,7 +53,7 @@
     {% endif %}
     <a class="os-btn" href="/store/shop/">Continue Shopping →</a>
     <a class="os-btn2" href="/store/">Back to Home</a>
-    <p style="font-size:12px;color:#888;margin-top:15px">🛡️ Buyer protection: Get full refund if item no be as described or no deliver.</p>
+    <p style="font-size:12px;color:#888;margin-top:15px">🛡️ Buyer protection: Get a full refund if the item is not as described or is not delivered.</p>
   </div>
 </div>
 {% endblock %}

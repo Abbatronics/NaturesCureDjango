@@ -1,9 +1,30 @@
 {% extends 'base.html' %}
 {% load static %}
+{% block seo_title %}Supplements in Kano | Collagen, Gummies & Beauty - Nature's Cure Supplements{% endblock %}
+{% block seo_desc %}Buy original supplements in Kano - collagen, gummies, Juliet Eve, beauty & wholesale cartons. Fast delivery in Kano, Lagos, Abuja. Best price for resellers & shops in Nigeria.{% endblock %}
+{% block seo_keywords %}supplements in Kano, collagen in Kano, gummies in Kano, Juliet Eve Kano, wholesale supplements Kano, beauty products Kano, supplements Nigeria{% endblock %}
+{% block og_title %}Supplements in Kano - Nature's Cure Supplements{% endblock %}
+{% block og_desc %}Original supplements in Kano - Collagen, Gummies, Juliet Eve. Wholesale cartons available. Delivery in Kano & nationwide.{% endblock %}
+{% block og_image %}https://naturescuresupplements.com{% static 'logo.png' %}{% endblock %}
+
 {% block title %}Natures Cure Pharmaceutical | Learn, Heal, Live Better{% endblock %}
 {% block content %}
 
 <link rel="stylesheet" href="{% static 'css/hero.css' %}">
+<style>
+/* ===== HOME = SHOP STYLE ===== */
+.discover-card{position:relative}
+.discover-card .shop-bottom-row{display:flex !important;justify-content:space-between !important;align-items:center !important;gap:8px !important;padding:0 12px 12px !important}
+.discover-card .product-price-group{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.discover-card .product-price{font-weight:800;font-size:15px;color:#111}
+.discover-card .product-old{font-size:12px;color:#888}
+.discover-card .product-off{font-size:11px;color:#E62E04;font-weight:700}
+.discover-card .wish-plus-row{display:flex !important;gap:8px !important;align-items:center !important}
+.discover-card .wish-btn,.discover-card .add-plus-btn{width:32px !important;height:32px !important;min-width:32px !important;border-radius:50% !important;background:#0A7A42 !important;color:#fff !important;border:none !important;font-size:20px !important;display:flex !important;align-items:center !important;justify-content:center !important;cursor:pointer}
+.discover-card .add-plus-btn{font-size:22px !important}
+.discover-card .wish-btn.active{background:#E62E04 !important}
+.discover-card .shop-badge{background:#FF3B30 !important;color:#fff !important;font-size:10px !important;font-weight:800 !important;padding:3px 8px !important;border-radius:20px !important;position:absolute !important;top:8px !important;left:8px !important;z-index:2}
+</style>
 
 <section class="hero-carousel" id="heroCarousel">
   <div class="hero-track" id="heroTrack">
@@ -21,7 +42,7 @@
         </div>
       </div>
       <div class="hero-image">
-        <img src="{{ banner.image.url }}" alt="{{ banner.title }}">
+        <img src="{{ banner.image.url }}" alt="{{ banner.title }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}>
       </div>
     </div>
     {% endfor %}
@@ -33,7 +54,6 @@
 </section>
 
 <div class="ax-anim"><div class="ax-home-row">
-<!-- === FIRST BRAND SCROLL - FIXED === -->
 <div class="brand-marquee-section">
   <div class="brand-title">Trusted Brands We Stock • 100% Original</div>
   <div class="brand-marquee">
@@ -57,9 +77,7 @@
     </div>
   </div>
 </div>
-<!-- === END FIRST === -->
 
-<!-- === SECOND BRAND SCROLL - FIXED === -->
 <div class="brand-marquee-section-card">
   <div class="brand-title-card">More Brands • From Our Store</div>
   <div class="brand-marquee">
@@ -67,50 +85,43 @@
       {% if db_brands %}
         {% for b in db_brands %}
         <span class="brand-img-card">
-          {% if b.logo %}<img src="{{ b.logo.url }}" alt="{{ b.name }}">{% else %}<span style="font-weight:800;color:#111">{{ b.name }}</span>{% endif %}
+          {% if b.logo %}<img src="{{ b.logo.url }}" alt="{{ b.name }}" loading="lazy" decoding="async">{% else %}<span style="font-weight:800;color:#111">{{ b.name }}</span>{% endif %}
         </span>
         {% endfor %}
         {% for b in db_brands %}
         <span class="brand-img-card" aria-hidden="true">
-          {% if b.logo %}<img src="{{ b.logo.url }}" alt="{{ b.name }}">{% else %}<span style="font-weight:800;color:#111">{{ b.name }}</span>{% endif %}
+          {% if b.logo %}<img src="{{ b.logo.url }}" alt="{{ b.name }}" loading="lazy" decoding="async">{% else %}<span style="font-weight:800;color:#111">{{ b.name }}</span>{% endif %}
         </span>
         {% endfor %}
       {% else %}
-        <span class="brand-img-card"><img src="{% static 'images/brands/biyode.png' %}" alt="BIYODE"></span>
-        <span class="brand-img-card"><img src="{% static 'images/brands/herbal-remedies.png' %}" alt="Herbal Remedies"></span>
-        <span class="brand-img-card"><img src="{% static 'images/brands/aryvita.png' %}" alt="Aryvita"></span>
-        <span class="brand-img-card"><img src="{% static 'images/brands/germani.png' %}" alt="Germani"></span>
-        <span class="brand-img-card" aria-hidden="true"><img src="{% static 'images/brands/biyode.png' %}" alt="BIYODE"></span>
-        <span class="brand-img-card" aria-hidden="true"><img src="{% static 'images/brands/herbal-remedies.png' %}" alt="Herbal Remedies"></span>
-        <span class="brand-img-card" aria-hidden="true"><img src="{% static 'images/brands/aryvita.png' %}" alt="Aryvita"></span>
-        <span class="brand-img-card" aria-hidden="true"><img src="{% static 'images/brands/germani.png' %}" alt="Germani"></span>
+        <span class="brand-img-card"><img src="{% static 'images/brands/biyode.png' %}" alt="BIYODE" loading="lazy" decoding="async"></span>
+        <span class="brand-img-card"><img src="{% static 'images/brands/herbal-remedies.png' %}" alt="Herbal Remedies" loading="lazy" decoding="async"></span>
+        <span class="brand-img-card"><img src="{% static 'images/brands/aryvita.png' %}" alt="Aryvita" loading="lazy" decoding="async"></span>
+        <span class="brand-img-card"><img src="{% static 'images/brands/germani.png' %}" alt="Germani" loading="lazy" decoding="async"></span>
+        <span class="brand-img-card" aria-hidden="true"><img src="{% static 'images/brands/biyode.png' %}" alt="BIYODE" loading="lazy" decoding="async"></span>
+        <span class="brand-img-card" aria-hidden="true"><img src="{% static 'images/brands/herbal-remedies.png' %}" alt="Herbal Remedies" loading="lazy" decoding="async"></span>
+        <span class="brand-img-card" aria-hidden="true"><img src="{% static 'images/brands/aryvita.png' %}" alt="Aryvita" loading="lazy" decoding="async"></span>
+        <span class="brand-img-card" aria-hidden="true"><img src="{% static 'images/brands/germani.png' %}" alt="Germani" loading="lazy" decoding="async"></span>
       {% endif %}
     </div>
   </div>
 </div>
-<!-- === END SECOND === -->
 
 {% if flash_sale %}
 <section class="flash-sale-banner" {% if flash_sale.image %}style="background-image:url('{{ flash_sale.image.url }}');"{% endif %}>
-
   <div class="flash-sale-overlay"></div>
-
   <div class="flash-sale-content">
     <span class="flash-sale-badge">🎄 {{ flash_sale.title }}</span>
-
     <h2 class="flash-sale-title">{{ flash_sale.title }}</h2>
     <p class="flash-sale-subtitle">{{ flash_sale.subtitle }} — Code: <b class="flash-sale-code">{{ flash_sale.code }}</b></p>
-
     <div class="flash-sale-countdown">
       <div class="flash-sale-time"><div id="cd-hours" class="flash-sale-time-num">00</div><small>Hours</small></div>
       <div class="flash-sale-time"><div id="cd-mins" class="flash-sale-time-num">00</div><small>Mins</small></div>
       <div class="flash-sale-time"><div id="cd-secs" class="flash-sale-time-num">00</div><small>Secs</small></div>
     </div>
-
     <a href="{% url 'flash_sale' %}" class="flash-sale-btn">{{ flash_sale.button_text }} →</a>
   </div>
 </section>
-
 <script>
   const endTime = new Date("{{ flash_sale.end_at|date:'Y/m/d H:i:s' }}").getTime();
   function updateCountdown(){
@@ -132,13 +143,13 @@
   <div class="wellness-box">
     <div class="iherb-head"><h2>Shop by wellness goal</h2><a href="javascript:void(0)" onclick="toggleAll('wellnessScroll', this)">View all <i class="fa-solid fa-arrow-right"></i></a></div>
     <div class="iherb-scroll" id="wellnessScroll">
-      {% if home_parents %}{% for parent in home_parents %}{% for c in parent.children.all %}<a href="/store/shop/?cat={{ c.slug }}" class="iherb-card">{% if c.image %}<img src="{{ c.image.url }}" alt="{{ c.name }}">{% elif c.get_all_products.first.image %}<img src="{{ c.get_all_products.first.image.url }}" alt="{{ c.name }}">{% else %}<div class="iherb-emoji"><i class="fa-solid fa-leaf"></i></div>{% endif %}<span>{{ c.name }}</span></a>{% empty %}<a href="/store/shop/?cat={{ parent.slug }}" class="iherb-card">{% if parent.image %}<img src="{{ parent.image.url }}" alt="{{ parent.name }}">{% else %}<div class="iherb-emoji"><i class="fa-solid fa-leaf"></i></div>{% endif %}<span>{{ parent.name }}</span></a>{% endfor %}{% endfor %}{% else %}<p style="color:#666">No categories yet.</p>{% endif %}
+      {% if home_parents %}{% for parent in home_parents %}{% for c in parent.children.all %}<a href="/store/shop/?cat={{ c.slug }}" class="iherb-card">{% if c.image %}<img src="{{ c.image.url }}" alt="{{ c.name }}" loading="lazy" decoding="async">{% elif c.get_all_products.first.image %}<img src="{{ c.get_all_products.first.image.url }}" alt="{{ c.name }}" loading="lazy" decoding="async">{% else %}<div class="iherb-emoji"><i class="fa-solid fa-leaf"></i></div>{% endif %}<span>{{ c.name }}</span></a>{% empty %}<a href="/store/shop/?cat={{ parent.slug }}" class="iherb-card">{% if parent.image %}<img src="{{ parent.image.url }}" alt="{{ parent.name }}" loading="lazy" decoding="async">{% else %}<div class="iherb-emoji"><i class="fa-solid fa-leaf"></i></div>{% endif %}<span>{{ parent.name }}</span></a>{% endfor %}{% endfor %}{% else %}<p style="color:#666">No categories yet.</p>{% endif %}
     </div>
   </div>
   <div class="diet-box">
     <div class="iherb-head"><h2>Explore specialty diets</h2><a href="javascript:void(0)" onclick="toggleAll('dietScroll', this)">View all <i class="fa-solid fa-arrow-right"></i></a></div>
     <div class="iherb-scroll" id="dietScroll">
-      {% for d in specialty_diets %}<a href="/store/shop/?cat={{ d.slug }}" class="iherb-card">{% if d.image %}<img src="{{ d.image.url }}" alt="{{ d.name }}">{% elif d.get_all_products.first.image %}<img src="{{ d.get_all_products.first.image.url }}" alt="{{ d.name }}">{% else %}<div class="iherb-emoji"><i class="fa-solid fa-leaf"></i></div>{% endif %}<span>{{ d.name }}</span></a>{% empty %}<p style="color:#666">No specialty diets yet.</p>{% endfor %}
+      {% for d in specialty_diets %}<a href="/store/shop/?cat={{ d.slug }}" class="iherb-card">{% if d.image %}<img src="{{ d.image.url }}" alt="{{ d.name }}" loading="lazy" decoding="async">{% elif d.get_all_products.first.image %}<img src="{{ d.get_all_products.first.image.url }}" alt="{{ d.name }}" loading="lazy" decoding="async">{% else %}<div class="iherb-emoji"><i class="fa-solid fa-leaf"></i></div>{% endif %}<span>{{ d.name }}</span></a>{% empty %}<p style="color:#666">No specialty diets yet.</p>{% endfor %}
     </div>
   </div>
 
@@ -150,8 +161,8 @@
       <div class="discover-card">
         <a href="{% url 'product_detail' p.slug %}" style="text-decoration:none;color:#111;display:block">
           <div class="discover-img">
-            {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% else %}<span style="font-size:48px;color:#0A7A42"><i class="fa-solid fa-capsules"></i></span>{% endif %}
-            {% if p.is_best_seller %}<span class="badge-transparent">BEST SELLER</span>{% elif p.is_new %}<span class="badge-transparent">NEW</span>{% endif %}
+            {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">{% else %}<span style="font-size:48px;color:#0A7A42"><i class="fa-solid fa-capsules"></i></span>{% endif %}
+            {% if p.is_best_seller %}<span class="shop-badge">BEST SELLER</span>{% elif p.is_new %}<span class="shop-badge">NEW</span>{% endif %}
           </div>
           <div class="discover-body">
             <span class="discover-name">{{ p.name }}</span>
@@ -159,11 +170,19 @@
               {% if p.average_rating %}<i class="fa-solid fa-star"></i> {{ p.average_rating }} <span>({{ p.review_count }})</span>
               {% else %}<span class="no-rate">No ratings yet</span>{% endif %}
             </div>
-            <div class="price">₦ {{ p.price }}</div>
-            {% if p.old_price %}<div class="discover-old"><s>₦ {{ p.old_price }}</s>{% if p.discount_percent %}<span class="discover-off">-{{ p.discount_percent }}%</span>{% endif %}</div>{% endif %}
           </div>
         </a>
-        <button class="discover-plus" onclick="event.stopPropagation(); window.location.href='{% url 'product_detail' p.slug %}'">+</button>
+        <div class="shop-bottom-row">
+          <div class="product-price-group">
+            <span class="product-price"><span data-ngn="{{ p.price }}">₦{{ p.price }}</span></span>
+            {% if p.old_price %}<s class="product-old"><span data-ngn="{{ p.old_price }}">₦{{ p.old_price }}</span></s>{% endif %}
+            {% if p.discount_percent %}<span class="product-off">-{{ p.discount_percent }}%</span>{% endif %}
+          </div>
+          <div class="wish-plus-row">
+            <button class="wish-btn" onclick="event.stopPropagation(); toggleWish('{{ p.slug }}', this)">♡</button>
+            <button class="add-plus-btn" onclick="event.stopPropagation(); window.location.href='{% url 'product_detail' p.slug %}'">+</button>
+          </div>
+        </div>
       </div>
       {% endfor %}
     </div>
@@ -178,8 +197,8 @@
       <div class="discover-card">
         <a href="{% url 'product_detail' p.slug %}" style="text-decoration:none;color:#111;display:block">
           <div class="discover-img">
-            {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% else %}<span style="font-size:48px;color:#0A7A42"><i class="fa-solid fa-capsules"></i></span>{% endif %}
-            {% if p.is_best_seller %}<span class="badge-transparent">BEST SELLER</span>{% elif p.is_new %}<span class="badge-transparent">NEW</span>{% endif %}
+            {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">{% else %}<span style="font-size:48px;color:#0A7A42"><i class="fa-solid fa-capsules"></i></span>{% endif %}
+            {% if p.is_best_seller %}<span class="shop-badge">BEST SELLER</span>{% elif p.is_new %}<span class="shop-badge">NEW</span>{% endif %}
           </div>
           <div class="discover-body">
             <span class="discover-name">{{ p.name }}</span>
@@ -187,11 +206,19 @@
               {% if p.average_rating %}<i class="fa-solid fa-star"></i> {{ p.average_rating }} <span>({{ p.review_count }})</span>
               {% else %}<span class="no-rate">No ratings yet</span>{% endif %}
             </div>
-            <div class="price">₦ {{ p.price }}</div>
-            {% if p.old_price %}<div class="discover-old"><s>₦ {{ p.old_price }}</s>{% if p.discount_percent %}<span class="discover-off">-{{ p.discount_percent }}%</span>{% endif %}</div>{% endif %}
           </div>
         </a>
-        <button class="discover-plus" onclick="event.stopPropagation(); window.location.href='{% url 'product_detail' p.slug %}'">+</button>
+        <div class="shop-bottom-row">
+          <div class="product-price-group">
+            <span class="product-price"><span data-ngn="{{ p.price }}">₦{{ p.price }}</span></span>
+            {% if p.old_price %}<s class="product-old"><span data-ngn="{{ p.old_price }}">₦{{ p.old_price }}</span></s>{% endif %}
+            {% if p.discount_percent %}<span class="product-off">-{{ p.discount_percent }}%</span>{% endif %}
+          </div>
+          <div class="wish-plus-row">
+            <button class="wish-btn" onclick="event.stopPropagation(); toggleWish('{{ p.slug }}', this)">♡</button>
+            <button class="add-plus-btn" onclick="event.stopPropagation(); window.location.href='{% url 'product_detail' p.slug %}'">+</button>
+          </div>
+        </div>
       </div>
       {% endfor %}
     </div>
@@ -199,31 +226,27 @@
   {% endif %}
 </div>
 
-<!-- ===== HOW IT WORKS - HTML ONLY ===== -->
 <div class="section steps-section">
   <div class="steps-head">
     <small class="steps-pill">HOW IT WORKS</small>
     <h2 class="steps-title">Order in 4 Easy Steps</h2>
-    <p class="steps-sub">From learning to feeling better — we go guide you for every step.</p>
+    <p class="steps-sub">From learning to feeling better — we will guide you through every step.</p>
   </div>
-
   <div class="steps-grid-new">
     <div class="step-card-new">
       <div class="step-icon-new step-icon-black"><i class="fa-solid fa-book-open"></i></div>
       <span class="step-num-new">1</span>
       <h3>Browse & Learn</h3>
-      <p>Read, take quiz, or chat with our consultant to know what you need.</p>
+      <p>Read, take the quiz, or chat with our consultant to find out what you need.</p>
       <a href="#" class="step-link">Learn More <i class="fa-solid fa-arrow-right"></i></a>
     </div>
-
     <div class="step-card-new">
       <div class="step-icon-new step-icon-red"><i class="fa-solid fa-cart-shopping"></i></div>
       <span class="step-num-new">2</span>
       <h3>Add to Cart</h3>
-      <p>Pick original products, checkout in 1 minute. No wahala.</p>
+      <p>Choose original products and check out in 1 minute. No hassle.</p>
       <a href="/store/shop/" class="step-link">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
     </div>
-
     <div class="step-card-new">
       <div class="step-icon-new step-icon-green"><i class="fa-solid fa-truck-fast"></i></div>
       <span class="step-num-new">3</span>
@@ -231,7 +254,6 @@
       <p>We deliver same day in Kano. You pay when it arrives.</p>
       <a href="#" class="step-link">How Delivery Works <i class="fa-solid fa-arrow-right"></i></a>
     </div>
-
     <div class="step-card-new step-card-highlight">
       <div class="step-icon-new step-icon-gold"><i class="fa-solid fa-heart-pulse"></i></div>
       <span class="step-num-new">4</span>
@@ -241,15 +263,13 @@
     </div>
   </div>
 </div>
-<!-- ===== END HOW IT WORKS ===== -->
 
-<!-- ===== WHY NATURE'S CURE? - FIXED - ONLY ONE BOX ===== -->
 <div class="section why-section">
   <div class="why-box">
     <div>
       <small class="why-pill">WHY NATURE'S CURE?</small>
       <h2 class="why-title" style="color:#fff !important;display:block !important">We Are Not Just Selling. We Are Teaching.</h2>
-      <p class="why-text">Other shops just sell you product. We teach you why you need it, how to take it, and when to stop. That is why 50,000+ Nigerians trust us.</p>
+      <p class="why-text">Other shops just sell you a product. We teach you why you need it, how to take it, and when to stop. That is why 50,000+ Nigerians trust us.</p>
       <div class="why-buttons">
         <button class="why-btn-outline-red" onclick="window.location.href='/store/shop/'">Start Shopping</button>
         <button class="why-btn-solid" onclick="document.getElementById('consult').scrollIntoView({behavior:'smooth'})">Talk to Consultant</button>
@@ -312,41 +332,16 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 </script>
 
-<div class="section" style="padding-top:0"><div class="section-head"><small>Real Reviews</small><h2>What Our Customers Say</h2><p>Real people, real results from Kano and across Nigeria.</p></div><div class="testi-grid"><div class="testi-card"><div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div><p>"I order Vitamin C, e reach same day. Original, sealed. My immunity don improve. I no go buy anywhere else again."</p><div class="testi-user"><div class="testi-avatar">A</div><div><b>Aisha M. — Kano</b><p style="font-size:12px;color:#666">Verified Buyer • Vitamin C</p></div></div></div><div class="testi-card"><div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div><p>"The consultation help me well. Them no force me buy. Them explain wetin my body need. I don recommend to my sisters."</p><div class="testi-user"><div class="testi-avatar" style="background:#E62E04">F</div><div><b>Fatima K. — Kano</b><p style="font-size:12px;color:#666">Verified Buyer • Collagen</p></div></div></div><div class="testi-card"><div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div><p>"Pay on delivery make am easy. I check product before I pay. Very professional. My skin don glow well well."</p><div class="testi-user"><div class="testi-avatar" style="background:#111">U</div><div><b>Umar S. — Kaduna</b><p style="font-size:12px;color:#666">Verified Buyer • Vitamin D</p></div></div></div></div></div>
-<div class="section" id="learn"><div class="section-head"><small>Learn First</small><h2>Why Your Body Needs Supplements</h2><p>It is not because you are ill. It is because food, stress and daily life in Kano no longer provide your body with everything it requires.</p></div><div class="two-col"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=900&q=80"><div><h2 style="font-size:26px">Food Alone Is No Longer Enough</h2><p style="color:#666;margin:12px 0">Even with a balanced diet, modern farming, processing and stress reduce nutrient levels.</p><ul class="check-list"><li><span><b>Immunity:</b> Vitamin C and Zinc help your body fight infections faster.</span></li><li><span><b>Energy:</b> Vitamin B and D help your body convert food into energy.</span></li><li><span><b>Skin:</b> Collagen and Vitamin C help the skin remain firm and bright.</span></li></ul></div></div></div>
-
-<!-- ===== SELL WITH US BANNER - SAFE VERSION - FIXED ===== -->
-<div style="max-width:1200px;margin:24px auto;padding:0 16px;font-family:Inter,system-ui,Arial,sans-serif">
-  <div style="background:linear-gradient(135deg,#001A0E 0%,#00A651 60%,#00C853 100%);border-radius:24px;padding:28px;color:#fff;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 20px 40px rgba(0,166,81,0.35)">
-    <div style="flex:1;min-width:280px;max-width:620px">
-      <span style="background:#FFCC00;color:#000;font-size:11px;font-weight:900;padding:6px 12px;border-radius:999px">🔥 FOREIGN SELLERS WANTED</span>
-      <h2 style="font-size:34px;line-height:1.05;font-weight:950;margin:14px 0 10px">Sell To <span style="color:#FFCC00">230M+ Nigerians.</span><br>We Handle The Hard Part.</h2>
-      <p style="color:#E8FFF0;font-size:15px;line-height:1.6;margin:0">You are outside Nigeria? List your products today. We handle delivery, payment, support & marketing — <b>you just ship and get paid in USD.</b></p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
-        <span style="background:rgba(255,255,255,0.15);padding:10px 14px;border-radius:12px;font-size:12px;font-weight:800">₦20k • Starter • 20 Products</span>
-        <span style="background:rgba(255,255,255,0.15);padding:10px 14px;border-radius:12px;font-size:12px;font-weight:800">₦50k • Growth • Flash Sale</span>
-        <span style="background:#FFCC00;color:#000;padding:10px 14px;border-radius:12px;font-size:12px;font-weight:900">₦100k • Pro • Flash + Email</span>
-      </div>
-    </div>
-    <div style="background:#fff;color:#111;border-radius:20px;padding:22px;width:300px;text-align:center">
-      <div style="font-size:12px;font-weight:900;color:#00A651">START SELLING IN 24 HOURS</div>
-      <div style="font-size:22px;font-weight:950;margin:8px 0">Start With Starter</div>
-      <div style="font-size:32px;font-weight:950">₦20,000<span style="font-size:14px;color:#666;font-weight:600"> / month</span></div>
-      <a href="/store/sell-with-us/" style="display:block;background:#FFCC00;color:#000;padding:15px;border-radius:999px;text-decoration:none;font-weight:950;font-size:16px;margin-top:12px">🚀 Become A Seller →</a>
-      <p style="font-size:11px;color:#777;margin:12px 0 0">✓ Payout every Friday via PayPal / Wise<br>✓ No hidden fees • Free store page</p>
-    </div>
-  </div>
-</div>
-<!-- ===== END BANNER ===== -->
+<div class="section" id="learn"><div class="section-head"><small>Learn First</small><h2>Why Your Body Needs Supplements</h2><p>It is not because you are ill. It is because food, stress and daily life in Kano no longer provide your body with everything it requires.</p></div><div class="two-col"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=900&q=80" loading="lazy" decoding="async"><div><h2 style="font-size:26px">Food Alone Is No Longer Enough</h2><p style="color:#666;margin:12px 0">Even with a balanced diet, modern farming, processing and stress reduce nutrient levels.</p><ul class="check-list"><li><span><b>Immunity:</b> Vitamin C and Zinc help your body fight infections faster.</span></li><li><span><b>Energy:</b> Vitamin B and D help your body convert food into energy.</span></li><li><span><b>Skin:</b> Collagen and Vitamin C help the skin remain firm and bright.</span></li></ul></div></div></div>
 
 <div id="shopFloatWrap" style="position:fixed;bottom:20px;right:20px;z-index:9000;display:flex;flex-direction:column;align-items:flex-end;gap:12px">
   <div id="productPopup" style="position:relative;z-index:3">
     {% for p in random_products %}
     <a href="/store/shop/?q={{ p.name|urlencode }}" class="popup-card" style="background:#fff;border-radius:14px;padding:10px 12px;align-items:center;gap:10px;width:270px;box-shadow:0 10px 25px rgba(0,0,0,.22);text-decoration:none;position:relative;overflow:hidden;display:{% if forloop.first %}flex{% else %}none{% endif %}">
-      <img src="{% if p.image %}{{ p.image.url }}{% else %}{% static 'Natures-cure-logo.jpg' %}{% endif %}" style="width:52px;height:52px;object-fit:cover;border-radius:10px">
+      <img src="{% if p.image %}{{ p.image.url }}{% else %}{% static 'Natures-cure-logo.jpg' %}{% endif %}" style="width:52px;height:52px;object-fit:cover;border-radius:10px" loading="lazy" decoding="async">
       <div style="flex:1">
         <b style="display:block;font-size:13px;color:#111">{{ p.name|truncatechars:22 }}</b>
-        <span style="font-size:12px;color:#0A7A42;font-weight:700">₦{{ p.price }} • Shop Now →</span>
+        <span style="font-size:12px;color:#0A7A42;font-weight:700"><span data-ngn="{{ p.price }}">₦{{ p.price }}</span> • Shop Now →</span>
       </div>
       <span onclick="closePopup(event)" style="cursor:pointer;font-size:14px;color:#333;padding:4px">✕</span>
     </a>
@@ -357,13 +352,8 @@ document.addEventListener('DOMContentLoaded', function(){
   </a>
 </div>
 
-<div class="section" style="padding-top:0"><div class="section-head"><small>Frequently Asked Questions</small><h2>Questions? We Don Answer Am</h2></div><div style="max-width:800px"><div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">Are your products original? <span>+</span></div><div class="faq-a">Yes, 100% original. All products are NAFDAC approved, sealed and verified. If e no be original, we no go sell am.</div></div><div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">Do you do Pay on Delivery? <span>+</span></div><div class="faq-a">Yes. For Kano, you pay when your order arrives. You fit check am before you pay.</div></div><div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">How fast is delivery? <span>+</span></div><div class="faq-a">Same day in Kano City. 24-48 hours for other states. Free delivery for orders over ₦7,458.</div></div><div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">Can I talk to a consultant before I buy? <span>+</span></div><div class="faq-a">Yes. Book a 15-minute video call on WhatsApp. We go guide you, no pressure to buy.</div></div></div></div>
-<div class="section" id="bulk" style="padding-top:0"><div style="background:#F2F5F2;border-radius:18px;padding:30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px"><div><h2>Buying in Bulk for Your Pharmacy, Shop or Organisation?</h2><p style="color:#666">We supply pharmacies, clinics and resellers across Kano and Northern Nigeria.</p></div><button class="btn-green" onclick="waOrder('Hello, I would like to buy in bulk / wholesale. Please send me the price list.')">Request Wholesale Price List</button></div></div>
-<div class="section" style="padding-top:0"><div class="news-box"><div><h2 style="font-size:28px">Get ₦1,000 OFF Your First Order</h2><p style="opacity:.85;margin-top:8px">Join 50,000+ Nigerians wey dey get health tips, exclusive deals and new product alerts. No spam.</p></div><form onsubmit="event.preventDefault();alert('Thank you! Check your WhatsApp for your ₦1,000 code.');"><div style="display:flex;gap:8px"><input type="text" placeholder="Enter your WhatsApp number or Email" required><button class="btn-red" type="submit" style="white-space:nowrap">Claim ₦1,000 <i class="fa-solid fa-arrow-right"></i></button></div><p style="font-size:12px;opacity:.7;margin-top:8px">By joining, you agree to receive offers on WhatsApp / Email.</p></form></div></div>
-<div class="section" id="shop-cta" style="padding-top:0"><div style="background:#0A3D21;color:#fff;border-radius:20px;padding:36px;text-align:center"><h2 style="font-size:28px">Ready to Shop? <i class="fa-solid fa-cart-shopping"></i></h2><p style="opacity:.9;margin:10px auto 20px;max-width:600px">Now that you don learn, go shop page see all original products.</p><button class="btn-white" onclick="window.location.href='/store/shop/'">Go to Shop <i class="fa-solid fa-arrow-right"></i> See All Products</button></div></div>
-
-</div> <!-- close ax-home-row -->
-</div> <!-- close ax-anim -->
+</div>
+</div>
 
 <script src="{% static 'js/hero.js' %}"></script>
 <script>
@@ -374,8 +364,8 @@ function waOrder(name){window.open('https://wa.me/2348000000000?text='+encodeURI
 function subscribePlan(plan){window.open('https://wa.me/2348000000000?text='+encodeURIComponent('Hello, I want '+plan+' plan'),'_blank');}
 function setGlow(p){document.getElementById('glowAfter').style.clipPath='inset(0 0 0 '+p+'%)';document.getElementById('glowHandle').style.left=p+'%';document.getElementById('glowKnob').style.left=p+'%';}
 let quizStep=1;let quizAnswers=[];
-function nextQuiz(a){quizAnswers.push(a);if(quizStep===1){quizStep=2;document.getElementById('quizBox').innerHTML='<p style="font-weight:600">2. How your skin dey look these days?</p><button class="quiz-opt" onclick="nextQuiz(\'skin\')">Dull, no glow</button><button class="quiz-opt" onclick="nextQuiz(\'energy\')">Skin ok, but body weak</button><button class="quiz-opt" onclick="nextQuiz(\'immunity\')">Skin ok, but I dey sick always</button>';}else if(quizStep===2){quizStep=3;document.getElementById('quizBox').innerHTML='<p style="font-weight:600">3. Last question — you dey sleep well?</p><button class="quiz-opt" onclick="finishQuiz(\'energy\')">No, I no dey sleep well</button><button class="quiz-opt" onclick="finishQuiz(\'skin\')">Yes, I dey sleep well</button><button class="quiz-opt" onclick="finishQuiz(\'immunity\')">I dey sleep but still sick</button>';}}
-function finishQuiz(last){quizAnswers.push(last);let counts={};quizAnswers.forEach(a=>counts[a]=(counts[a]||0)+1);let winner=Object.keys(counts).reduce((a,b)=>counts[a]>counts[b]?a:b);let result={energy:{title:'Your Body Need ENERGY!',text:'Na Vitamin D3 + Vitamin B your body dey cry for.',product:'Vitamin D3 5000IU — ₦15,000'},skin:{title:'Your Body Need GLOW!',text:'Na Collagen + Vitamin C go make your skin shine like glass.',product:'Collagen Powder — ₦25,000'},immunity:{title:'Your Body Need IMMUNITY!',text:'Na Vitamin C 1000mg + Zinc go protect you.',product:'Vitamin C 1000mg — ₦12,000'}}[winner];document.getElementById('quizBox').style.display='none';let r=document.getElementById('quizResult');r.style.display='block';r.innerHTML='<h3>'+result.title+'</h3><p style="margin:8px 0;color:#555">'+result.text+'</p><b>'+result.product+'</b><br><button class="btn-green" style="margin-top:10px" onclick="waOrder(\''+result.product+'\')">Order This on WhatsApp</button>';}
+function nextQuiz(a){quizAnswers.push(a);if(quizStep===1){quizStep=2;document.getElementById('quizBox').innerHTML='<p style="font-weight:600">2. How does your skin look these days?</p><button class="quiz-opt" onclick="nextQuiz(\'skin\')">Dull, no glow</button><button class="quiz-opt" onclick="nextQuiz(\'energy\')">My skin is fine, but my body feels weak</button><button class="quiz-opt" onclick="nextQuiz(\'immunity\')">My skin is fine, but I fall sick often</button>';}else if(quizStep===2){quizStep=3;document.getElementById('quizBox').innerHTML='<p style="font-weight:600">3. Last question — do you sleep well?</p><button class="quiz-opt" onclick="finishQuiz(\'energy\')">No, I do not sleep well</button><button class="quiz-opt" onclick="finishQuiz(\'skin\')">Yes, I sleep well</button><button class="quiz-opt" onclick="finishQuiz(\'immunity\')">I sleep, but I still feel sick</button>';}}
+function finishQuiz(last){quizAnswers.push(last);let counts={};quizAnswers.forEach(a=>counts[a]=(counts[a]||0)+1);let winner=Object.keys(counts).reduce((a,b)=>counts[a]>counts[b]?a:b);let result={energy:{title:'Your Body Needs Energy!',text:'Your body needs Vitamin D3 + Vitamin B.',product:'Vitamin D3 5000IU',price:15000},skin:{title:'Your Body Needs Glow!',text:'Collagen + Vitamin C will make your skin shine like glass.',product:'Collagen Powder',price:25000},immunity:{title:'Your Body Needs Immunity!',text:'Vitamin C 1000mg + Zinc will protect you.',product:'Vitamin C 1000mg',price:12000}}[winner];document.getElementById('quizBox').style.display='none';let r=document.getElementById('quizResult');r.style.display='block';let priceText = (typeof NC_format==='function' ? NC_format(result.price) : '₦'+result.price.toLocaleString());r.innerHTML='<h3>'+result.title+'</h3><p style="margin:8px 0;color:#555">'+result.text+'</p><b>'+result.product+' — '+priceText+'</b><br><button class="btn-green" style="margin-top:10px" onclick="waOrder(\''+result.product+'\')">Order This on WhatsApp</button>';}
 let glowDragging=false;let glowWrap=document.getElementById('glowWrap');
 function moveGlow(e){let r=glowWrap.getBoundingClientRect();let x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;let p=Math.max(5,Math.min(95,(x/r.width)*100));setGlow(p);}
 if(glowWrap){glowWrap.addEventListener('mousedown',e=>{glowDragging=true;moveGlow(e);});window.addEventListener('mousemove',e=>{if(glowDragging)moveGlow(e);});window.addEventListener('mouseup',()=>{glowDragging=false;});glowWrap.addEventListener('touchstart',e=>{glowDragging=true;moveGlow(e);},{passive:true});glowWrap.addEventListener('touchmove',e=>{if(glowDragging)moveGlow(e);},{passive:true});}
@@ -404,5 +394,24 @@ function toggleDiscover2(el){var box=document.getElementById('discoverGrid2');bo
     document.getElementById('productPopup').style.display = 'none';
   }
   setInterval(rotatePopup, 4000);
+</script>
+<script>
+function getCSRF(){ return document.cookie.split('; ').find(r=>r.startsWith('csrftoken='))?.split('=')[1] || ''; }
+async function toggleWish(slug, btn){
+  const r = await fetch('/store/wishlist/toggle/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRF()}, body: JSON.stringify({slug: slug})});
+  if(r.status===302 || r.redirected){ window.location.href='/accounts/login/'; return; }
+  const d = await r.json().catch(()=>({}));
+  if(d.ok){
+    btn.textContent = d.wishlisted ? '♥' : '♡';
+    btn.style.background = d.wishlisted ? '#E62E04' : '#0A7A42';
+    btn.style.color = '#fff';
+    btn.style.border = 'none';
+    btn.style.width = '32px';
+    btn.style.height = '32px';
+    btn.style.fontSize = '20px';
+    if(d.wishlisted){ btn.classList.add('active'); } else { btn.classList.remove('active'); }
+  }
+  else { window.location.href='/accounts/login/'; }
+}
 </script>
 {% endblock %}

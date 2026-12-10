@@ -7,18 +7,18 @@
     <h3>Account</h3>
     <a href="/dashboard/">Overview</a>
     <a href="/store/my-orders/" class="active">Orders</a>
-    <a href="/dashboard/">Payment</a>
-    <a href="/store/my-orders/">Returns/refunds</a>
+    <a href="{% url 'payment' %}">Payment</a>
+    <a href="{% url 'my_disputes' %}">Returns/Refunds</a>
     <a href="/dashboard/">Feedback</a>
     <a href="/dashboard/">Settings</a>
-    <a href="/dashboard/">Shipping address</a>
-    <a href="/dashboard/">Message center</a>
+    <a href="/dashboard/">Shipping Address</a>
+    <a href="/dashboard/">Message Center</a>
     <div class="side-label">Invite friends</div>
-    <a href="/dashboard/">Help center</a>
+    <a href="/dashboard/">Help Center</a>
     <a href="/dashboard/">Manage reports</a>
-    <a href="/dashboard/">Suggestion</a>
+    <a href="/dashboard/">Suggestions</a>
     <a href="/dashboard/">DS Center</a>
-    <a href="/dashboard/">Penalties information</a>
+    <a href="/dashboard/">Penalty Information</a>
     <a href="/dashboard/">Recalls and Product Safety Alerts</a>
     <div class="app-box">
       <b style="font-size:14px">Natures Cure Mobile App</b>
@@ -30,7 +30,7 @@
   <div class="ax-main">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div class="ax-tabs">
-        <a href="/store/my-orders/" class="{% if not status_filter %}active{% endif %}">View all</a>
+        <a href="/store/my-orders/" class="{% if not status_filter %}active{% endif %}">View All</a>
         <a href="/store/my-orders/?status=pending" class="{% if status_filter == 'pending' %}active{% endif %}">To pay ({{ to_pay_count }})</a>
         <a href="/store/my-orders/?status=processing" class="{% if status_filter == 'processing' %}active{% endif %}">Processing ({{ processing_count }})</a>
         <a href="/store/my-orders/?status=processed" class="{% if status_filter == 'processed' %}active{% endif %}">Processed ({{ processed_count }})</a>
@@ -75,7 +75,7 @@
     <div style="text-align:center;padding:60px 20px;color:#888">
       <p style="font-size:50px;margin:0">📦</p>
       <h3>No orders yet</h3>
-      <p>We no find order for your email/phone.</p>
+      <p>We could not find any order for your email/phone.</p>
       <a href="/store/shop/" style="background:#0A7A42;color:#fff;padding:12px 24px;border-radius:30px;text-decoration:none;font-weight:800;display:inline-block;margin-top:10px">Shop Now →</a>
     </div>
     {% endfor %}
@@ -99,7 +99,7 @@
           </div>
         </a>
         {% empty %}
-        <p style="color:#888">No products yet. Add products for Admin.</p>
+        <p style="color:#888">No products yet. Please ask an admin to add products.</p>
         {% endfor %}
       </div>
     </div>

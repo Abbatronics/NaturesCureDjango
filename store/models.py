@@ -5,6 +5,7 @@ import random, string
 from datetime import datetime
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.db.models import F
 
 class HeroBanner(models.Model):
     badge = models.CharField(max_length=100, blank=True, help_text="e.g. 100% Original | 11.11 Sale")
@@ -109,18 +110,22 @@ class Product(models.Model):
     flash_sale_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     is_best_seller = models.BooleanField(default=False)
     is_new = models.BooleanField(default=False)
+    show_in_beauty = models.BooleanField(default=False, verbose_name="Show in Beauty Page", help_text="Tick this box to show this product in beauty.html")
+    BEAUTY_SECTION_CHOICES = [
+        ('', '--- No Section ---'),
+        ('whitening', 'Whitening & Glow'),
+        ('body_care', 'Body Care'),
+        ('shape', 'Shape & Curves'),
+        ('hair', 'Hair Care'),
+        ('gummies', 'Gummies & Wellness'),
+    ]
+    beauty_section = models.CharField(max_length=20, choices=BEAUTY_SECTION_CHOICES, blank=True, default='', verbose_name="Beauty Section", help_text="If ticked above, choose which box it appears in")
     created_at = models.DateTimeField(auto_now_add=True)
-
     form = models.CharField(max_length=50, blank=True, null=True, help_text="E.g: Tablet, Capsule, Softgel, Gummies, Powder, Tea Bag")
     flavor = models.CharField(max_length=100, blank=True, null=True, help_text="E.g: Strawberry, Lemon, Ginger, Chocolate, Orange")
     strength = models.CharField(max_length=50, blank=True, null=True, help_text="E.g: 500mg, 1000mg")
     pack_size = models.CharField(max_length=50, blank=True, null=True, help_text="E.g: 200 Tablets, 300 Tablets, 500 Tablets, 20 Tea Bags, 30 Tea Bags, 200g, 500g")
-
-    nutrition_information = models.TextField(
-        blank=True, 
-        null=True, 
-        help_text="E.g. Per 100g: Energy 304kcal, Carbs 82g, Sugars 82g, Protein 0.3g, Fat 0g, Sodium 4mg"
-    )
+    nutrition_information = models.TextField(blank=True, null=True, help_text="E.g. Per 100g: Energy 304kcal, Carbs 82g, Sugars 82g, Protein 0.3g, Fat 0g, Sodium 4mg")
     is_halal = models.BooleanField(default=False)
     is_vegan = models.BooleanField(default=False)
     is_vegetarian = models.BooleanField(default=False)
@@ -128,7 +133,6 @@ class Product(models.Model):
     is_gluten_free = models.BooleanField(default=False)
     is_non_gmo = models.BooleanField(default=False)
 
-    # ===== RATINGS - WITH SETTER, SO views.py FIT DO product.avg_rating = ... =====
     @property
     def avg_rating(self):
         if hasattr(self, '_cached_avg_rating'):
@@ -270,6 +274,7 @@ class Order(models.Model):
         ('flutterwave', 'Flutterwave - Pay Now'),
         ('transfer', 'Direct Bank Transfer'),
         ('opay', 'OPay'),
+        ('wallet', 'Wallet'),
     ]
     PAYMENT_STATUS = [
         ('unpaid', 'Not Paid'),
@@ -301,6 +306,7 @@ class Order(models.Model):
     card_expiry = models.CharField(max_length=10, blank=True, default="")
     bonus_earned = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     flash_sale_updated = models.BooleanField(default=False)
+    stock_restored = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -308,13 +314,13 @@ class Order(models.Model):
         return f"{self.order_number} - {self.customer_name} - ₦{self.total}"
 
     def save(self, *args, **kwargs):
-    # Check old status before saving
         old_status = None
+        old_restored = False
         if self.pk:
             old = Order.objects.filter(pk=self.pk).first()
             if old:
                 old_status = old.status
-
+                old_restored = old.stock_restored
         if not self.order_number:
             while True:
                 code = "NC-" + "".join(random.choices(string.digits, k=4))
@@ -322,11 +328,54 @@ class Order(models.Model):
                     self.order_number = code
                     break
         super().save(*args, **kwargs)
-
-        # If status change, notify!
+        new_status = (self.status or "").lower()
+        is_becoming_cancelled = new_status == "cancelled" and (old_status or "").lower() != "cancelled"
+        if is_becoming_cancelled and not old_restored and not self.stock_restored:
+            self._restore_stock_for_cancel()
+            Order.objects.filter(pk=self.pk).update(stock_restored=True)
+            self.stock_restored = True
         if old_status != self.status:
             from .notifications import notify_order_status
             notify_order_status(self, old_status)
+
+    def _restore_stock_for_cancel(self):
+        for item in self.items.all():
+            try:
+                qty = int(item.quantity or 0)
+            except:
+                qty = 0
+            if qty <= 0:
+                continue
+            # ===== WHOLESALE - RETURN CARTONS =====
+            if item.product_id is None and "WHOLESALE" in (item.product_name or ""):
+                try:
+                    from wholesale.models import WholesaleProduct
+                    wp_name = (item.product_name or "").replace(" - WHOLESALE", "").strip()
+                    wp = WholesaleProduct.objects.filter(name__iexact=wp_name).first()
+                    if wp:
+                        WholesaleProduct.objects.filter(pk=wp.pk).update(stock_cartons=F("stock_cartons") + qty)
+                    continue
+                except Exception:
+                    continue
+            # ===== RETAIL - RETURN PIECES =====
+            variant = None
+            try:
+                v_text = (item.variant or "").strip()
+                if v_text and v_text != "Default":
+                    parts = [p.strip() for p in v_text.split(" / ") if p.strip()]
+                    candidates = ProductVariant.objects.filter(product_id=item.product_id)
+                    for cand in candidates:
+                        cand_vals = [str(getattr(cand, f) or "").strip() for f in ["form", "flavor", "strength", "pack_size"]]
+                        if parts and all(p in cand_vals for p in parts):
+                            variant = cand
+                            break
+            except:
+                variant = None
+            if variant:
+                ProductVariant.objects.filter(pk=variant.pk).update(stock=F("stock") + qty)
+            else:
+                if item.product_id:
+                    Product.objects.filter(pk=item.product_id).update(stock=F("stock") + qty)
 
     class Meta:
         ordering = ['-created_at']
@@ -380,7 +429,8 @@ class Cart(models.Model):
 
 class CartItem(models.Model):
     cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name="items")
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, null=True, blank=True)
+    wholesale_product = models.ForeignKey('wholesale.WholesaleProduct', on_delete=models.CASCADE, null=True, blank=True)
     size = models.CharField(max_length=50, blank=True)
     color = models.CharField(max_length=50, blank=True)
     weight = models.CharField(max_length=50, blank=True)
@@ -388,7 +438,54 @@ class CartItem(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.product.name} x {self.quantity}"
+        if self.wholesale_product:
+            return f"{self.wholesale_product.name} - {self.quantity} Carton(s)"
+        if self.product:
+            return f"{self.product.name} x {self.quantity}"
+        return f"Empty CartItem {self.quantity}"
+
+    @property
+    def is_wholesale(self):
+        return self.wholesale_product is not None
+
+    @property
+    def is_retail(self):
+        return self.product is not None
+
+    @property
+    def display_name(self):
+        if self.is_wholesale:
+            return f"{self.wholesale_product.name} - {self.quantity} Carton(s)"
+        if self.product:
+            return self.product.name
+        return "Unknown Product"
+
+    @property
+    def total_pieces(self):
+        if self.is_wholesale:
+            return self.quantity * self.wholesale_product.pieces_per_carton
+        return self.quantity
+
+    @property
+    def unit_price(self):
+        if self.is_wholesale:
+            return self.wholesale_product.carton_price
+        if self.product:
+            return self.product.price
+        return 0
+
+    def get_price(self):
+        return self.unit_price * self.quantity
+
+    def get_total(self):
+        return self.get_price()
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.product and self.wholesale_product:
+            raise ValidationError("Cart item cannot be both retail and wholesale.")
+        if not self.product and not self.wholesale_product:
+            raise ValidationError("Cart item must have product or wholesale_product.")
 
 class FlashSale(models.Model):
     title = models.CharField(max_length=200, default="Up to 30% OFF")
@@ -402,7 +499,6 @@ class FlashSale(models.Model):
     start_at = models.DateTimeField()
     end_at = models.DateTimeField()
     is_active = models.BooleanField(default=False)
-
     ICON_CHOICES = [
         ('none', 'No Icons'),
         ('ramadan', 'Ramadan - Moon, Lantern, Mosque'),
@@ -446,11 +542,10 @@ class FlashSaleItem(models.Model):
     def __str__(self):
         return f"{self.product.name} - ₦{self.sale_price} ({self.remaining} left)"
 
-
 class Notification(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications', null=True, blank=True)
     email = models.EmailField(blank=True, null=True)
-    phone = models.CharField(max_length=50, blank=True, null=True) # for guest orders
+    phone = models.CharField(max_length=50, blank=True, null=True)
     title = models.CharField(max_length=200)
     message = models.TextField()
     order_number = models.CharField(max_length=20, blank=True, null=True)
@@ -462,3 +557,16 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.title} - {self.user or self.email}"
+
+
+class Wishlist(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='wishlist_items')
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='wishlisted_by')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ('user', 'product')  # One product once per user
+
+    def __str__(self):
+        return f"{self.user} - {self.product.name}"

@@ -33,9 +33,9 @@ small{color:#666}
 
 <input type="text" name="discount_code" placeholder="Discount Code (optional) - e.g. GLOW10">
 
-<textarea name="message" rows="4" placeholder="Type your marketing message here... e.g. Hello beautiful! New whitening + glow products just land. Shop now before e finish!" required></textarea><br><br>
+<textarea name="message" rows="4" placeholder="Type your marketing message here... e.g. Hello beautiful! New whitening + glow products just landed. Shop now before they sell out!" required></textarea><br><br>
 
-<label style="font-weight:bold;">📦 Select Products for Catalog <small style="font-weight:normal;">(tick up to 6 - leave empty = Best Sellers auto)</small></label>
+<label style="font-weight:bold;">📦 Select Products for Catalog <small style="font-weight:normal;">(tick up to 6 - leave empty for automatic Best Sellers)</small></label>
 <div class="product-grid">
 {% for p in products %}
 <label class="product-item">
@@ -68,18 +68,18 @@ small{color:#666}
 <small>To {{ m.sent_to_count }} customers • {{ m.created_at }}</small>
 </div>
 {% empty %}
-<p>No message yet.</p>
+<p>No messages yet.</p>
 {% endfor %}
 </div>
 
 <script>
-// Limit to 6 products - make e no too long for email
+// Limit to 6 products - so the email does not get too long
 document.querySelectorAll('input[name="products"]').forEach(cb => {
   cb.addEventListener('change', () => {
     let checked = document.querySelectorAll('input[name="products"]:checked');
     if (checked.length > 6) {
       cb.checked = false;
-      alert('Pick max 6 products for email - e go look clean.');
+      alert('Pick a maximum of 6 products for the email - it will look cleaner.');
     }
   });
 });

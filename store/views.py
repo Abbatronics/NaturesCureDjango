@@ -3,7 +3,7 @@ from decimal import Decimal, InvalidOperation
 from urllib.parse import quote
 from django.shortcuts import redirect
 from django.db import transaction
-from django.db.models import Q, F, ExpressionWrapper, DecimalField, Sum
+from django.db.models import Q, F, ExpressionWrapper, DecimalField, Sum, Avg, Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.contrib.auth.decorators import login_required
@@ -16,7 +16,7 @@ import os
 from django.utils import timezone
 from django.conf import settings
 from django.core.paginator import Paginator
-from .models import Product, ProductVariant, Category, Order, OrderItem, Coupon, Brand, HeroBanner, Cart, CartItem, FlashSale, FlashSaleItem, Review, Notification
+from .models import Product, ProductVariant, Category, Order, OrderItem, Coupon, Brand, HeroBanner, Cart, CartItem, FlashSale, FlashSaleItem, Review, Notification, Wishlist
 
 STOP_WORDS = {'img','image','photo','screenshot','whatsapp','download','picture','pic','jpg','jpeg','png','webp','wa','u','file','video','camera','gallery','dcim','snap','shot','edit','copy','new','final','untitled','document'}
 
@@ -58,6 +58,26 @@ def _get_user_orders(user):
         return Order.objects.none()
     return Order.objects.filter(q).distinct()
 
+# === NEW: SAVED ADDRESS HELPER ===
+def _get_saved_address(request):
+    # 1. Logged-in user -> last order
+    if request.user.is_authenticated:
+        last = _get_user_orders(request.user).order_by('-created_at').first()
+        if last and last.address:
+            return {'name': last.customer_name or '', 'phone': last.phone or '', 'email': last.email or '', 'address': last.address or '', 'state': last.state or 'Lagos'}
+    # 2. Guest -> session saved_address
+    s = request.session.get('saved_address')
+    if s and s.get('address'):
+        return s
+    # 3. Guest -> last order by last phone
+    phone = request.session.get('last_phone')
+    if phone:
+        last = Order.objects.filter(phone__iexact=phone).order_by('-created_at').first()
+        if last and last.address:
+            return {'name': last.customer_name or '', 'phone': last.phone or '', 'email': last.email or '', 'address': last.address or '', 'state': last.state or 'Lagos'}
+    return {'name':'','phone':'','email':'','address':'','state':'Lagos'}
+# === END SAVED ADDRESS HELPER ===
+
 def _get_user_notifications_q(user):
     user_email = (getattr(user, 'email', '') or "").strip()
     user_phone = _normalize_phone(getattr(user, 'phone', '') or "")
@@ -78,7 +98,10 @@ def _user_can_review(user, product):
     return orders.filter(status__iexact='delivered', items__product_id=product.pk).distinct().exists()
 
 def get_more_to_love(n=10):
-    products = Product.objects.all().order_by('?')[:n]
+    pks = list(Product.objects.values_list('pk', flat=True)[:200])
+    random.shuffle(pks)
+    products = list(Product.objects.filter(pk__in=pks[:n]))
+    random.shuffle(products)
     return products
 
 def get_active_flash_sale():
@@ -86,21 +109,18 @@ def get_active_flash_sale():
     return FlashSale.objects.filter(is_active=True, start_at__lte=now, end_at__gte=now).first()
 
 def _attach_ratings_to_product(product):
-    reviews = product.reviews.filter(is_approved=True)
-    if reviews.exists():
-        total = sum(r.rating for r in reviews)
-        product.avg_rating = round(total / reviews.count(), 1)
-        product.review_count = reviews.count()
-        product.latest_review = reviews.first()
-        full = int(product.avg_rating)
-        half = 1 if (product.avg_rating - full) >= 0.5 else 0
-        empty = 5 - full - half
-        product.stars_display = "★" * full + ("⯨" if half else "") + "☆" * empty
+    if hasattr(product, '_avg_rating'):
+        product.avg_rating = round(product._avg_rating or 0, 1)
+        product.review_count = product._review_count or 0
     else:
-        product.avg_rating = 0
-        product.review_count = 0
-        product.latest_review = None
-        product.stars_display = "☆☆☆☆☆"
+        agg = product.reviews.filter(is_approved=True).aggregate(avg=Avg('rating'), cnt=Count('id'))
+        product.avg_rating = round(agg['avg'] or 0, 1)
+        product.review_count = agg['cnt'] or 0
+    product.latest_review = None
+    full = int(product.avg_rating)
+    half = 1 if (product.avg_rating - full) >= 0.5 else 0
+    empty = 5 - full - half
+    product.stars_display = "★" * full + ("⯨" if half else "") + "☆" * empty
     return product
 
 def _attach_sold_count(products):
@@ -109,8 +129,32 @@ def _attach_sold_count(products):
         p.sold_count = sold
     return products
 
+def _attach_ratings_and_sold(products):
+    products = list(products)
+    pks = [p.pk for p in products]
+    if not pks:
+        return products
+    ratings = {r['product_id']: r for r in Review.objects.filter(product_id__in=pks, is_approved=True).values('product_id').annotate(avg=Avg('rating'), cnt=Count('id'))}
+    sold = {r['product_id']: r['cnt'] for r in OrderItem.objects.filter(product_id__in=pks).exclude(order__status__iexact='cancelled').values('product_id').annotate(cnt=Count('order_id', distinct=True))}
+    for p in products:
+        r = ratings.get(p.pk, {})
+        p.avg_rating = round(r.get('avg') or 0, 1)
+        p.review_count = r.get('cnt') or 0
+        p.latest_review = None
+        full = int(p.avg_rating)
+        half = 1 if (p.avg_rating - full) >= 0.5 else 0
+        p.stars_display = "★" * full + ("⯨" if half else "") + "☆" * (5 - full - half)
+        p.sold_count = sold.get(p.pk, 0)
+    return products
+
 def _attach_ratings_to_dict_item(d):
     try:
+        if d.get('is_wholesale'):
+            d['avg_rating'] = 0
+            d['review_count'] = 0
+            d['stars_display'] = "☆☆☆☆☆"
+            d['latest_review'] = None
+            return d
         p = Product.objects.prefetch_related('reviews').get(slug=d.get('slug'))
         _attach_ratings_to_product(p)
         d['avg_rating'] = p.avg_rating
@@ -126,13 +170,13 @@ def _attach_ratings_to_dict_item(d):
     return d
 
 def home(request):
-    products = Product.objects.all().order_by("-created_at")[:12]
+    products = list(Product.objects.all().order_by('-id')[:12])
     categories = Category.objects.all().order_by("name")
-    best_sellers = Product.objects.filter(is_best_seller=True).order_by("-created_at")[:20]
-    new_products = Product.objects.filter(is_new=True).order_by("-created_at")[:20]
+    best_sellers = list(Product.objects.filter(is_best_seller=True).order_by('-id')[:20])
+    new_products = list(Product.objects.filter(is_new=True).order_by('-id')[:20])
     banners = HeroBanner.objects.filter(is_active=True).order_by('order')
     flash_sale = get_active_flash_sale()
-    all_products = list(Product.objects.filter(stock__gt=0).order_by('?')[:50])
+    all_products = list(Product.objects.filter(stock__gt=0).order_by('-id')[:50])
     random_products = random.sample(all_products, min(6, len(all_products)))
     db_brands = Brand.objects.filter(is_active=True).order_by('order', 'name')
     try:
@@ -140,6 +184,10 @@ def home(request):
     except Exception:
         home_parents = categories
     specialty_diets = Category.objects.filter(slug__in=['vegan','organic','gluten-free','collagen','probiotics']).order_by("name")
+    _attach_ratings_and_sold(products)
+    _attach_ratings_and_sold(best_sellers)
+    _attach_ratings_and_sold(new_products)
+    _attach_ratings_and_sold(random_products)
     return render(request, "home.html", {"products": products, "best_sellers": best_sellers, "new_products": new_products, "categories": categories, "home_parents": home_parents, "specialty_diets": specialty_diets, "db_brands": db_brands, "banners": banners, "random_products": random_products, "flash_sale": flash_sale})
 
 def flash_sale_page(request):
@@ -147,6 +195,7 @@ def flash_sale_page(request):
     items = []
     if flash_sale:
         items = list(flash_sale.items.select_related('product').prefetch_related('product__reviews').all())
+        random.shuffle(items)
         for item in items:
             try:
                 reviews = item.product.reviews.filter(is_approved=True)
@@ -180,7 +229,7 @@ def shop_page(request):
     price = request.GET.get("price", "").strip()
     sort = request.GET.get("sort", "").strip()
     tag = request.GET.get("tag", "").strip()
-    products = Product.objects.all().order_by("-created_at")
+    products = Product.objects.all().order_by('-id')
     if q:
         products = products.filter(Q(name__icontains=q) | Q(description__icontains=q) | Q(category__name__icontains=q) | Q(nutrition_information__icontains=q)).distinct()
     if cat:
@@ -221,9 +270,7 @@ def shop_page(request):
     categories = Category.objects.all().order_by("name")
     paginator = Paginator(products, 24)
     page_obj = paginator.get_page(request.GET.get('page'))
-    for p in page_obj:
-        _attach_ratings_to_product(p)
-    _attach_sold_count(page_obj)
+    _attach_ratings_and_sold(list(page_obj))
     return render(request, "store/shop.html", {"products": page_obj, "page_obj": page_obj, "categories": categories, "q": q, "current_cat": cat, "current_format": fmt, "current_dietary": dietary, "current_price": price, "current_sort": sort})
 
 @ensure_csrf_cookie
@@ -233,7 +280,10 @@ def product_detail(request, slug):
     reviews = product.reviews.filter(is_approved=True).order_by('-created_at')
     related = product.related_products.all() if hasattr(product, 'related_products') else Product.objects.none()
     if not related.exists():
-        related = Product.objects.filter(category=product.category).exclude(pk=product.pk)[:10]
+        related = Product.objects.filter(category=product.category).exclude(pk=product.pk).order_by('-id')[:10]
+    else:
+        related = list(related)
+        random.shuffle(related)
     for r in related:
         _attach_ratings_to_product(r)
     can_review = _user_can_review(request.user, product)
@@ -250,7 +300,9 @@ def product_detail(request, slug):
         if 1 <= rating <= 5 and comment:
             Review.objects.create(product=product, user=request.user if request.user.is_authenticated else None, name=name or (request.user.username if request.user.is_authenticated else 'Guest'), rating=rating, title=title, comment=comment, is_approved=True)
             return redirect('product_detail', slug=slug)
-    return render(request, "store/store-details.html", {"p": product, "product": product, "related": related, "reviews": reviews, "can_review": can_review})
+    available_stock = product.stock
+    is_out_of_stock = product.stock <= 0
+    return render(request, "store/store-details.html", {"p": product, "product": product, "related": related, "reviews": reviews, "can_review": can_review, "available_stock": available_stock, "is_out_of_stock": is_out_of_stock})
 
 @require_POST
 def submit_review(request, slug):
@@ -293,9 +345,9 @@ def live_search(request):
     query = Q()
     for w in words:
         query |= Q(name__icontains=w) | Q(description__icontains=w) | Q(category__name__icontains=w) | Q(nutrition_information__icontains=w)
-    products = Product.objects.filter(query).distinct()[:8]
+    products = Product.objects.filter(query).distinct().order_by('-id')[:8]
     if not products.exists():
-        products = Product.objects.filter(Q(name__icontains=q) | Q(description__icontains=q) | Q(category__name__icontains=q)).distinct()[:8]
+        products = Product.objects.filter(Q(name__icontains=q) | Q(description__icontains=q) | Q(category__name__icontains=q)).distinct().order_by('-id')[:8]
     data = [{"name": p.name, "price": str(p.price), "image": p.image.url if p.image else "", "slug": p.slug, "url": f"/store/product/{p.slug}/"} for p in products]
     return JsonResponse({"results": data})
 
@@ -314,9 +366,9 @@ def image_search(request):
         query = Q()
         for word in keywords:
             query |= Q(name__icontains=word) | Q(category__name__icontains=word) | Q(description__icontains=word) | Q(nutrition_information__icontains=word)
-        products = Product.objects.filter(query).distinct()[:8]
+        products = Product.objects.filter(query).distinct().order_by('-id')[:8]
     if not products.exists():
-        products = Product.objects.all().order_by("-created_at")[:8]
+        products = Product.objects.all().order_by("-id")[:8]
     data = [{"name": p.name, "price": str(p.price), "image": p.image.url if p.image else "", "slug": p.slug, "url": f"/store/product/{p.slug}/"} for p in products]
     return JsonResponse({"results": data, "message": "Found similar products", "searched": " ".join(keywords)})
 
@@ -339,6 +391,12 @@ def _get_product_variant(product, form="", flavor="", strength="", pack=""):
             selected = selected.filter(**{f"{field}__isnull": True}) | selected.filter(**{field: ""})
     variant = selected.order_by("-is_default", "id").first()
     return variant or variants.filter(is_default=True).first() or variants.order_by("id").first()
+
+def _get_available_stock(product, form="", flavor="", strength="", pack=""):
+    variant = _get_product_variant(product, form, flavor, strength, pack)
+    if variant:
+        return variant.stock, variant
+    return product.stock, None
 
 def _cart_item_for(product, qty, form="", flavor="", strength="", pack=""):
     qty = max(1, min(999, int(qty)))
@@ -365,10 +423,16 @@ def _get_db_cart(request):
 
 def _db_cart_to_list(cart):
     out = []
-    for it in cart.items.select_related('product').order_by('id').all():
+    for it in cart.items.select_related('product', 'wholesale_product').order_by('id').all():
+        if it.wholesale_product:
+            wp = it.wholesale_product
+            out.append({"id": it.id, "slug": wp.slug, "name": wp.name, "price": float(wp.carton_price), "basePrice": float(wp.carton_price), "qty": it.quantity, "quantity": it.quantity, "is_wholesale": True, "pieces_per_carton": wp.pieces_per_carton, "total_pieces": it.quantity * wp.pieces_per_carton, "min_cartons": wp.min_cartons, "form": "", "flavor": "", "strength": "", "pack": "", "image": wp.image.url if wp.image else "", "product_pk": wp.id})
+            continue
+        if not it.product:
+            continue
         p = it.product
         verified = _cart_item_for(p, it.quantity, it.size, it.color, "", it.weight)
-        out.append({"id": it.id, "slug": p.slug, "name": p.name, "price": float(verified["price"]), "basePrice": float(verified["basePrice"]), "qty": it.quantity, "quantity": it.quantity, "form": it.size or verified["form"], "flavor": it.color or verified["flavor"], "strength": verified["strength"], "pack": it.weight or verified["pack"], "image": p.image.url if p.image else ""})
+        out.append({"id": it.id, "slug": p.slug, "name": p.name, "price": float(verified["price"]), "basePrice": float(verified["basePrice"]), "qty": it.quantity, "quantity": it.quantity, "is_wholesale": False, "pieces_per_carton": 0, "total_pieces": it.quantity, "min_cartons": 0, "form": it.size or verified["form"], "flavor": it.color or verified["flavor"], "strength": verified["strength"], "pack": it.weight or verified["pack"], "image": p.image.url if p.image else "", "product_pk": p.pk})
     return out
 
 def _db_cart_totals(cart):
@@ -400,12 +464,20 @@ def add_to_cart(request):
         return JsonResponse({"ok": False, "message": "Invalid quantity."}, status=400)
     if qty < 1 or qty > 999:
         return JsonResponse({"ok": False, "message": "Quantity must be between 1 and 999."}, status=400)
-    cart = _get_db_cart(request)
     size = data.get("size", "") or data.get("form", "")
     color = data.get("color", "") or data.get("flavor", "")
     weight = data.get("weight", "") or data.get("pack", "") or data.get("pack_size", "")
-    item, _ = CartItem.objects.get_or_create(cart=cart, product=product, size=size, color=color, weight=weight, defaults={'quantity': 0})
-    item.quantity = min(999, item.quantity + qty)
+    available, variant = _get_available_stock(product, size, color, "", weight)
+    if available <= 0:
+        return JsonResponse({"ok": False, "message": "Sorry, this product is OUT OF STOCK."}, status=400)
+    if qty > available:
+        return JsonResponse({"ok": False, "message": f"Sorry, only {available} available. You cannot add {qty}."}, status=400)
+    cart = _get_db_cart(request)
+    item, _ = CartItem.objects.get_or_create(cart=cart, product=product, wholesale_product=None, size=size, color=color, weight=weight, defaults={'quantity': 0})
+    new_total = item.quantity + qty
+    if new_total > available:
+        return JsonResponse({"ok": False, "message": f"Sorry, only {available} available. You already have {item.quantity} in cart."}, status=400)
+    item.quantity = min(999, new_total)
     item.save()
     lst = _db_cart_to_list(cart)
     total_qty, count = _db_cart_totals(cart)
@@ -456,8 +528,22 @@ def update_cart_qty(request):
     if qty < 1:
         item.delete()
     else:
-        item.quantity = min(qty, 999)
-        item.save()
+        if item.wholesale_product:
+            wp = item.wholesale_product
+            if qty < wp.min_cartons:
+                return JsonResponse({"ok": False, "message": f"Minimum is {wp.min_cartons} carton(s)."}, status=400)
+            if qty > wp.stock_cartons:
+                return JsonResponse({"ok": False, "message": f"Sorry, only {wp.stock_cartons} cartons available."}, status=400)
+            item.quantity = min(qty, 999)
+            item.save()
+        else:
+            available, _v = _get_available_stock(item.product, item.size, item.color, "", item.weight)
+            if available <= 0:
+                return JsonResponse({"ok": False, "message": "Sorry, this product is OUT OF STOCK."}, status=400)
+            if qty > available:
+                return JsonResponse({"ok": False, "message": f"Sorry, only {available} available."}, status=400)
+            item.quantity = min(qty, 999)
+            item.save()
     return JsonResponse({"ok": True, "cart": _db_cart_to_list(cart)})
 
 update_cart = update_cart_qty
@@ -495,14 +581,18 @@ def remove_cart_item(request):
 
 def cart_page(request):
     cart = _get_db_cart(request)
-    items = cart.items.select_related('product').all()
-    total = sum((i.product.price * i.quantity) for i in items)
+    items = cart.items.select_related('product', 'wholesale_product').all()
+    total = Decimal("0")
     for it in items:
-        _attach_ratings_to_product(it.product)
-        it.avg_rating = it.product.avg_rating
-        it.review_count = it.product.review_count
-        it.stars_display = it.product.stars_display
-        it.latest_review = it.product.latest_review
+        if it.wholesale_product:
+            total += it.wholesale_product.carton_price * it.quantity
+        elif it.product:
+            _attach_ratings_to_product(it.product)
+            it.avg_rating = it.product.avg_rating
+            it.review_count = it.product.review_count
+            it.stars_display = it.product.stars_display
+            it.latest_review = it.product.latest_review
+            total += it.product.price * it.quantity
     return render(request, 'store/cart.html', {'cart': cart, 'items': items, 'total': total, 'cart_items': _db_cart_to_list(cart)})
 
 @require_POST
@@ -557,10 +647,16 @@ SHIPPING_FEES = {"Lagos": Decimal("1500"), "Abuja": Decimal("3500"), "Rivers": D
 
 def _add_product_to_db_cart(request, slug, qty, form="", flavor="", strength="", pack=""):
     product = get_object_or_404(Product, slug=slug)
+    available, _v = _get_available_stock(product, form, flavor, strength, pack)
+    if available <= 0:
+        return False
+    if qty > available:
+        qty = available
     cart = _get_db_cart(request)
-    item, _ = CartItem.objects.get_or_create(cart=cart, product=product, size=form, color=flavor, weight=pack, defaults={'quantity': 0})
-    item.quantity = min(999, item.quantity + int(qty))
+    item, _ = CartItem.objects.get_or_create(cart=cart, product=product, wholesale_product=None, size=form, color=flavor, weight=pack, defaults={'quantity': 0})
+    item.quantity = min(available, min(999, item.quantity + int(qty)))
     item.save()
+    return True
 
 @transaction.atomic
 @ensure_csrf_cookie
@@ -578,6 +674,12 @@ def checkout(request):
         subtotal = Decimal("0.00")
         display_items = []
         for item in lst:
+            if item.get("is_wholesale"):
+                unit = Decimal(str(item.get("price", 0)))
+                line = unit * int(item.get("qty", 1))
+                subtotal += line
+                display_items.append({"product": None, "item": item, "unit": unit, "line": line, "is_wholesale": True})
+                continue
             product = Product.objects.filter(slug=item.get("slug")).first()
             if not product:
                 continue
@@ -585,11 +687,20 @@ def checkout(request):
             unit = Decimal(str(verified["price"]))
             line = unit * int(item.get("qty", 1))
             subtotal += line
-            display_items.append({"product": product, "item": verified, "unit": unit, "line": line})
-        state = request.session.get("checkout_state", "Lagos")
+            display_items.append({"product": product, "item": verified, "unit": unit, "line": line, "is_wholesale": False})
+        saved_address = _get_saved_address(request)
+        state = request.session.get("checkout_state", saved_address.get('state') or "Lagos")
         shipping = Decimal("0") if subtotal >= Decimal("50000") else SHIPPING_FEES.get(state, SHIPPING_FEES["Other"])
         extra_discount = (subtotal * Decimal("0.01")).quantize(Decimal("1")) if subtotal > 0 else Decimal("0")
-        return render(request, "store/checkout.html", {"checkout_state": state, "checkout_coupon": request.session.get("checkout_coupon", ""), "cart_items": lst, "display_items": display_items, "subtotal": subtotal, "shipping_fee": shipping, "extra_discount": extra_discount, "total": max(Decimal("0"), subtotal + shipping - extra_discount)})
+        wallet_balance = Decimal("0.00")
+        if request.user.is_authenticated:
+            try:
+                from dispute.models import Wallet
+                wallet_obj, _ = Wallet.objects.get_or_create(user=request.user, defaults={"balance": Decimal("0.00")})
+                wallet_balance = wallet_obj.balance
+            except Exception:
+                wallet_balance = Decimal("0.00")
+        return render(request, "store/checkout.html", {"checkout_state": state, "checkout_coupon": request.session.get("checkout_coupon", ""), "cart_items": lst, "display_items": display_items, "subtotal": subtotal, "shipping_fee": shipping, "extra_discount": extra_discount, "total": max(Decimal("0"), subtotal + shipping - extra_discount), "wallet_balance": wallet_balance, "saved_address": saved_address})
     if request.method != "POST":
         return JsonResponse({"success": False, "message": "Method not allowed."}, status=405)
     try:
@@ -607,6 +718,12 @@ def checkout(request):
         payment_method = "paystack"
     if not name or not phone or not address:
         return JsonResponse({"success": False, "message": "Name, Phone and Address are required."}, status=400)
+    # === SAVED ADDRESS: Save after every checkout ===
+    if data.get('save_address', True):
+        request.session['saved_address'] = {'name': name, 'phone': phone, 'email': email, 'address': address, 'state': state}
+        request.session['last_phone'] = phone
+        request.session['checkout_state'] = state
+        request.session.modified = True
     allowed_payments = {choice[0] for choice in Order.PAYMENT_CHOICES}
     if payment_method not in allowed_payments:
         if payment_method == "transfer":
@@ -621,15 +738,37 @@ def checkout(request):
     verified_items = []
     subtotal = Decimal("0.00")
     for item in lst:
+        qty = max(1, min(999, int(item.get("qty", 1))))
+        if item.get("is_wholesale"):
+            try:
+                from wholesale.models import WholesaleProduct
+            except Exception:
+                return JsonResponse({"success": False, "message": "Wholesale app not installed."}, status=400)
+            wp = WholesaleProduct.objects.filter(slug=item.get("slug")).first()
+            if not wp:
+                return JsonResponse({"success": False, "message": f"{item.get('name', 'Wholesale product')} is no longer available."}, status=400)
+            if qty < wp.min_cartons:
+                return JsonResponse({"success": False, "message": f"Minimum for {wp.name} is {wp.min_cartons} carton(s)."}, status=400)
+            if qty > wp.stock_cartons:
+                return JsonResponse({"success": False, "message": f"Sorry, only {wp.stock_cartons} cartons left for {wp.name}."}, status=400)
+            unit_price = wp.carton_price
+            line_total = unit_price * qty
+            subtotal += line_total
+            verified_items.append(("wholesale", wp, {"form": f"{qty} Carton(s)", "flavor": f"{wp.pieces_per_carton} pcs/carton", "strength": "", "pack": ""}, unit_price, qty, line_total))
+            continue
         product = Product.objects.filter(slug=item.get("slug")).first()
         if not product:
             return JsonResponse({"success": False, "message": f"{item.get('name', 'A product')} is no longer available."}, status=400)
-        qty = max(1, min(999, int(item.get("qty", 1))))
+        available_check, _vc = _get_available_stock(product, item.get("form"), item.get("flavor"), item.get("strength"), item.get("pack"))
+        if available_check <= 0:
+            return JsonResponse({"success": False, "message": f"{product.name} is OUT OF STOCK."}, status=400)
+        if qty > available_check:
+            return JsonResponse({"success": False, "message": f"Sorry, only {available_check} left for {product.name}. You tried to order {qty}."}, status=400)
         verified = _cart_item_for(product, qty, item.get("form"), item.get("flavor"), item.get("strength"), item.get("pack"))
         unit_price = Decimal(str(verified["price"]))
         line_total = unit_price * qty
         subtotal += line_total
-        verified_items.append((product, verified, unit_price, qty, line_total))
+        verified_items.append(("retail", product, verified, unit_price, qty, line_total))
     shipping = Decimal("0") if subtotal >= Decimal("50000") else SHIPPING_FEES.get(state, SHIPPING_FEES["Other"])
     extra_discount = (subtotal * Decimal("0.01")).quantize(Decimal("1"))
     coupon = None
@@ -645,22 +784,65 @@ def checkout(request):
             else:
                 coupon = None
     total = max(Decimal("0"), subtotal + shipping - extra_discount - coupon_discount)
+    wallet_obj = None
+    if payment_method == "wallet":
+        if not request.user.is_authenticated:
+            return JsonResponse({"success": False, "message": "Please login to use Wallet."}, status=400)
+        try:
+            from dispute.models import Wallet
+            wallet_obj, _ = Wallet.objects.get_or_create(user=request.user, defaults={"balance": Decimal("0.00")})
+        except Exception as e:
+            return JsonResponse({"success": False, "message": "Wallet not available."}, status=400)
+        if wallet_obj.balance < total:
+            return JsonResponse({"success": False, "message": f"Wallet balance ₦{wallet_obj.balance} not enough for ₦{total}."}, status=400)
     order = Order.objects.create(customer_name=name, phone=phone, email=email or None, address=address, state=state, note=note, subtotal=subtotal, shipping_fee=shipping, extra_discount=extra_discount, coupon_code=coupon.code if coupon else "", coupon_discount=coupon_discount, total=total, payment_method=payment_method, payment_status="unpaid", status="pending")
-    for product, item, unit_price, qty, line_total in verified_items:
-        variant_text = " / ".join(value for value in (item["form"], item["flavor"], item["strength"], item["pack"]) if value)
-        OrderItem.objects.create(order=order, product_name=product.name, product_id=product.pk, image=request.build_absolute_uri(product.image.url) if product.image else "", variant=variant_text or "Default", price=unit_price, quantity=qty, subtotal=line_total)
-        variant = _get_product_variant(product, item["form"], item["flavor"], item["strength"], item["pack"])
-        if variant and variant.stock >= qty:
-            variant.stock -= qty
-            variant.save(update_fields=["stock"])
-        elif product.stock >= qty:
-            product.stock -= qty
-            product.save(update_fields=["stock"])
+    if payment_method == "wallet" and wallet_obj is not None:
+        wallet_obj.balance -= total
+        wallet_obj.save(update_fields=["balance"])
+        try:
+            from store.models import WalletTransaction
+            WalletTransaction.objects.create(user=request.user, amount=-total, transaction_type="debit", description=f"Order {order.order_number} - Paid with Wallet", order=order)
+        except Exception:
+            pass
+        order.payment_status = "paid"
+        order.save(update_fields=["payment_status"])
+    for kind, product, item, unit_price, qty, line_total in verified_items:
+        if kind == "wholesale":
+            OrderItem.objects.create(order=order, product_name=f"{product.name} - WHOLESALE", product_id=None, image=request.build_absolute_uri(product.image.url) if product.image else "", variant=f"{qty} Carton(s) = {qty * product.pieces_per_carton} pieces", price=unit_price, quantity=qty, subtotal=line_total)
+            if payment_method == "paystack":
+                continue
+            from wholesale.models import WholesaleProduct
+            locked_wp = WholesaleProduct.objects.select_for_update().get(pk=product.pk)
+            if locked_wp.stock_cartons < qty:
+                raise ValueError(f"Sorry, only {locked_wp.stock_cartons} cartons left for {product.name}.")
+            locked_wp.stock_cartons -= qty
+            locked_wp.sold_count += qty
+            locked_wp.save(update_fields=["stock_cartons", "sold_count"])
+        else:
+            variant_text = " / ".join(value for value in (item["form"], item["flavor"], item["strength"], item["pack"]) if value)
+            OrderItem.objects.create(order=order, product_name=product.name, product_id=product.pk, image=request.build_absolute_uri(product.image.url) if product.image else "", variant=variant_text or "Default", price=unit_price, quantity=qty, subtotal=line_total)
+            if payment_method == "paystack":
+                continue
+            locked_product = Product.objects.select_for_update().get(pk=product.pk)
+            variant = _get_product_variant(locked_product, item["form"], item["flavor"], item["strength"], item["pack"])
+            if variant:
+                locked_variant = ProductVariant.objects.select_for_update().get(pk=variant.pk)
+                if locked_variant.stock < qty:
+                    raise ValueError(f"Sorry, only {locked_variant.stock} left for {product.name}.")
+                locked_variant.stock -= qty
+                locked_variant.save(update_fields=["stock"])
+            else:
+                if locked_product.stock < qty:
+                    raise ValueError(f"Sorry, only {locked_product.stock} left for {product.name}.")
+                locked_product.stock -= qty
+                locked_product.save(update_fields=["stock"])
     if coupon:
         coupon.used_count += 1
         coupon.save(update_fields=["used_count"])
     if payment_method != "paystack":
-        for product, item, unit_price, qty, line_total in verified_items:
+        for kind, product, item, unit_price, qty, line_total in verified_items:
+            if kind == "wholesale":
+                continue
             flash_item = FlashSaleItem.objects.filter(product=product, flash_sale__is_active=True).first()
             if flash_item:
                 FlashSaleItem.objects.filter(id=flash_item.id).update(sold_count=F('sold_count') + qty)
@@ -681,11 +863,48 @@ def order_success_view(request, order_number):
 def dashboard_view(request):
     user = request.user
     base_orders = _get_user_orders(user)
+    wishlist_count = Wishlist.objects.filter(user=user).count()
+    wallet_balance = Decimal("0.00")
+    try:
+        from dispute.models import Wallet
+        w, _ = Wallet.objects.get_or_create(user=user, defaults={"balance": Decimal("0.00")})
+        wallet_balance = w.balance
+    except Exception:
+        pass
+
+    # --- GOOGLE PROFILE ---
+    google_avatar = None
+    google_name = None
+    try:
+        from allauth.socialaccount.models import SocialAccount
+        acc = SocialAccount.objects.filter(user=user, provider='google').first()
+        if acc:
+            google_avatar = acc.get_avatar_url()
+            if not google_avatar:
+                google_avatar = acc.extra_data.get('picture')
+            google_name = acc.extra_data.get('name')
+    except Exception:
+        pass
+
     more_to_love = get_more_to_love(10)
     notif_q = _get_user_notifications_q(user)
     notifications = Notification.objects.filter(notif_q).order_by('-created_at').distinct()[:20]
     unread_count = Notification.objects.filter(notif_q, is_read=False).distinct().count()
-    context = {'user_obj': user, 'unpaid_count': base_orders.filter(Q(status__iexact='pending') | Q(payment_status__iexact='unpaid')).count(), 'to_be_shipped_count': base_orders.filter(status__iexact='confirmed').count(), 'shipped_count': base_orders.filter(status__iexact='shipped').count(), 'to_be_reviewed_count': base_orders.filter(status__iexact='delivered').count(), 'coupons_count': Coupon.objects.filter(active=True).count(), 'total_orders': base_orders.count(), 'more_to_love': more_to_love, 'related': more_to_love, 'notifications': notifications, 'unread_count': unread_count}
+    context = {
+        'user_obj': user,
+        'google_avatar': google_avatar,
+        'google_name': google_name,
+        'wishlist_count': wishlist_count,
+        'wallet_balance': wallet_balance,
+        'unpaid_count': base_orders.filter(Q(status__iexact='pending') | Q(payment_status__iexact='unpaid')).count(),
+        'to_be_shipped_count': base_orders.filter(status__iexact='confirmed').count(),
+        'shipped_count': base_orders.filter(status__in=['shipped','in_transit','out_for_delivery']).count(),
+        'to_be_reviewed_count': base_orders.filter(status__iexact='delivered').count(),
+        'coupons_count': Coupon.objects.filter(active=True).count(),
+        'total_orders': base_orders.count(),
+        'more_to_love': more_to_love, 'related': more_to_love,
+        'notifications': notifications, 'unread_count': unread_count
+    }
     return render(request, "store/dashboard.html", context)
 
 @login_required(login_url='/accounts/login/')
@@ -739,7 +958,6 @@ def paystack_init(request, order_number):
         pass
     return redirect(data["data"]["authorization_url"])
 
-# ===== FIXED: PAYSTACK VERIFY - SENDS Payment Confirmed =====
 def paystack_verify(request, order_number):
     order = get_object_or_404(Order, order_number=order_number)
     reference = request.GET.get("reference") or getattr(order, "payment_reference", "") or f"{order.order_number}-{order.id}"
@@ -749,32 +967,89 @@ def paystack_verify(request, order_number):
     except Exception:
         return render(request, "store/order_success.html", {"order": order, "pay_error": "Verify fail, contact us."})
     if data.get("status") and data["data"].get("status") == "success":
-        old_status = order.status
-        card = data["data"].get("authorization") or {}
-        order.payment_status = "paid"
-        order.status = "confirmed"
-        order.card_brand = card.get("brand", "") or ""
-        order.card_last4 = card.get("last4", "") or ""
-        order.card_expiry = f"{card.get('exp_month','')}/{card.get('exp_year','')}" if card.get("exp_month") else ""
-        order.bonus_earned = (order.total * Decimal("0.01")).quantize(Decimal("1"))
-        order.save()
-        from .notifications import notify_order_status
-        notify_order_status(order, old_status=old_status)
+        if order.payment_status == "paid":
+            return redirect("order_success", order_number=order.order_number)
+        with transaction.atomic():
+            locked_order = Order.objects.select_for_update().get(pk=order.pk)
+            if locked_order.payment_status != "paid":
+                for order_item in locked_order.items.all():
+                    qty = int(order_item.quantity or 0)
+                    if qty <= 0:
+                        continue
+                    if order_item.product_id is None and "WHOLESALE" in (order_item.product_name or ""):
+                        try:
+                            from wholesale.models import WholesaleProduct
+                            wp = WholesaleProduct.objects.filter(name__iexact=order_item.product_name.replace(" - WHOLESALE","")).first()
+                            if wp:
+                                lwp = WholesaleProduct.objects.select_for_update().get(pk=wp.pk)
+                                lwp.stock_cartons = max(0, lwp.stock_cartons - qty)
+                                lwp.sold_count += qty
+                                lwp.save(update_fields=["stock_cartons", "sold_count"])
+                        except Exception:
+                            pass
+                        continue
+                    variant = None
+                    try:
+                        v_text = (order_item.variant or "").strip()
+                        if v_text and v_text != "Default":
+                            parts = [p.strip() for p in v_text.split(" / ") if p.strip()]
+                            for cand in ProductVariant.objects.filter(product_id=order_item.product_id):
+                                cand_vals = [str(getattr(cand, f) or "").strip() for f in ["form", "flavor", "strength", "pack_size"]]
+                                if parts and all(p in cand_vals for p in parts):
+                                    variant = cand
+                                    break
+                    except:
+                        variant = None
+                    if variant:
+                        lv = ProductVariant.objects.select_for_update().get(pk=variant.pk)
+                        if lv.stock < qty:
+                            lv.stock = 0
+                            lv.save(update_fields=["stock"])
+                        else:
+                            lv.stock -= qty
+                            lv.save(update_fields=["stock"])
+                    else:
+                        lp = Product.objects.select_for_update().get(pk=order_item.product_id)
+                        if lp.stock < qty:
+                            lp.stock = 0
+                            lp.save(update_fields=["stock"])
+                        else:
+                            lp.stock -= qty
+                            lp.save(update_fields=["stock"])
+                old_status = locked_order.status
+                card = data["data"].get("authorization") or {}
+                locked_order.payment_status = "paid"
+                locked_order.status = "confirmed"
+                locked_order.payment_reference = data["data"].get("reference") or reference
+                locked_order.card_brand = card.get("brand", "") or ""
+                locked_order.card_last4 = card.get("last4", "") or ""
+                locked_order.card_expiry = f"{card.get('exp_month','')}/{card.get('exp_year','')}" if card.get("exp_month") else ""
+                locked_order.bonus_earned = Decimal("0")
+                locked_order.stock_restored = False
+                locked_order.save()
+                order = locked_order
+                from .notifications import notify_order_status
+                notify_order_status(order, old_status=old_status)
         if not order.flash_sale_updated:
             for order_item in order.items.all():
+                if order_item.product_id is None:
+                    continue
                 flash_item = FlashSaleItem.objects.filter(product_id=order_item.product_id, flash_sale__is_active=True).first()
                 if flash_item:
                     FlashSaleItem.objects.filter(id=flash_item.id).update(sold_count=F('sold_count') + order_item.quantity)
             order.flash_sale_updated = True
             order.save(update_fields=["flash_sale_updated"])
         return redirect("order_success", order_number=order.order_number)
+    if order.payment_status != "paid":
+        order.payment_status = "failed"
+        order.save(update_fields=["payment_status"])
     return render(request, "store/order_success.html", {"order": order, "pay_error": "Payment no complete. Try again."})
 
 @login_required(login_url='/accounts/login/')
 def payment_view(request):
     user = request.user
     base_orders = _get_user_orders(user)
-    bonus_balance = base_orders.filter(payment_status='paid').aggregate(total=Sum('bonus_earned'))['total'] or 0
+    bonus_balance = 0
     seen = {}
     for o in base_orders.filter(payment_status='paid').exclude(card_last4='').order_by('-created_at'):
         if o.card_last4 not in seen:
@@ -793,15 +1068,23 @@ def returns_view(request):
     return render(request, "store/returns.html", context)
 
 def beauty_page(request):
-    all_products = Product.objects.all()
-    def by_keywords(products, keywords):
-        result = []
-        for p in products:
-            text = (p.name + " " + (p.category.name if p.category else "")).lower()
-            if any(k in text for k in keywords):
-                result.append(p)
-        return result
-    context = {'whitening': by_keywords(all_products, ['whitening', 'glow', 'brightening', 'glutathione']), 'body_care': by_keywords(all_products, ['scrub', 'shower', 'body oil', 'body care']), 'shape': by_keywords(all_products, ['hip', 'slimming', 'vest', 'shaping']), 'hair': by_keywords(all_products, ['shampoo', 'hair']), 'gummies': by_keywords(all_products, ['gummies'])}
+    beauty_products = list(Product.objects.filter(show_in_beauty=True).order_by('?'))
+    for p in beauty_products:
+        _attach_ratings_to_product(p)
+    _attach_sold_count(beauty_products)
+    def get_beauty_section(section):
+        return [p for p in beauty_products if p.beauty_section == section]
+    beauty_unassigned = [p for p in beauty_products if not p.beauty_section]
+    context = {
+        'beauty_products': beauty_products,
+        'beauty_unassigned': beauty_unassigned,
+        'products': beauty_products,
+        'whitening': get_beauty_section('whitening'),
+        'body_care': get_beauty_section('body_care'),
+        'shape': get_beauty_section('shape'),
+        'hair': get_beauty_section('hair'),
+        'gummies': get_beauty_section('gummies'),
+    }
     return render(request, 'beauty.html', context)
 
 from django.contrib import messages
@@ -883,3 +1166,43 @@ def mark_notifications_read(request):
     notif_q = _get_user_notifications_q(request.user)
     Notification.objects.filter(notif_q, is_read=False).update(is_read=True)
     return redirect('dashboard')
+
+def return_policy_view(request):
+    return render(request, 'store/return_policy.html')
+
+@login_required(login_url='/accounts/login/')
+def wishlist_view(request):
+    items = Wishlist.objects.filter(user=request.user).select_related('product').order_by('-created_at')
+    for w in items:
+        _attach_ratings_to_product(w.product)
+    return render(request, "store/wishlist.html", {
+        "wishlist_items": items,
+        "wishlist_count": items.count(),
+        "more_to_love": get_more_to_love(10),
+    })
+
+@login_required(login_url='/accounts/login/')
+@require_POST
+def toggle_wishlist(request):
+    data = _parse_body(request)
+    slug = data.get("slug") or data.get("product_id") or data.get("id")
+    product = Product.objects.filter(slug=str(slug)).first()
+    if not product and str(slug).isdigit():
+        product = Product.objects.filter(pk=int(slug)).first()
+    if not product:
+        return JsonResponse({"ok": False, "message": "Product not found."}, status=404)
+    obj, created = Wishlist.objects.get_or_create(user=request.user, product=product)
+    if not created:
+        obj.delete()
+        return JsonResponse({"ok": True, "wishlisted": False, "message": "Removed from Wishlist", "count": Wishlist.objects.filter(user=request.user).count()})
+    return JsonResponse({"ok": True, "wishlisted": True, "message": "Added to Wishlist", "count": Wishlist.objects.filter(user=request.user).count()})
+
+@login_required(login_url='/accounts/login/')
+@require_POST
+def remove_from_wishlist(request):
+    data = _parse_body(request)
+    slug = data.get("slug") or data.get("product_id") or data.get("id")
+    Wishlist.objects.filter(user=request.user, product__slug=str(slug)).delete()
+    if str(slug).isdigit():
+        Wishlist.objects.filter(user=request.user, product_id=int(slug)).delete()
+    return JsonResponse({"ok": True, "message": "Removed", "count": Wishlist.objects.filter(user=request.user).count()})

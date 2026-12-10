@@ -26,11 +26,9 @@ urlpatterns = [
     path('cart/page/', views.cart_page, name='cart_page'),
 
     # ===== CART API - ALL ALIASES =====
-    # base.html dey call these:
     path('cart-count/', views.cart_count, name='cart_count'),
     path('api/get-cart/', views.get_cart_api, name='get_cart_api_alias'),
     path('add-to-cart/', views.add_to_cart, name='add_to_cart_alias'),
-    # your old urls:
     path('api/cart/add/', views.add_to_cart, name='add_to_cart'),
     path('api/cart/', views.get_cart_api, name='get_cart_api'),
     path('api/cart/get/', views.get_cart_api, name='get_cart'),
@@ -40,7 +38,6 @@ urlpatterns = [
     path('api/cart/remove/', views.remove_from_cart, name='remove_from_cart'),
     path('api/cart/clear/', views.clear_cart_api, name='clear_cart_api'),
     path('api/cart/save-meta/', views.save_checkout_meta, name='save_checkout_meta'),
-    # extra aliases for update/remove/clear wey some templates dey call:
     path('update-cart-qty/', views.update_cart_qty, name='update_cart_qty_simple'),
     path('remove-from-cart/', views.remove_from_cart, name='remove_from_cart_simple'),
     path('clear-cart/', views.clear_cart_api, name='clear_cart_simple'),
@@ -49,11 +46,12 @@ urlpatterns = [
     path('api/coupon/validate/', views.validate_coupon, name='validate_coupon'),
     path('checkout/', views.checkout, name='checkout'),
     path('order/success/<str:order_number>/', views.order_success_view, name='order_success'),
-    path('order/success/<str:order_number>/', views.order_success_view, name='order_success'),
     path('order-success/<str:order_number>/', views.order_success_view, name='order_success_alias'),
     path('dashboard/', views.dashboard_view, name='dashboard'),
     path('my-orders/', views.my_orders_view, name='my_orders'),
     path('my-orders/<str:order_number>/', views.order_detail_view, name='order_detail'),
+    # FIX: Old templates use /store/order/<number>/ - add alias so it also works
+    path('order/<str:order_number>/', views.order_detail_view, name='order_detail_alias'),
     path('payment/', views.payment_view, name='payment'),
     path('returns/', views.returns_view, name='returns'),
 
@@ -62,9 +60,13 @@ urlpatterns = [
     path('paystack/verify/<str:order_number>/', views.paystack_verify, name='paystack_verify'),
     path('beauty/', views.beauty_page, name='beauty'),
 
-        # Seller Payment - Option 1
+    # Seller Payment - Option 1
     path('sell-with-us/pay/', views.seller_pay, name='seller_pay'),
     path('sell-with-us/pay/<str:plan>/', views.seller_pay_init, name='seller_pay_init'),
     path('sell-with-us/pay/verify/<str:reference>/', views.seller_pay_verify, name='seller_pay_verify'),
     path('dashboard/notifications/read/', views.mark_notifications_read, name='mark_notifications_read'),
+    path('return-policy/', views.return_policy_view, name='return_policy'),
+    path("wishlist/", views.wishlist_view, name="wishlist"),
+    path("wishlist/toggle/", views.toggle_wishlist, name="toggle_wishlist"),
+    path("wishlist/remove/", views.remove_from_wishlist, name="remove_from_wishlist"),
 ]

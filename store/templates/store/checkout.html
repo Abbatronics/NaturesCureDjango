@@ -4,22 +4,47 @@
 <div class="ck-wrap">
   <div class="ck-left">
     <h3>1. Contact & Delivery Address</h3>
-    <input class="ck-input" id="CK_name" placeholder="Full Name * e.g Aisha Bello">
-    <div class="ck-row2">
-      <input class="ck-input" id="CK_phone" placeholder="Phone * e.g 0803 123 4567">
-      <input class="ck-input" id="CK_email" placeholder="Email (optional)">
+
+    <!-- === SAVED ADDRESS CARD === -->
+    <div id="CK_savedBox" style="display:none;background:#F0F9F2;border:1px solid #C8E6C9;border-radius:12px;padding:14px;margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div>
+          <div style="font-size:13px;font-weight:800;color:#0A7A42">✓ Saved Delivery Address</div>
+          <div id="CK_savedText" style="font-size:14px;margin-top:6px;line-height:1.5"></div>
+        </div>
+        <button onclick="CK_editSaved()" style="background:#fff;border:1px solid #0A7A42;color:#0A7A42;padding:7px 12px;border-radius:8px;font-weight:700;cursor:pointer;white-space:nowrap">✏️ Edit Address</button>
+      </div>
+      <button onclick="CK_useSaved()" style="margin-top:10px;background:#0A7A42;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:800;cursor:pointer;width:100%">Use This Address →</button>
+      <button onclick="CK_clearSaved()" style="margin-top:6px;background:transparent;border:none;color:#E00;font-size:12px;cursor:pointer;width:100%">Use different address</button>
     </div>
-    <select class="ck-input" id="CK_state" onchange="CK_calc()">
-      <option value="Lagos">Lagos</option><option value="Abuja">Abuja - FCT</option><option value="Rivers">Rivers</option><option value="Oyo">Oyo (Ibadan)</option><option value="Kano">Kano</option><option value="Kaduna">Kaduna</option><option value="Enugu">Enugu</option><option value="Delta">Delta</option><option value="Other">Other States</option>
-    </select>
-    <input class="ck-input" id="CK_address" placeholder="Full Delivery Address * e.g No 12, Allen Avenue, Ikeja">
-    <input class="ck-input" id="CK_note" placeholder="Note for rider (optional) e.g Call me when you reach">
+    <!-- === END SAVED ADDRESS === -->
+
+    <div id="CK_formBox">
+      <input class="ck-input" id="CK_name" placeholder="Full Name * e.g. Aisha Bello" value="{{ saved_address.name|default:'' }}">
+      <div class="ck-row2">
+        <input class="ck-input" id="CK_phone" placeholder="Phone * e.g. 0803 123 4567" value="{{ saved_address.phone|default:'' }}">
+        <input class="ck-input" id="CK_email" placeholder="Email (optional)" value="{{ saved_address.email|default:'' }}">
+      </div>
+      <select class="ck-input" id="CK_state" onchange="CK_calc()">
+        <option value="Lagos">Lagos</option><option value="Abuja">Abuja - FCT</option><option value="Rivers">Rivers</option><option value="Oyo">Oyo (Ibadan)</option><option value="Kano">Kano</option><option value="Kaduna">Kaduna</option><option value="Enugu">Enugu</option><option value="Delta">Delta</option><option value="Other">Other States</option>
+      </select>
+      <input class="ck-input" id="CK_address" placeholder="Full Delivery Address * e.g. No. 12, Allen Avenue, Ikeja" value="{{ saved_address.address|default:'' }}">
+      <input class="ck-input" id="CK_note" placeholder="Note for rider (optional) e.g. Call me when you arrive">
+
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0;cursor:pointer">
+        <input type="checkbox" id="CK_saveAddr" checked> <span>💾 Save this address for next time</span>
+      </label>
+    </div>
 
     <h3>2. Payment Method</h3>
     <div id="CK_pays">
       <div class="ck-pay active" onclick="CK_pickPay('cod', this)">
         <img src="https://cdn-icons-png.flaticon.com/512/2331/2331942.png" alt="Cash">
-        <div><b>Pay on Delivery</b><small>Pay cash / transfer when rider bring am.</small></div>
+        <div><b>Pay on Delivery</b><small>Pay cash or transfer when the rider delivers.</small></div>
+      </div>
+      <div class="ck-pay" id="CK_walletPay" onclick="CK_pickPay('wallet', this)" style="display:none">
+        <img src="https://cdn-icons-png.flaticon.com/512/2830/2830284.png" alt="Wallet">
+        <div><b>Pay with Wallet</b><small>Balance: ₦<span id="CK_walletBal">0</span> • Pay fully from Wallet</small></div>
       </div>
       <div class="ck-pay" onclick="CK_pickPay('paystack', this)">
         <img src="https://assets.paystack.com/assets/img/logos/paystack-logo.png" alt="Paystack" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
@@ -38,10 +63,10 @@
       </div>
       <div class="ck-pay" onclick="CK_pickPay('transfer', this)">
         <img src="https://cdn-icons-png.flaticon.com/512/2830/2830284.png" alt="Bank">
-        <div><b>Direct Bank Transfer</b><small>We go show account number after you place order.</small></div>
+        <div><b>Direct Bank Transfer</b><small>We will show the account number after you place your order.</small></div>
       </div>
     </div>
-    <p style="font-size:12px;color:#888">🛡️ Buyer protection: Get full refund if item no be as described or no deliver.</p>
+    <p style="font-size:12px;color:#888">🛡️ Buyer protection: Get a full refund if the item is not as described or is not delivered.</p>
   </div>
 
   <div class="ck-right">
@@ -64,7 +89,7 @@
       <div id="CK_couponMsg" style="font-size:12px;margin-top:4px"></div>
     </div>
     <button class="ck-btn" id="CK_placeBtn" onclick="CK_placeOrder()">Place Order →</button>
-    <p style="font-size:12px;text-align:center;color:#888;margin-top:10px">By placing order, you agree to our terms.</p>
+    <p style="font-size:12px;text-align:center;color:#888;margin-top:10px">By placing your order, you agree to our terms.</p>
     <a href="/store/cart/" style="display:block;text-align:center;font-size:13px;color:#E00;margin-top:6px">← Back to Cart</a>
   </div>
 </div>
@@ -78,13 +103,79 @@ var CK_CART = [];
 var CK_initialState = "{{ checkout_state|default:'Lagos' }}";
 var CK_initialCoupon = "{{ checkout_coupon|default:'' }}";
 var CK_coupon = CK_initialCoupon ? {code: CK_initialCoupon, discount: 0} : null;
+var CK_walletBalance = Number("{{ wallet_balance|default:0 }}") || 0;
+var CK_isLoggedIn = "{{ user.is_authenticated }}" === "True";
+// === SAVED ADDRESS LOGIC ===
+var CK_savedFromServer = {
+  name: "{{ saved_address.name|default:''|escapejs }}",
+  phone: "{{ saved_address.phone|default:''|escapejs }}",
+  email: "{{ saved_address.email|default:''|escapejs }}",
+  state: "{{ saved_address.state|default:''|escapejs }}",
+  address: "{{ saved_address.address|default:''|escapejs }}"
+};
+function CK_getSaved(){
+  if(CK_savedFromServer.name && CK_savedFromServer.address) return CK_savedFromServer;
+  try{ var s = JSON.parse(localStorage.getItem('NC_saved_address')||'null'); return s; }catch(e){ return null; }
+}
+function CK_saveLocal(d){
+  try{ localStorage.setItem('NC_saved_address', JSON.stringify(d)); }catch(e){}
+}
+function CK_showSavedCard(){
+  var s = CK_getSaved();
+  var box = document.getElementById('CK_savedBox');
+  var form = document.getElementById('CK_formBox');
+  if(s && s.name && s.address){
+    document.getElementById('CK_savedText').innerHTML = '<b>'+s.name+'</b><br>'+s.phone+'<br>'+s.address+'<br>'+s.state;
+    box.style.display='block';
+    form.style.display='none';
+    document.getElementById('CK_name').value = s.name;
+    document.getElementById('CK_phone').value = s.phone;
+    document.getElementById('CK_email').value = s.email||'';
+    document.getElementById('CK_address').value = s.address;
+    if(s.state) document.getElementById('CK_state').value = s.state;
+    CK_calc();
+  } else {
+    box.style.display='none';
+    form.style.display='block';
+    if(CK_savedFromServer.state) document.getElementById('CK_state').value = CK_savedFromServer.state;
+  }
+}
+function CK_editSaved(){
+  document.getElementById('CK_savedBox').style.display='none';
+  document.getElementById('CK_formBox').style.display='block';
+  CK_toast('Edit your address and place your order to save it');
+}
+function CK_useSaved(){
+  document.getElementById('CK_savedBox').style.display='none';
+  document.getElementById('CK_formBox').style.display='block';
+  document.getElementById('CK_formBox').style.opacity='0.6';
+  setTimeout(function(){ document.getElementById('CK_formBox').style.opacity='1'; }, 600);
+  CK_toast('Saved address loaded ✓');
+}
+function CK_clearSaved(){
+  localStorage.removeItem('NC_saved_address');
+  CK_savedFromServer = {name:'',phone:'',email:'',state:'',address:''};
+  document.getElementById('CK_savedBox').style.display='none';
+  document.getElementById('CK_formBox').style.display='block';
+  document.getElementById('CK_name').value='';
+  document.getElementById('CK_phone').value='';
+  document.getElementById('CK_email').value='';
+  document.getElementById('CK_address').value='';
+}
+function CK_showWallet(){
+  var el=document.getElementById('CK_walletPay');
+  if(!el) return;
+  if(!CK_isLoggedIn || CK_walletBalance <= 0){ el.style.display='none'; return; }
+  el.style.display='flex';
+  document.getElementById('CK_walletBal').innerText=CK_walletBalance.toLocaleString();
+}
 function CK_toast(m){ var t=document.getElementById('CK_toast'); t.innerText=m; t.style.display='block'; setTimeout(function(){t.style.display='none'},3000); }
 function CK_getCart(){ return CK_CART; }
 function CK_pickPay(v, el){ CK_pay=v; document.querySelectorAll('.ck-pay').forEach(function(d){ d.classList.remove('active'); }); el.classList.add('active'); }
-(function(){ if(CK_initialState) document.getElementById('CK_state').value = CK_initialState; if(CK_coupon) document.getElementById('CK_couponInput').value = CK_coupon.code; })();
+(function(){ if(CK_initialState && !CK_getSaved()) document.getElementById('CK_state').value = CK_initialState; if(CK_coupon) document.getElementById('CK_couponInput').value = CK_coupon.code; CK_showSavedCard(); })();
 function CK_applyCoupon(){
   var code=document.getElementById('CK_couponInput').value.trim().toUpperCase();
-  if(!code){ document.getElementById('CK_couponMsg').innerHTML='<span style="color:#E00">Enter code</span>'; return; }
+  if(!code){ document.getElementById('CK_couponMsg').innerHTML='<span style="color:#E00">Please enter a code</span>'; return; }
   var cart=CK_getCart(); var sub=0; cart.forEach(function(it){ sub+=(Number(String(it.price||0).replace(/,/g,''))||0)*(Number(it.qty||1)); });
   document.getElementById('CK_couponMsg').innerHTML='Checking...';
   fetch('/store/api/validate-coupon/?code='+encodeURIComponent(code)+'&subtotal='+sub).then(function(r){return r.json();}).then(function(d){
@@ -97,7 +188,7 @@ function CK_calc(){
   var cart=CK_getCart(); var state=document.getElementById('CK_state').value; document.getElementById('CK_stateLabel').innerText=state;
   var itemsTotal=0, discount=0, sub=0; var html='';
   cart.forEach(function(it){ var pr=Number(String(it.price||0).replace(/,/g,''))||0; var bs=Number(String(it.basePrice||it.price||0).replace(/,/g,''))||pr; var q=Number(it.qty||1); itemsTotal+=bs*q; discount+=(bs-pr)*q; sub+=pr*q; html+='<div class="ck-item"><img src="'+(it.image||'')+'"><div style="flex:1"><div style="font-size:13px;font-weight:600">'+(it.name||'Product')+'</div><div style="font-size:12px;color:#666">Qty: '+q+' x ₦'+pr.toLocaleString()+'</div></div><b>₦'+(pr*q).toLocaleString()+'</b></div>'; });
-  document.getElementById('CK_items').innerHTML=html || '<p style="color:#888">Cart empty</p>';
+  document.getElementById('CK_items').innerHTML=html || '<p style="color:#888">Cart is empty</p>';
   document.getElementById('CK_count').innerText=cart.length;
   var extra=Math.round(sub*0.01); var ship=(sub>=CK_FREE_LIMIT)?0:(sub>0?(CK_SHIP[state]||5000):0);
   var couponDisc=CK_coupon?(Number(CK_coupon.discount)||0):0; if(couponDisc>sub) couponDisc=sub;
@@ -110,33 +201,40 @@ function CK_calc(){
   document.getElementById('CK_total').innerText=total.toLocaleString();
   var cRow=document.getElementById('CK_couponRow');
   if(couponDisc>0){ cRow.style.display='flex'; document.getElementById('CK_couponCode').innerText=CK_coupon.code; document.getElementById('CK_couponDisc').innerText=couponDisc.toLocaleString(); } else { cRow.style.display='none'; }
-  var fm=document.getElementById('CK_freeMsg'); if(sub>=CK_FREE_LIMIT) fm.innerHTML='🎉 You don unlock FREE shipping! (Over ₦50,000)'; else if(sub>0) fm.innerHTML='Shop ₦'+(CK_FREE_LIMIT-sub).toLocaleString()+' more for FREE shipping'; else fm.innerHTML='';
+  var fm=document.getElementById('CK_freeMsg'); if(sub>=CK_FREE_LIMIT) fm.innerHTML='🎉 You have unlocked FREE shipping! (Over ₦50,000)'; else if(sub>0) fm.innerHTML='Add ₦'+(CK_FREE_LIMIT-sub).toLocaleString()+' more for FREE shipping'; else fm.innerHTML='';
+  CK_showWallet();
   return {sub:sub, ship:ship, extra:extra, couponDisc:couponDisc, total:total, state:state};
 }
 function CK_placeOrder(){
   var name=document.getElementById('CK_name').value.trim();
   var phone=document.getElementById('CK_phone').value.trim();
   var addr=document.getElementById('CK_address').value.trim();
-  if(!name){ CK_toast('Enter your Full Name'); return; }
-  if(!phone){ CK_toast('Enter your Phone'); return; }
-  if(!addr){ CK_toast('Enter Delivery Address'); return; }
-  var cart=CK_getCart(); if(!cart.length){ CK_toast('Cart empty'); return; }
+  if(!name){ CK_toast('Please enter your full name'); return; }
+  if(!phone){ CK_toast('Please enter your phone number'); return; }
+  if(!addr){ CK_toast('Please enter your delivery address'); return; }
+  var cart=CK_getCart(); if(!cart.length){ CK_toast('Cart is empty'); return; }
   var calc=CK_calc();
+  if(CK_pay === 'wallet'){
+    if(!CK_isLoggedIn){ CK_toast('Please log in to use Wallet'); return; }
+    if(CK_walletBalance < calc.total){ CK_toast('Wallet balance ₦' + CK_walletBalance.toLocaleString() + ' is not enough for ₦' + calc.total.toLocaleString()); return; }
+  }
+  // SAVE ADDRESS before order
+  if(document.getElementById('CK_saveAddr') && document.getElementById('CK_saveAddr').checked){
+    CK_saveLocal({name:name, phone:phone, email:document.getElementById('CK_email').value.trim(), address:addr, state:calc.state});
+  }
   var btn=document.getElementById('CK_placeBtn'); btn.disabled=true; btn.innerText='Placing Order...';
   fetch('/store/checkout/', {
     method:'POST',
     headers:{'Content-Type':'application/json','X-CSRFToken': CK_getCookie('csrftoken')},
-    body: JSON.stringify({name:name, phone:phone, email:document.getElementById('CK_email').value.trim(), address:addr, state:calc.state, note:document.getElementById('CK_note').value.trim(), pay:CK_pay, coupon:CK_coupon})
+    body: JSON.stringify({name:name, phone:phone, email:document.getElementById('CK_email').value.trim(), address:addr, state:calc.state, note:document.getElementById('CK_note').value.trim(), pay:CK_pay, coupon:CK_coupon, save_address: true})
   }).then(function(r){ return r.json(); }).then(function(d){
-    if(!d.success){ btn.disabled=false; btn.innerText='Place Order →'; CK_toast(d.message || 'Order fail'); return; }
-    // === MERGED: PAYSTACK + SUCCESS REDIRECT ===
+    if(!d.success){ btn.disabled=false; btn.innerText='Place Order →'; CK_toast(d.message || 'Order failed'); return; }
     if(CK_pay === 'paystack' || d.payment_method === 'paystack' || d.paystack_url){
       btn.innerText='Redirecting to Paystack...';
       var payUrl = d.paystack_url || ('/store/paystack/pay/' + d.order_number + '/');
       window.location.href = payUrl;
       return;
     }
-    // COD / OPay / Flutterwave / Transfer -> Success page (no alert again)
     window.location.href = '/store/order-success/' + d.order_number + '/';
   }).catch(function(){ btn.disabled=false; btn.innerText='Place Order →'; CK_toast('Network error, try again'); });
 }
