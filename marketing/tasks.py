@@ -1,5 +1,4 @@
 from email.mime.image import MIMEImage
-from celery import shared_task
 from django.core.mail import EmailMultiAlternatives
 from django.conf import settings
 from django.template.loader import render_to_string
@@ -24,7 +23,6 @@ def compress_image(path):
             return f.read()
 
 def get_logo_path():
-    # Your real logo first, then others as backup
     candidates = [
         os.path.join(settings.BASE_DIR, 'static', 'Natures-cure-logo.jpeg'),
         os.path.join(settings.BASE_DIR, 'static', 'Natures-cure-logo.png'),
@@ -40,7 +38,7 @@ def get_logo_path():
             return p
     return None
 
-@shared_task
+# NO @shared_task anymore - plain function
 def send_marketing_message(message_id=None, message_text=None):
     if isinstance(message_id, int):
         campaign = MarketingMessage.objects.get(id=message_id)
@@ -50,7 +48,6 @@ def send_marketing_message(message_id=None, message_text=None):
             subject="New From NaturesCure 🌿"
         )
 
-    # ALL REGISTERED USERS + CUSTOMERS
     User = get_user_model()
     recipients = set()
     for e in User.objects.exclude(email='').exclude(email__isnull=True).values_list('email', flat=True):
@@ -91,7 +88,6 @@ def send_marketing_message(message_id=None, message_text=None):
         )
         msg.attach_alternative(html_content, "text/html")
 
-        # Attach Logo
         if has_logo:
             try:
                 logo_data = compress_image(logo_path)
@@ -102,7 +98,6 @@ def send_marketing_message(message_id=None, message_text=None):
             except Exception as e:
                 print(f"Logo error: {e}")
 
-        # Attach Products
         for p in products_list:
             if p.has_image:
                 try:
@@ -122,9 +117,8 @@ def send_marketing_message(message_id=None, message_text=None):
     campaign.save()
     return sent
 
-@shared_task
 def check_scheduled_campaigns():
-    """Celery Beat go call this every 1 minute"""
+    """Called by cron-job.org every 5 mins - replaces Celery Beat"""
     from django.utils import timezone
     from .models import MarketingMessage
 
@@ -134,8 +128,8 @@ def check_scheduled_campaigns():
         send_at__isnull=False,
         send_at__lte=now
     )
-    print(f"Beat check: {due.count()} campaign(s) due at {now}")
+    print(f"Cron check: {due.count()} campaign(s) due at {now}")
     for campaign in due:
         print(f"Sending scheduled: {campaign.subject}")
-        send_marketing_message.delay(campaign.id)
+        send_marketing_message(campaign.id)
     return due.count()
