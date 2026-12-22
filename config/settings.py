@@ -194,7 +194,7 @@ CELERY_TIMEZONE = 'Africa/Lagos'
 
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
 # DELETE this - no put secret for code again
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': 'ykbhfzmh',
