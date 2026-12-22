@@ -29,6 +29,8 @@ INSTALLED_APPS = [
     'marketing',
     'dispute',
     'django_celery_beat',
+    'cloudinary_storage',
+    'cloudinary',
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
@@ -192,4 +194,11 @@ CELERY_TIMEZONE = 'Africa/Lagos'
 
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': 'ykbhfzmh',
+    'API_KEY': '338275644926869',
+    'API_SECRET': 'auFa26VpFsuYvz0Ks4xvgCUm_O0',
+}
+DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
