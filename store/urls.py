@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from .views import privacy_policy_view, terms_view
 
 urlpatterns = [
     # Home / Shop
@@ -69,4 +70,7 @@ urlpatterns = [
     path("wishlist/", views.wishlist_view, name="wishlist"),
     path("wishlist/toggle/", views.toggle_wishlist, name="toggle_wishlist"),
     path("wishlist/remove/", views.remove_from_wishlist, name="remove_from_wishlist"),
+
+    path('privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
+    path("terms/", views.terms_view, name="terms"),
 ]

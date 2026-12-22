@@ -4,21 +4,34 @@
 <div class="os-wrap">
   <div class="os-card">
     {% if pay_error %}
-      <div class="os-error">⚠️ {{ pay_error }}</div>
-      <div class="os-icon">😕</div>
+      <div class="os-error" style="display:flex;align-items:center;gap:8px;justify-content:center;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>{{ pay_error }}</span>
+      </div>
+      <div class="os-icon" style="background:#fef2f2;display:flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:50%;margin:16px auto;">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="16" y1="16" x2="8" y2="8"/><line x1="8" y1="16" x2="16" y2="8"/></svg>
+      </div>
       <h2>Payment Not Complete</h2>
       <p>Your order <b>{{ order.order_number }}</b> has been placed, but payment has not been confirmed yet.<br>Try paying again or contact us on WhatsApp.</p>
     {% else %}
-      <div class="os-icon">✅</div>
+      <div class="os-icon" style="background:#dcfce7;display:flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:50%;margin:0 auto 14px;">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12.5 11 15.5 16 9.5"/></svg>
+      </div>
       <h2>Thank You, {{ order.customer_name }}!</h2>
       <p>Your order <b>{{ order.order_number }}</b> has been placed successfully.<br>We will call you on <b>{{ order.phone }}</b> to confirm delivery.</p>
     {% endif %}
 
-    <div style="margin:10px 0">
+    <div style="margin:14px 0">
       {% if order.payment_status == "paid" %}
-        <span class="os-paid">✅ PAID - {{ order.payment_method|upper }}</span>
+        <span class="os-paid" style="display:inline-flex;align-items:center;gap:7px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          PAID - {{ order.payment_method|upper }}
+        </span>
       {% else %}
-        <span class="os-unpaid">⏳ {{ order.payment_status|upper }} - {{ order.payment_method|upper }}</span>
+        <span class="os-unpaid" style="display:inline-flex;align-items:center;gap:7px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          {{ order.payment_status|upper }} - {{ order.payment_method|upper }}
+        </span>
       {% endif %}
     </div>
 
@@ -39,21 +52,32 @@
     <div class="os-box">
       <div style="font-weight:800;margin-bottom:8px">Items</div>
       {% for item in order.orderitem_set.all %}
-        <div class="os-row"><span>{{ item.product_name }} {% if item.variant %}({{ item.variant }}){% endif %} x {{ item.quantity }}</span><b>₦{{ item.subtotal|floatformat:0 }}</b></div>
+        <div class="os-row"><span>{{ item.product_name }} {% if item.variant %}({{ item.variant }}){% endif %} x {{ item.quantity }}</span><b data-ngn="{{ item.subtotal|floatformat:0 }}">{{ item.subtotal|floatformat:0 }}</b></div>
       {% empty %}
-        <div class="os-row"><span>Items</span><b>₦{{ order.subtotal|floatformat:0 }}</b></div>
+        <div class="os-row"><span>Items</span><b data-ngn="{{ order.subtotal|floatformat:0 }}">{{ order.subtotal|floatformat:0 }}</b></div>
       {% endfor %}
-      <div class="os-row"><span>Shipping</span><span>₦{{ order.shipping_fee|floatformat:0 }}</span></div>
-      {% if order.coupon_discount %}<div class="os-row"><span>Coupon Discount</span><span style="color:#0A7A42">- ₦{{ order.coupon_discount|floatformat:0 }}</span></div>{% endif %}
-      <div class="os-row os-total"><span>Total</span><span>₦{{ order.total|floatformat:0 }}</span></div>
+      <div class="os-row"><span>Shipping</span><span data-ngn="{{ order.shipping_fee|floatformat:0 }}">{{ order.shipping_fee|floatformat:0 }}</span></div>
+      {% if order.coupon_discount %}<div class="os-row"><span>Coupon Discount</span><span style="color:#0A7A42">- <span data-ngn="{{ order.coupon_discount|floatformat:0 }}">{{ order.coupon_discount|floatformat:0 }}</span></span></div>{% endif %}
+      <div class="os-row os-total"><span>Total</span><span data-ngn="{{ order.total|floatformat:0 }}">{{ order.total|floatformat:0 }}</span></div>
     </div>
 
     {% if pay_error %}
-      <a class="os-btn" href="/store/paystack/pay/{{ order.order_number }}/">Try Pay Again →</a>
+      <a class="os-btn" href="/store/paystack/pay/{{ order.order_number }}/" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;">Try Pay Again
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
     {% endif %}
-    <a class="os-btn" href="/store/shop/">Continue Shopping →</a>
+    <a class="os-btn" href="/store/shop/" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;">Continue Shopping
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
     <a class="os-btn2" href="/store/">Back to Home</a>
-    <p style="font-size:12px;color:#888;margin-top:15px">🛡️ Buyer protection: Get a full refund if the item is not as described or is not delivered.</p>
+    <p style="font-size:12px;color:#888;margin-top:15px;display:flex;align-items:flex-start;gap:7px;justify-content:center;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      <span>Buyer protection: Get a full refund if the item is not as described or is not delivered.</span>
+    </p>
   </div>
 </div>
+<script>
+/* ===== CURRENCY - REFERENCE FROM BASE.HTML ONLY, NO NEW RATE HERE ===== */
+if(typeof NC_applyCurrency === 'function'){ NC_applyCurrency(); }
+</script>
 {% endblock %}

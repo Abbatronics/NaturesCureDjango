@@ -16,6 +16,10 @@
 #load-more-dots .dot:nth-child(2){animation-delay:.2s}
 #load-more-dots .dot:nth-child(3){animation-delay:.4s}
 @keyframes bounce{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-8px);opacity:1}}
+.wish-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;cursor:pointer;flex-shrink:0;}
+.wish-btn.active{background:#E62E04 !important;border-color:#E62E04 !important;}
+.wish-btn svg{width:17px;height:17px;}
+.page-btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;}
 </style>
 
 <div class="shop-wrap">
@@ -43,11 +47,11 @@
       <option value="is_gluten_free" {% if current_dietary == 'is_gluten_free' %}selected{% endif %}>Gluten-Free</option>
       <option value="is_non_gmo" {% if current_dietary == 'is_non_gmo' %}selected{% endif %}>Non-GMO</option>
     </select>
-    <select name="price" onchange="this.form.submit()">
+    <select name="price" id="SHOP_priceFilter" onchange="this.form.submit()">
       <option value="">All Prices</option>
-      <option value="under5k" {% if current_price == 'under5k' %}selected{% endif %}>Under ₦5,000</option>
-      <option value="5k-15k" {% if current_price == '5k-15k' %}selected{% endif %}>₦5,000 - ₦15,000</option>
-      <option value="over15k" {% if current_price == 'over15k' %}selected{% endif %}>Over ₦15,000</option>
+      <option value="under5k" {% if current_price == 'under5k' %}selected{% endif %} data-filter-label="under" data-filter-amount="5000">Under ₦5,000</option>
+      <option value="5k-15k" {% if current_price == '5k-15k' %}selected{% endif %} data-filter-label="range" data-filter-min="5000" data-filter-max="15000">₦5,000 - ₦15,000</option>
+      <option value="over15k" {% if current_price == 'over15k' %}selected{% endif %} data-filter-label="over" data-filter-amount="15000">Over ₦15,000</option>
     </select>
     <select name="sort" onchange="this.form.submit()">
       <option value="">Sort: Newest</option>
@@ -97,22 +101,28 @@
         <span style="font-size:11px;color:#888;font-weight:600;white-space:nowrap;flex-shrink:0">{% if p.sold_count > 0 %}{{ p.sold_count }} sold{% else %}0 sold{% endif %}</span>
       </div>
       {% if p.review_count > 0 %}
-        <div class="product-stars">★ {{ p.avg_rating }} <span>({{ p.review_count }})</span></div>
+        <div class="product-stars" style="display:flex;align-items:center;gap:4px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          {{ p.avg_rating }} <span>({{ p.review_count }})</span>
+        </div>
       {% else %}
         <div class="product-stars"><span class="no-rate">No ratings yet</span></div>
       {% endif %}
     </a>
 
-    <!-- SAME AS HOME: PRICE LEFT, HEART + PLUS RIGHT, SAME LINE -->
     <div class="shop-bottom-row">
       <div class="product-price-group">
-        <span class="product-price">₦{{ p.price }}</span>
-        {% if p.old_price %}<s class="product-old">₦{{ p.old_price }}</s>{% endif %}
+        <span class="product-price" data-ngn="{{ p.price }}">₦{{ p.price }}</span>
+        {% if p.old_price %}<s class="product-old" data-ngn="{{ p.old_price }}">₦{{ p.old_price }}</s>{% endif %}
         {% if p.discount_percent > 0 %}<span class="product-off">-{{ p.discount_percent }}%</span>{% endif %}
       </div>
       <div class="wish-plus-row">
-        <button class="wish-btn" onclick="event.stopPropagation(); toggleWish('{{ p.slug }}', this)">♡</button>
-        <button class="add-plus-btn" onclick="window.location.href='{% url 'product_detail' p.slug %}'">+</button>
+        <button class="wish-btn {% if p.is_wishlisted %}active{% endif %}" onclick="event.stopPropagation(); toggleWish('{{ p.slug }}', this)" aria-label="Add to wishlist">
+          <svg viewBox="0 0 24 24" fill="{% if p.is_wishlisted %}#fff{% else %}none{% endif %}" stroke="{% if p.is_wishlisted %}#fff{% else %}#111{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+        <button class="add-plus-btn" onclick="window.location.href='{% url 'product_detail' p.slug %}'" aria-label="View product">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
       </div>
     </div>
 
@@ -129,9 +139,13 @@
 
   {% if page_obj.has_other_pages %}
   <div class="pagination">
-    {% if page_obj.has_previous %}<a href="?cat={{ current_cat }}&q={{ q }}&format={{ current_format }}&dietary={{ current_dietary }}&price={{ current_price }}&sort={{ current_sort }}&page={{ page_obj.previous_page_number }}" class="page-btn">← Prev</a>{% endif %}
+    {% if page_obj.has_previous %}<a href="?cat={{ current_cat }}&q={{ q }}&format={{ current_format }}&dietary={{ current_dietary }}&price={{ current_price }}&sort={{ current_sort }}&page={{ page_obj.previous_page_number }}" class="page-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Prev</a>{% endif %}
     <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-    {% if page_obj.has_next %}<a href="?cat={{ current_cat }}&q={{ q }}&format={{ current_format }}&dietary={{ current_dietary }}&price={{ current_price }}&sort={{ current_sort }}&page={{ page_obj.next_page_number }}" class="page-btn">Next →</a>{% endif %}
+    {% if page_obj.has_next %}<a href="?cat={{ current_cat }}&q={{ q }}&format={{ current_format }}&dietary={{ current_dietary }}&price={{ current_price }}&sort={{ current_sort }}&page={{ page_obj.next_page_number }}" class="page-btn">Next
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>{% endif %}
   </div>
   {% endif %}
 </div>
@@ -145,6 +159,18 @@ let totalPages = {{ page_obj.paginator.num_pages }};
 let isLoading = false;
 let seenSlugs = new Set();
 document.querySelectorAll('.product-card[data-slug]').forEach(function(el){ seenSlugs.add(el.dataset.slug); });
+function SHOP_applyCurrency(){
+  if(typeof NC_applyCurrency === 'function'){ NC_applyCurrency(); }
+  if(typeof NC_format === 'function'){
+    document.querySelectorAll('#SHOP_priceFilter option[data-filter-label]').forEach(function(opt){
+      var kind = opt.getAttribute('data-filter-label');
+      if(kind === 'under'){ opt.textContent = 'Under ' + NC_format(Number(opt.getAttribute('data-filter-amount'))); }
+      if(kind === 'over'){ opt.textContent = 'Over ' + NC_format(Number(opt.getAttribute('data-filter-amount'))); }
+      if(kind === 'range'){ opt.textContent = NC_format(Number(opt.getAttribute('data-filter-min'))) + ' - ' + NC_format(Number(opt.getAttribute('data-filter-max'))); }
+    });
+  }
+}
+SHOP_applyCurrency();
 window.addEventListener('scroll', function(){
   if(isLoading) return;
   if(currentPage >= totalPages) return;
@@ -167,6 +193,7 @@ window.addEventListener('scroll', function(){
         card.querySelectorAll('img').forEach(function(img){ img.loading='lazy'; img.decoding='async'; });
         container.appendChild(card);
       });
+      SHOP_applyCurrency();
       currentPage++;
       let pageInfo = document.querySelector('.page-info');
       if(pageInfo) pageInfo.textContent = 'Page ' + currentPage + ' of ' + totalPages;
@@ -179,18 +206,20 @@ window.addEventListener('scroll', function(){
 </script>
 <script>
 function getCSRF(){ return document.cookie.split('; ').find(r=>r.startsWith('csrftoken='))?.split('=')[1] || ''; }
+function setWishIcon(btn, wishlisted){
+  var svg = btn.querySelector('svg');
+  if(!svg) return;
+  svg.setAttribute('fill', wishlisted ? '#fff' : 'none');
+  svg.setAttribute('stroke', wishlisted ? '#fff' : '#111');
+}
 async function toggleWish(slug, btn){
   const r = await fetch('/store/wishlist/toggle/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRF()}, body: JSON.stringify({slug: slug})});
   if(r.status===302 || r.redirected){ window.location.href='/accounts/login/'; return; }
   const d = await r.json().catch(()=>({}));
   if(d.ok){
-    btn.textContent = d.wishlisted ? '♥' : '♡';
-    btn.style.background = d.wishlisted ? '#E62E04' : '#0A7A42';
-    btn.style.color = '#fff';
-    btn.style.border = 'none';
-    btn.style.width = '32px';
-    btn.style.height = '32px';
-    btn.style.fontSize = '20px';
+    btn.style.background = d.wishlisted ? '#E62E04' : '#fff';
+    btn.style.border = d.wishlisted ? 'none' : '1px solid #e5e7eb';
+    setWishIcon(btn, d.wishlisted);
     if(d.wishlisted){ btn.classList.add('active'); } else { btn.classList.remove('active'); }
   }
   else { window.location.href='/accounts/login/'; }

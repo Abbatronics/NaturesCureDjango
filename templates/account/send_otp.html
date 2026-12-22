@@ -5,18 +5,21 @@
 
 <div class="signup-in-auth">
   <h2>Create Account</h2>
-  <p class="sub">Join NaturesCure — Natural healing for Nigeria</p>
+  <p class="sub">Join NaturesCure - Natural healing for Nigeria</p>
 
   <!-- Error message will appear here -->
   {% if error %}
     <div class="error-box">{{ error }}</div>
     {% if account_exists %}
-      <a href="{% url 'account_login' %}" class="exists-login-btn">Log In Now →</a>
+      <a href="{% url 'account_login' %}" class="exists-login-btn" style="display:inline-flex;align-items:center;gap:6px;">Log In Now
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
     {% endif %}
   {% endif %}
 
-  <a href="{% provider_login_url 'google' %}" class="google-btn">
-    <img src="https://www.google.com/favicon.ico"> Continue with Google
+  <a href="{% provider_login_url 'google' %}" class="google-btn" style="display:flex;align-items:center;justify-content:center;gap:9px;">
+    <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A11.98 11.98 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42A11.98 11.98 0 0 0 12 0 11.98 11.98 0 0 0 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>
+    Continue with Google
   </a>
 
   <div class="or-divider">OR SIGN UP WITH EMAIL</div>
@@ -34,15 +37,15 @@
 
     <label>Country</label>
     <select id="countrySelect" onchange="updatePhonePrefix()" autocomplete="off">
-      <option value="+234" data-code="NG" data-curr="NGN" selected>🇳🇬 Nigeria (+234)</option>
-      <option value="+1" data-code="US" data-curr="USD">🇺🇸 United States (+1)</option>
-      <option value="+44" data-code="GB" data-curr="GBP">🇬🇧 United Kingdom (+44)</option>
-      <option value="+233" data-code="GH" data-curr="GHS">🇬🇭 Ghana (+233)</option>
-      <option value="+254" data-code="KE" data-curr="KES">🇰🇪 Kenya (+254)</option>
-      <option value="+27" data-code="ZA" data-curr="ZAR">🇿🇦 South Africa (+27)</option>
-      <option value="+971" data-code="AE" data-curr="AED">🇦🇪 UAE (+971)</option>
-      <option value="+91" data-code="IN" data-curr="INR">🇮🇳 India (+91)</option>
-      <option value="+1" data-code="CA" data-curr="CAD">🇨🇦 Canada (+1)</option>
+      <option value="+234" data-code="NG" data-curr="NGN" selected>Nigeria (+234)</option>
+      <option value="+1" data-code="US" data-curr="USD">United States (+1)</option>
+      <option value="+44" data-code="GB" data-curr="GBP">United Kingdom (+44)</option>
+      <option value="+233" data-code="GH" data-curr="GHS">Ghana (+233)</option>
+      <option value="+254" data-code="KE" data-curr="KES">Kenya (+254)</option>
+      <option value="+27" data-code="ZA" data-curr="ZAR">South Africa (+27)</option>
+      <option value="+971" data-code="AE" data-curr="AED">UAE (+971)</option>
+      <option value="+91" data-code="IN" data-curr="INR">India (+91)</option>
+      <option value="+1" data-code="CA" data-curr="CAD">Canada (+1)</option>
     </select>
 
     <label>Phone Number</label>
@@ -51,31 +54,39 @@
       <input type="tel" id="phoneNumber" required placeholder="803 123 4567" autocomplete="off" value="" readonly onfocus="this.removeAttribute('readonly');">
     </div>
     <input type="hidden" name="phone" id="phoneFull">
-    <p class="hint">We will use your country to show your flag & currency. E.g. 🇳🇬 NGN for Nigeria.</p>
+    <p class="hint">We will use your country to show your currency. E.g. NGN for Nigeria.</p>
 
     <label>Password</label>
     <div class="pass-wrap">
       <input type="password" name="password" id="passwordInput" required placeholder="Create password" autocomplete="new-password" value="" readonly onfocus="this.removeAttribute('readonly');">
-      <button type="button" class="eye-btn" id="eyeBtn" onclick="togglePass()">👁️</button>
+      <button type="button" class="eye-btn" id="eyeBtn" onclick="togglePass()" aria-label="Show password">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
     </div>
 
     <!-- LIVE CHECKLIST -->
     <div class="pass-checklist" id="passChecklist">
-      <div id="checkLen"><span class="box">☐</span> At least 8 characters</div>
-      <div id="checkUpper"><span class="box">☐</span> At least 1 capital letter (A-Z)</div>
-      <div id="checkLower"><span class="box">☐</span> At least 1 small letter (a-z)</div>
-      <div id="checkNum"><span class="box">☐</span> At least 1 number (0-9)</div>
-      <div id="checkSpecial"><span class="box">☐</span> At least 1 special character (! @ # $ %)</div>
+      <div id="checkLen"><span class="box" style="display:inline-flex;vertical-align:middle;margin-right:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span> At least 8 characters</div>
+      <div id="checkUpper"><span class="box" style="display:inline-flex;vertical-align:middle;margin-right:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span> At least 1 capital letter (A-Z)</div>
+      <div id="checkLower"><span class="box" style="display:inline-flex;vertical-align:middle;margin-right:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span> At least 1 small letter (a-z)</div>
+      <div id="checkNum"><span class="box" style="display:inline-flex;vertical-align:middle;margin-right:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span> At least 1 number (0-9)</div>
+      <div id="checkSpecial"><span class="box" style="display:inline-flex;vertical-align:middle;margin-right:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span> At least 1 special character (! @ # $ %)</div>
     </div>
     <div id="passError">Password is not strong enough. Please check the list above.</div>
 
-    <button type="submit" style="width: 100%; background: #1a7f4b; color: white; padding: 13px; border: none; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer;">Send OTP Code →</button>
+    <button type="submit" style="width: 100%; background: #1a7f4b; color: white; padding: 13px; border: none; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; display:flex;align-items:center;justify-content:center;gap:8px;">Send OTP Code
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
   </form>
 
   <p class="login-link">Already have an account? <a href="{% url 'account_login' %}">Log In</a></p>
 </div>
 
 <script>
+var SVG_BOX_EMPTY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/></svg>';
+var SVG_BOX_CHECKED = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#0A7A42"><rect x="3" y="3" width="18" height="18" rx="4"/><polyline points="7 12.5 10.5 16 17 9" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var SVG_EYE_OPEN = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+var SVG_EYE_OFF = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 function updatePhonePrefix(){
   var sel = document.getElementById('countrySelect');
   var prefix = document.getElementById('phonePrefix');
@@ -93,8 +104,8 @@ function combinePhone(){
 function togglePass(){
   var p = document.getElementById('passwordInput');
   var btn = document.getElementById('eyeBtn');
-  if(p.type === 'password'){ p.type = 'text'; btn.textContent = '🙈'; }
-  else { p.type = 'password'; btn.textContent = '👁️'; }
+  if(p.type === 'password'){ p.type = 'text'; btn.innerHTML = SVG_EYE_OFF; }
+  else { p.type = 'password'; btn.innerHTML = SVG_EYE_OPEN; }
 }
 function checkPass(){
   var v = document.getElementById('passwordInput').value || '';
@@ -109,8 +120,8 @@ function checkPass(){
   for(var id in rules){
     var el = document.getElementById(id);
     var box = el.querySelector('.box');
-    if(rules[id]){ el.classList.add('ok'); box.textContent = '✓'; }
-    else { el.classList.remove('ok'); box.textContent = '☐'; allOk = false; }
+    if(rules[id]){ el.classList.add('ok'); box.innerHTML = SVG_BOX_CHECKED; }
+    else { el.classList.remove('ok'); box.innerHTML = SVG_BOX_EMPTY; allOk = false; }
   }
   return allOk;
 }

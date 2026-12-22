@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load static humanize %}
 
-{% block seo_title %}{{ product.name }} Wholesale - {{ product.pieces_per_carton }}pcs Carton - ₦{{ product.carton_price|floatformat:0 }} | Nature's Cure{% endblock %}
-{% block seo_desc %}Buy {{ product.name }} wholesale in Nigeria. {{ product.pieces_per_carton }} pcs per carton, ₦{{ product.carton_price|floatformat:0 }} per carton, ₦{{ product.price_per_piece|floatformat:0 }} per piece. Sealed carton, fast delivery for resellers.{% endblock %}
+{% block seo_title %}{{ product.name }} Wholesale - {{ product.pieces_per_carton }}pcs Carton - {{ product.carton_price|floatformat:0 }} | Nature's Cure{% endblock %}
+{% block seo_desc %}Buy {{ product.name }} wholesale in Nigeria. {{ product.pieces_per_carton }} pcs per carton, {{ product.carton_price|floatformat:0 }} per carton, {{ product.price_per_piece|floatformat:0 }} per piece. Sealed carton, fast delivery for resellers.{% endblock %}
 {% block og_title %}{{ product.name }} - Wholesale Carton{% endblock %}
-{% block og_desc %}{{ product.pieces_per_carton }} pcs / carton - ₦{{ product.carton_price|floatformat:0 }} - {{ product.sold_count }} sold{% endblock %}
+{% block og_desc %}{{ product.pieces_per_carton }} pcs / carton - {{ product.carton_price|floatformat:0 }} - {{ product.sold_count }} sold{% endblock %}
 {% block og_image %}{% if product.carton_image %}{{ request.build_absolute_uri }}{{ product.carton_image.url }}{% elif product.image %}{{ request.build_absolute_uri }}{{ product.image.url }}{% endif %}{% endblock %}
 
 {% block content %}
@@ -13,14 +13,14 @@
 .top{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .top img{width:100%;border-radius:14px;object-fit:cover}
 .tag-row{display:flex;gap:6px;flex-wrap:wrap}
-.tag{font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px}
+.tag{font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:5px}
 .tag-new{background:#e6f4ea;color:#137333}
 .tag-best{background:#fef3c7;color:#92400e}
 .cat-name{font-size:12px;color:#888;text-transform:uppercase}
 .price{font-size:28px;font-weight:700;margin:8px 0 4px}
 .per-piece{color:#666}
 .qty-box{display:flex;align-items:center;gap:12px;margin:16px 0}
-.qty-box button{width:42px;height:42px;font-size:22px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer}
+.qty-box button{width:42px;height:42px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .qty-box span{font-size:18px;font-weight:700}
 .total-box{background:#f7f7f7;padding:14px;border-radius:10px;margin:16px 0}
 .btn{width:100%;display:block;text-align:center;background:#111;color:#fff;padding:14px;border-radius:10px;font-weight:700;border:none;cursor:pointer}
@@ -39,32 +39,38 @@
 <div class="detail-wrap">
   <div class="top">
     <div>
-      {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">
-      {% else %}<img src="{% static 'no-image.png' %}">{% endif %}
+      {% if product.carton_image %}
+        <img src="{{ product.carton_image.url }}" alt="{{ product.name }} - Carton">
+        <div style="display:flex;gap:10px;margin-top:10px">
+          <img src="{{ product.carton_image.url }}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;border:2px solid #111" alt="{{ product.name }} carton">
+          {% if product.image %}<img src="{{ product.image.url }}" style="width:80px;height:80px;object-fit:cover;border-radius:8px" alt="{{ product.name }}">{% endif %}
+        </div>
+      {% elif product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">
+      {% else %}<img src="{% static 'no-image.png' %}" alt="{{ product.name }}">{% endif %}
     </div>
     <div>
       <div class="tag-row">
         {% if product.is_new %}<span class="tag tag-new">NEW</span>{% endif %}
-        {% if product.is_best_seller %}<span class="tag tag-best">★ BEST SELLER</span>{% endif %}
+        {% if product.is_best_seller %}<span class="tag tag-best"><svg width="12" height="12" viewBox="0 0 24 24" fill="#92400e"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> BEST SELLER</span>{% endif %}
       </div>
       <span class="cat-name">{{ product.category.name }}</span>
       <h1 style="margin:4px 0">{{ product.name }}</h1>
       <div>{{ product.pieces_per_carton }} pcs / carton</div>
-      <div class="price">₦{{ product.carton_price|floatformat:0|intcomma }}</div>
-      <div class="per-piece">₦{{ product.price_per_piece|floatformat:0|intcomma }} per piece • {{ product.sold_count }} sold</div>
+      <div class="price"><span data-ngn="{{ product.carton_price|floatformat:0 }}">{{ product.carton_price|floatformat:0|intcomma }}</span></div>
+      <div class="per-piece"><span data-ngn="{{ product.price_per_piece|floatformat:0 }}">{{ product.price_per_piece|floatformat:0|intcomma }}</span> per piece - {{ product.sold_count }} sold</div>
       <p><b>Min Order:</b> {{ product.min_cartons }} carton(s) | <b>Availability:</b> {% if product.stock_cartons > 0 %}In Stock{% else %}Out of Stock{% endif %}</p>
 
       <form method="post" action="/wholesale/{{ product.slug }}/add/">
         {% csrf_token %}
         <div class="qty-box">
-          <button type="button" onclick="changeQty(-1)">−</button>
+          <button type="button" onclick="changeQty(-1)" aria-label="Decrease quantity"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
           <span id="qtyDisplay">{{ product.min_cartons }}</span> carton(s)
-          <button type="button" onclick="changeQty(1)">+</button>
+          <button type="button" onclick="changeQty(1)" aria-label="Increase quantity"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
         </div>
         <input type="hidden" name="cartons" id="qtyInput" value="{{ product.min_cartons }}">
         <div class="total-box">
           Total Pieces: <b><span id="totalPcs">{{ product.pieces_per_carton }}</span> pcs</b><br>
-          Total Price: <b>₦<span id="totalPrice">{{ product.carton_price|floatformat:0|intcomma }}</span></b>
+          Total Price: <b><span id="totalPrice">{{ product.carton_price|floatformat:0|intcomma }}</span></b>
         </div>
         <button type="submit" class="btn">Add to Cart</button>
       </form>
@@ -83,19 +89,14 @@
       {% for p in related_products %}
       <div class="m-card">
         <a href="/wholesale/{{ p.slug }}/">
-          {% if product.carton_image %}
-          <img src="{{ product.carton_image.url }}" alt="{{ product.name }} - Carton">
-          <div style="display:flex;gap:10px;margin-top:10px">
-            <img src="{{ product.carton_image.url }}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;border:2px solid #111">
-            {% if product.image %}<img src="{{ product.image.url }}" style="width:80px;height:80px;object-fit:cover;border-radius:8px">{% endif %}
-          </div>
-        {% elif product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% endif %}
+          {% if p.carton_image %}<img src="{{ p.carton_image.url }}" alt="{{ p.name }} - Carton">
+          {% elif p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% endif %}
         </a>
         <div class="m-card-body">
           <div><a href="/wholesale/{{ p.slug }}/" style="color:#111;text-decoration:none">{{ p.name }}</a></div>
           <div style="font-size:13px;color:#666">{{ p.pieces_per_carton }} pcs / carton</div>
-          <div class="m-price">₦{{ p.carton_price|floatformat:0|intcomma }}</div>
-          <div style="font-size:13px;color:#666">₦{{ p.price_per_piece|floatformat:0|intcomma }} per piece • {{ p.sold_count }} sold</div>
+          <div class="m-price"><span data-ngn="{{ p.carton_price|floatformat:0 }}">{{ p.carton_price|floatformat:0|intcomma }}</span></div>
+          <div style="font-size:13px;color:#666"><span data-ngn="{{ p.price_per_piece|floatformat:0 }}">{{ p.price_per_piece|floatformat:0|intcomma }}</span> per piece - {{ p.sold_count }} sold</div>
         </div>
       </div>
       {% endfor %}
@@ -105,6 +106,9 @@
 </div>
 
 <script>
+/* ===== CURRENCY - REFERENCE FROM BASE.HTML ONLY, NO NEW RATE HERE ===== */
+function WS_fmtMoney(ngn){ if(typeof NC_format === 'function') return NC_format(ngn); return '₦' + Number(ngn||0).toLocaleString(); }
+if(typeof NC_applyCurrency === 'function'){ NC_applyCurrency(); }
 const pcs = {{ product.pieces_per_carton }};
 const price = {{ product.carton_price }};
 const minQ = {{ product.min_cartons }};
@@ -115,8 +119,10 @@ function changeQty(d){
   document.getElementById('qtyDisplay').innerText = qty;
   document.getElementById('qtyInput').value = qty;
   document.getElementById('totalPcs').innerText = qty * pcs;
-  document.getElementById('totalPrice').innerText = (qty * price).toLocaleString();
+  document.getElementById('totalPrice').innerText = WS_fmtMoney(qty * price);
 }
+/* Set initial Total Price via base currency on load */
+document.getElementById('totalPrice').innerText = WS_fmtMoney(qty * price);
 </script>
 <!-- JSON-LD - Google Product Rich Result -->
 <script type="application/ld+json">

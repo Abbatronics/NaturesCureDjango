@@ -3,18 +3,24 @@
 {% block content %}
 <div style="max-width: 440px; margin: 40px auto; padding: 24px; font-family: sans-serif;">
   <div style="background: white; padding: 28px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center;">
-    <h2>Create Account</h2>
-    
-    
+    <div style="width:56px;height:56px;border-radius:50%;background:#E6F7ED;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0A7A42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+    </div>
+    <h2 style="margin:0 0 6px;">Create Account</h2>
+    <p style="margin:0 0 20px;color:#666;font-size:14px;">Join NaturesCure - Natural healing for Nigeria</p>
 
-<a href="{% provider_login_url 'google' %}" class="google-btn">
-  <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
-  Continue with Google
-</a>
+    <a href="{% provider_login_url 'google' %}" class="google-btn" style="display:flex;align-items:center;justify-content:center;gap:9px;">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A11.98 11.98 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42A11.98 11.98 0 0 0 12 0 11.98 11.98 0 0 0 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>
+      Continue with Google
+    </a>
 
-<div class="or-divider"><span>or with email</span></div>
-    <p style="margin: 16px 0; color: #aaa;">--- OR ---</p>
-    <a href="{% url 'send_otp' %}" style="display: block; background: #1a7f4b; color: white; padding: 12px; border-radius: 10px; text-decoration: none; font-weight: bold;">Sign Up With Email OTP</a>
+    <div class="or-divider" style="margin:20px 0;"><span>OR WITH EMAIL</span></div>
+
+    <a href="{% url 'send_otp' %}" style="display: flex; align-items:center; justify-content:center; gap:8px; background: #1a7f4b; color: white; padding: 12px; border-radius: 10px; text-decoration: none; font-weight: bold;">Sign Up With Email OTP
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+
+    <p style="margin:18px 0 0;color:#666;font-size:14px;">Already have an account? <a href="{% url 'account_login' %}" style="color:#0A7A42;font-weight:800;text-decoration:none;">Log In</a></p>
   </div>
 </div>
 {% endblock %}

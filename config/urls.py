@@ -7,6 +7,13 @@ from store import views as store_views
 from django.contrib.sitemaps.views import sitemap
 from store.sitemaps import StaticSitemap, ProductSitemap, WholesaleSitemap
 
+
+from django.contrib import admin
+
+admin.site.site_header = "Natures Cure Administration"
+admin.site.site_title = "Natures Cure Administration"
+admin.site.index_title = "Welcome to Natures Cure Administration"
+
 sitemaps = {
     'static': StaticSitemap,
     'products': ProductSitemap,

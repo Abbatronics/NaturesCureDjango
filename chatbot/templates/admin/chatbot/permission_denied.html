@@ -2,29 +2,38 @@
 {% block content %}
 <style>
 *{color-scheme: light !important;}
-.denied-wrap{padding:20px; max-width:600px; margin:30px auto; background:#fff7ed; border-radius:16px;}
-.denied-card{background:#ffffff !important; padding:36px 28px; border-radius:20px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.10); border:1px solid #e5e7eb; animation:slideUp .5s ease;}
+.denied-wrap{padding:20px; max-width:600px; margin:30px auto; background:#f3f4f6; border-radius:16px;}
+.denied-card{background:#ffffff !important; padding:36px 28px; border-radius:20px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.08); border:1px solid #e5e7eb; animation:slideUp .5s ease;}
 @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-.lock-circle{width:92px;height:92px;background:#fef2f2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:46px;animation:shake 2s infinite;}
-@keyframes shake{0%,100%{transform:rotate(0)}10%,30%{transform:rotate(-6deg)}20%,40%{transform:rotate(6deg)}50%{transform:rotate(0)}}
+.lock-circle{width:92px;height:92px;background:#fef2f2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;}
 .denied-card h2{color:#111827 !important; font-size:26px; margin-bottom:10px;}
 .denied-card p{color:#6b7280 !important; font-size:15px; line-height:1.6;}
-.badge{display:inline-block;background:#fef3c7;color:#92400e;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:800;margin:14px 0;}
-.btn-green{display:inline-block;margin-top:16px;background:#16a34a !important;color:white !important;text-decoration:none;padding:13px 28px;border-radius:12px;font-weight:800;}
-.btn-link{display:block;margin-top:12px;color:#6b7280 !important;text-decoration:none;font-size:14px;}
+.badge{display:inline-flex; align-items:center; gap:7px; background:#fef3c7; color:#92400e !important; padding:7px 14px; border-radius:999px; font-size:12px; font-weight:800; margin:14px 0;}
+.badge *{color:#92400e !important;}
+.btn-green{display:inline-flex; align-items:center; gap:8px; margin-top:16px; background:#16a34a !important; color:white !important; text-decoration:none; padding:13px 28px; border-radius:999px; font-weight:800; font-size:14px;}
+.btn-link{display:block; margin-top:14px; color:#6b7280 !important; text-decoration:none; font-size:14px;}
+.btn-link:hover{color:#16a34a !important;}
 </style>
 
 <div class="denied-wrap">
   <div class="denied-card">
-    <div class="lock-circle">🔒</div>
+    <div class="lock-circle">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
     <h2>Access Denied</h2>
-    <p>Sorry, this page is for <b>Store Manager & Owner</b> only.</p>
-    <p>You are logged in as a team member, so you cannot view Analytics, Revenue & Sales Reports.</p>
-    <div class="badge">🔐 Protected Area - NaturesCure</div>
+    <p>Sorry, this page is for <b style="color:#111827 !important;">Store Manager &amp; Owner</b> only.</p>
+    <p>You are logged in as a team member, so you cannot view Analytics, Revenue &amp; Sales Reports.</p>
+    <div class="badge">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Protected Area - NaturesCure
+    </div>
     <br>
-    <a class="btn-green" href="/admin/">← Go Back to Dashboard</a>
+    <a class="btn-green" href="/admin/">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Go Back to Dashboard
+    </a>
     <a class="btn-link" href="/admin/">Need access? Please contact Abba (Owner)</a>
-    <p style="margin-top:18px; font-size:12px; color:#9ca3af !important;">NaturesCure Pharmaceutical • Secure System</p>
+    <p style="margin-top:18px; font-size:12px; color:#9ca3af !important;">NaturesCure Pharmaceutical &bull; Secure System</p>
   </div>
 </div>
 {% endblock %}

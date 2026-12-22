@@ -1,84 +1,74 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="ax-wrap">
-  <div class="ax-left">
-    <h2 style="margin:0">Cart (<span id="AX_count">0</span>)</h2>
-    <div class="ax-sale"><span>🔥 Sale Ends: <span id="AX_saleEnd">...</span></span><span>›</span></div>
-    <div id="AX_items"></div>
-    <div id="AX_empty" style="display:none;text-align:center;padding:50px;background:#fff;border-radius:10px;border:1px solid #eee">
-      <div style="font-size:50px">🛒</div><h3>Your cart is empty</h3><a href="/store/" style="background:#E00;color:#fff;padding:10px 20px;border-radius:20px;text-decoration:none;display:inline-block;margin-top:10px;font-weight:700">Continue Shopping</a>
+<style>
+.cart-wrap{max-width:1200px;margin:16px auto;padding:0 12px;display:flex;gap:16px;align-items:flex-start}
+.cart-left{flex:1;background:#fff;border:1px solid #eee;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.04);}
+.cart-right{width:340px;background:#fff;border:1px solid #eee;border-radius:14px;padding:18px;position:sticky;top:12px;box-shadow:0 2px 10px rgba(0,0,0,.04);}
+.cart-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #f0f0f0}
+.cart-item img{width:80px;height:80px;object-fit:cover;border-radius:8px}
+.cart-qty{display:flex;gap:8px;align-items:center;margin-top:8px}
+.cart-qty button{width:28px;height:28px;border:1px solid #ddd;background:#fff;border-radius:6px;cursor:pointer;font-weight:800}
+.cart-input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size:14px;background:#fff;margin-bottom:8px}
+.cart-notfound{border:2px solid #E00 !important}
+.cart-err{display:none;color:#E00;font-size:12px;margin:-4px 0 8px}
+.cart-row{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}
+.cart-row.total{border-top:1px solid #eee;font-weight:800;font-size:16px}
+.cart-btn{width:100%;background:#00A651;color:#fff;border:none;padding:13px;border-radius:999px;font-weight:800;font-size:14px;cursor:pointer;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.cart-btn:hover{background:#008a43;}
+.continue-link{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;font-size:13px;color:#111;margin-top:12px;text-decoration:none;font-weight:700;}
+.continue-link:hover{color:#00A651;}
+.section-head{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:15px;}
+.section-icon{width:32px;height:32px;border-radius:8px;background:#dbeafe;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+@media(max-width:820px){.cart-wrap{flex-direction:column}.cart-right{width:100%;position:static}}
+</style>
+
+<div class="cart-wrap">
+  <div class="cart-left">
+    <h2 style="margin:0 0 12px">My Cart (<span id="CT_count">0</span>)</h2>
+    <div id="CT_items"></div>
+    <p id="CT_empty" style="display:none;color:#888">Your cart is empty. <a href="/store/" style="color:#00A651;font-weight:800;display:inline-flex;align-items:center;gap:5px;text-decoration:none;">Continue shopping
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00A651" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a></p>
+
+    <div style="margin-top:18px;border-top:1px solid #eee;padding-top:14px">
+      <h3 class="section-head"><span class="section-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>Delivery Location</h3>
+      <input id="CT_state" class="cart-input" list="CT_stateList" placeholder="-- Type State --" autocomplete="off" oninput="CT_onStateInput()" onchange="CT_onStateChange()">
+      <datalist id="CT_stateList"></datalist>
+      <div id="CT_stateError" class="cart-err">Sorry, Not Found. Please choose from the list</div>
+      <input id="CT_lga" class="cart-input" list="CT_lgaList" placeholder="-- Type Area / LGA --" autocomplete="off" oninput="CT_onLGAInput()" onchange="CT_calc()">
+      <datalist id="CT_lgaList"></datalist>
+      <div id="CT_lgaError" class="cart-err">Sorry, Not Found. Please choose from the list</div>
+      <p style="font-size:12px;color:#666;margin:0">Delivery: <span id="CT_deliveryDate">Select state to see delivery date</span></p>
     </div>
   </div>
-  <div class="ax-right">
-    <h3 style="margin:0 0 12px">Summary</h3>
-    <div class="ax-row"><span>Items total</span><span>₦<span id="AX_itemsTotal">0</span></span></div>
-    <div class="ax-row"><span>Items discount</span><span style="color:#E00">- ₦<span id="AX_discount">0</span></span></div>
-    <div class="ax-row"><span>Subtotal</span><b>₦<span id="AX_sub">0</span></b></div>
 
-    <!-- ===== DELIVERY - FETCHED FROM PRODUCT PAGE, NO NEED TO SELECT AGAIN ===== -->
-    <div style="background:#F8F9FA;border:1px solid #eee;border-radius:8px;padding:10px 12px;margin:8px 0">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:13px"><b>Delivery to:</b> <span id="AX_stateLabel">Kano</span> - <span id="AX_lgaLabel">Kano Municipal</span></span>
-        <span onclick="AX_toggleChange()" id="AX_changeBtn" style="color:#0A7A42;font-weight:800;font-size:12px;cursor:pointer">Change ›</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px"><span>Shipping</span><span>₦<span id="AX_ship">0</span></span></div>
-      <div id="AX_shipNote" style="font-size:12px;color:#666;margin-top:4px"></div>
-      <!-- Hidden - only shows if user clicks Change -->
-      <div id="AX_changeBox" style="display:none;margin-top:8px">
-        <select id="AX_state" onchange="AX_onStateChange()" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:6px;margin:4px 0"></select>
-        <select id="AX_lga" onchange="AX_calcTotals()" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:6px;margin:4px 0"></select>
-        <button onclick="AX_toggleChange()" style="width:100%;background:#111;color:#fff;border:none;padding:9px;border-radius:6px;font-weight:700;cursor:pointer;margin-top:4px">Done</button>
-      </div>
-    </div>
-
-    <div style="font-size:12px;color:#666">Delivery: <span id="AX_date">...</span></div>
-    <div class="ax-row"><span>Extra discounts</span><span>- ₦<span id="AX_extra">0</span></span></div>
-    <div style="margin:12px 0 4px">
-      <div style="font-size:13px;font-weight:700;margin-bottom:6px">🎟️ Have a coupon code?</div>
-      <div style="display:flex;gap:6px">
-        <input id="AX_couponInput" placeholder="Enter coupon, e.g. CURE10" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px;text-transform:uppercase;min-width:0">
-        <button onclick="AX_applyCoupon()" style="background:#0A7A42;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:800;cursor:pointer">Apply</button>
-      </div>
-      <div id="AX_couponMsg" style="font-size:12px;margin-top:6px"></div>
-      <div id="AX_couponApplied" style="display:none;font-size:13px;background:#F0FFF4;border:1px solid #C8F0D6;padding:8px 10px;border-radius:8px;margin-top:6px">
-        ✅ Coupon <b id="AX_couponCodeLabel"></b> applied — You save ₦<span id="AX_couponSave">0</span>
-        <span onclick="AX_removeCoupon()" style="float:right;color:#E00;cursor:pointer;font-weight:800">✕ Remove</span>
-      </div>
-    </div>
-    <div class="ax-row" id="AX_couponRow" style="display:none"><span>Coupon discount (<span id="AX_couponRowCode"></span>)</span><span style="color:#0A7A42">- ₦<span id="AX_couponDiscount">0</span></span></div>
-    <div class="ax-row total"><span>Estimated total</span><span>₦<span id="AX_total">0</span></span></div>
-    <button class="ax-checkout" onclick="AX_checkout()">Checkout (<span id="AX_checkoutCount">0</span>)</button>
-    <p onclick="AX_clear()" style="text-align:center;color:#888;font-size:12px;cursor:pointer;margin-top:12px">Clear Cart</p>
-  </div>
-</div>
-
-<div class="love-wrap">
-  <h3 style="margin:0">More to love</h3>
-  <div class="love-grid">
-    {% for p in more_to_love %}
-    <a href="/store/product/{{ p.slug }}/" class="love-card" onclick="if(event.target.closest('.love-btn')){event.preventDefault();return false;}">
-      <img src="{% if p.image %}{{ p.image.url }}{% else %}/static/no-image.png{% endif %}">
-      <div class="lp">
-        <h4>{{ p.name }}</h4>
-        <div><span class="love-price">₦{{ p.price|floatformat:0 }}</span>
-          {% if p.old_price %}<s>₦{{ p.old_price|floatformat:0 }}</s>{% endif %}
-          <button type="button" class="love-btn" onclick="event.preventDefault(); event.stopPropagation(); LOVE_add('{{ p.slug }}'); return false;">🛒</button>
-        </div>
-        {% if p.review_count > 0 %}
-        <div style="font-size:11px;color:#666;margin-top:3px"><span style="color:#F68B1E">{{ p.stars_display }}</span> {{ p.avg_rating }} | {{ p.review_count }} review{% if p.review_count != 1 %}s{% endif %}</div>
-        {% else %}
-        <div style="font-size:11px;color:#999;margin-top:3px">☆☆☆☆☆ No reviews yet</div>
-        {% endif %}
-      </div>
+  <div class="cart-right">
+    <h3 style="margin:0 0 10px">Order Summary</h3>
+    <div class="cart-row"><span>Items total</span><span id="CT_itemsTotal">0</span></div>
+    <div class="cart-row"><span>Discount</span><span style="color:#E00">- <span id="CT_discount">0</span></span></div>
+    <div class="cart-row"><span>Subtotal</span><b id="CT_sub">0</b></div>
+    <div class="cart-row"><span>Shipping (<span id="CT_stateLabel">Kano</span>)</span><span id="CT_ship">0</span></div>
+    <div class="cart-row"><span>Extra discounts (1%)</span><span>- <span id="CT_extra">0</span></span></div>
+    <div id="CT_freeMsg" style="font-size:12px;color:#0A7A42;margin:6px 0;display:flex;align-items:center;gap:6px;"></div>
+    <div class="cart-row total"><span>Total</span><span id="CT_total">0</span></div>
+    <button class="cart-btn" onclick="CT_goCheckout()">Proceed to Checkout
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+    <a href="/store/" class="continue-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Continue Shopping
     </a>
-    {% endfor %}
   </div>
 </div>
-<div id="AX_toast"></div>
+<div id="CT_toast" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:999px;font-size:13px;z-index:999"></div>
 
 <script>
-/* ===== SHIPPING: SAME PRICES AS PRODUCT PAGE ===== */
+/* ===== CURRENCY - REFERENCE FROM BASE.HTML ONLY, NO NEW RATE HERE ===== */
+function CT_fmtMoney(ngn){ if(typeof NC_format === 'function') return NC_format(ngn); return '₦' + Number(ngn||0).toLocaleString(); }
+function CT_getCookie(name){ var v=document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)'); return v?v.pop():''; }
+function CT_toast(m){ var t=document.getElementById('CT_toast'); t.innerText=m; t.style.display='block'; setTimeout(function(){t.style.display='none'},2500); }
+/* ===== SHIPPING MASTER - AX_NG - SAME AS PRODUCT + CHECKOUT ===== */
 var AX_NG = {
 "Kano":{base:2000,lgas:["Ajingi:2","Albasu:2","Bagwai:2","Bebeji:2","Bichi:2","Bunkure:2","Dala:0","Dambatta:2","Dawakin Kudu:1","Dawakin Tofa:1","Doguwa:2","Fagge:0","Gabasawa:2","Garko:2","Garun Mallam:1","Gaya:2","Gezawa:1","Gwale:0","Gwarzo:2","Kabo:2","Kano Municipal:0","Karaye:2","Kibiya:2","Kiru:2","Kumbotso:1","Kunchi:2","Kura:1","Madobi:1","Makoda:2","Minjibir:1","Nasarawa:0","Rano:2","Rimin Gado:1","Rogo:2","Shanono:2","Sumaila:2","Takai:2","Tarauni:0","Tofa:1","Tsanyawa:2","Tudun Wada:2","Ungogo:1","Warawa:2","Wudil:2"]},
 "Jigawa":{base:3000,lgas:["Auyo:2","Babura:1","Biriniwa:2","Birnin Kudu:0","Buji:1","Dutse:0","Gagarawa:2","Garki:1","Gumel:0","Guri:2","Gwaram:1","Gwiwa:2","Hadejia:0","Jahun:1","Kafin Hausa:1","Kaugama:2","Kazaure:0","Kiri Kasama:2","Kiyawa:1","Maigatari:2","Malam Madori:2","Miga:1","Ringim:1","Roni:2","Sule Tankarkar:2","Taura:1","Yankwashi:2"]},
@@ -118,231 +108,128 @@ var AX_NG = {
 "Akwa Ibom":{base:5000,lgas:["Abak:1","Eastern Obolo:2","Eket:0","Esit Eket:1","Essien Udim:1","Etim Ekpo:2","Etinan:1","Ibeno:2","Ibesikpo Asutan:1","Ibiono-Ibom:1","Ika:2","Ikono:1","Ikot Abasi:0","Ikot Ekpene:0","Ini:2","Itu:1","Mbo:2","Mkpat-Enin:1","Nsit Atai:1","Nsit Ibom:1","Nsit Ubium:1","Obot Akara:2","Okobo:1","Onna:1","Oron:0","Oruk Anam:1","Udung-Uko:2","Ukanafun:1","Uruan:1","Urue-Offong/Oruko:2","Uyo:0"]},
 "Bayelsa":{base:5000,lgas:["Brass:2","Ekeremor:2","Kolokuma/Opokuma:1","Nembe:1","Ogbia:1","Sagbama:1","Southern Ijaw:2","Yenagoa:0"]}
 };
-var AX_DAYS = {"Kano":[1,2],"Jigawa":[2,3],"Katsina":[2,3],"Kaduna":[2,3],"Bauchi":[2,4],"Sokoto":[3,5],"Zamfara":[3,5],"Kebbi":[3,5],"Borno":[3,6],"Yobe":[3,6],"Gombe":[3,5],"Adamawa":[3,6],"Taraba":[3,6],"Plateau":[3,5],"Nasarawa":[3,5],"Niger":[3,5],"FCT - Abuja":[3,5],"Kwara":[3,5],"Kogi":[3,5],"Benue":[3,6],"Lagos":[3,5],"Oyo":[3,5],"Ogun":[3,5],"Osun":[3,5],"Ondo":[3,6],"Ekiti":[3,5],"Enugu":[4,6],"Anambra":[4,6],"Imo":[4,6],"Abia":[4,6],"Ebonyi":[4,6],"Delta":[3,5],"Edo":[3,5],"Rivers":[3,6],"Cross River":[4,7],"Akwa Ibom":[4,7],"Bayelsa":[4,7]};
-var AX_FREE_LIMIT = 50000;
-var AX_CART = [];
-var AX_coupon = null;
-/* ===== SHIPPING ONLY - FROM PRODUCT PAGE, CART IS DB ONLY ===== */
-function AX_getSaved(){
-  var s="Kano", l="Kano Municipal", t=0;
+var CT_DAYS = {"Kano":[1,2],"Jigawa":[2,3],"Katsina":[2,3],"Kaduna":[2,3],"Bauchi":[2,4],"Sokoto":[3,5],"Zamfara":[3,5],"Kebbi":[3,5],"Borno":[3,6],"Yobe":[3,6],"Gombe":[3,5],"Adamawa":[3,6],"Taraba":[3,6],"Plateau":[3,5],"Nasarawa":[3,5],"Niger":[3,5],"FCT - Abuja":[3,5],"Kwara":[3,5],"Kogi":[3,5],"Benue":[3,6],"Lagos":[3,5],"Oyo":[3,5],"Ogun":[3,5],"Osun":[3,5],"Ondo":[3,6],"Ekiti":[3,5],"Enugu":[4,6],"Anambra":[4,6],"Imo":[4,6],"Abia":[4,6],"Ebonyi":[4,6],"Delta":[3,5],"Edo":[3,5],"Rivers":[3,6],"Cross River":[4,7],"Akwa Ibom":[4,7],"Bayelsa":[4,7]};
+var CT_CART = [];
+var CT_FREE_LIMIT = 50000;
+var CT_CURRENT_SHIP = 2000;
+var CT_CURRENT_TIER = 0;
+var CT_CURRENT_LGA = "";
+function CT_showErr(inputId, errId, show){
+  var inp=document.getElementById(inputId); var err=document.getElementById(errId);
+  if(inp) inp.classList.toggle('cart-notfound', !!show);
+  if(err) err.style.display = show ? 'block' : 'none';
+  return !show;
+}
+function CT_fmtDate(d){ var m=["Jan.","Feb.","Mar.","Apr.","May","Jun.","Jul.","Aug.","Sep.","Oct.","Nov.","Dec."]; return m[d.getMonth()]+" "+d.getDate(); }
+function CT_getSaved(){
   try{
-    var ls=localStorage.getItem('PD_ship_state'); if(ls && AX_NG[ls]) s=ls;
-    var ll=localStorage.getItem('PD_ship_lga'); if(ll) l=ll;
-    var tt=localStorage.getItem('PD_ship_tier'); if(tt!==null) t=Number(tt)||0;
+    var s=localStorage.getItem('PD_ship_state'); if(s && AX_NG[s]) return {state:s, lga:localStorage.getItem('PD_ship_lga')||"", tier:Number(localStorage.getItem('PD_ship_tier')||0)};
   }catch(e){}
-  return {state:s, lga:l, tier:t};
+  return {state:"Kano", lga:"Kano Municipal", tier:0};
 }
-var AX_saved = AX_getSaved();
-var AX_shipState = AX_saved.state;
-var AX_shipLGA = AX_saved.lga;
-var AX_shipTier = AX_saved.tier;
-var AX_shipCost = 2000;
-function AX_toast(m){ var t=document.getElementById('AX_toast'); t.innerText='✓ '+m; t.style.display='block'; setTimeout(function(){ t.style.display='none'; },2000); }
-function AX_fmt(d){ var m=["Jan.","Feb.","Mar.","Apr.","May","Jun.","Jul.","Aug.","Sep.","Oct.","Nov.","Dec."]; return m[d.getMonth()]+" "+d.getDate(); }
-(function(){ var d=new Date(); d.setDate(d.getDate()+3); document.getElementById('AX_saleEnd').innerText = AX_fmt(d) + ', 08:59 (GMT+1)'; })();
-function getCookie(name){ var v=document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)'); return v?v.pop():''; }
-function AX_totalQty(){ return AX_CART.reduce(function(a,i){ return a + (Number(i.qty)||0); }, 0); }
-function AX_escape(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function AX_qtyExtra(qty){ if(qty>=21) return 2000; if(qty>=6) return 1000; return 0; }
-function AX_calcShip(sub){
-  if(!sub || sub<=0) return 0;
-  if(sub>=AX_FREE_LIMIT) return 0;
-  var st=AX_NG[AX_shipState]; if(!st) return 5000;
-  return st.base + (AX_shipTier*1000) + AX_qtyExtra(AX_totalQty());
+function CT_initStates(){
+  var list=document.getElementById('CT_stateList'); if(!list) return;
+  list.innerHTML="";
+  Object.keys(AX_NG).forEach(function(st){ var o=document.createElement('option'); o.value=st; list.appendChild(o); });
+  var saved=CT_getSaved();
+  document.getElementById('CT_state').value=saved.state;
+  CT_onStateChange(true);
 }
-function AX_toggleChange(){
-  var box=document.getElementById('AX_changeBox'); var btn=document.getElementById('AX_changeBtn');
-  if(!box) return;
-  var show = box.style.display==='none';
-  box.style.display = show ? 'block' : 'none';
-  if(btn) btn.innerText = show ? 'Hide ✕' : 'Change ›';
-  if(show) AX_fillStatesForChange();
+function CT_onStateInput(){
+  var state=document.getElementById('CT_state').value.trim();
+  if(!state){ CT_showErr('CT_state','CT_stateError',false); return; }
+  var ok=!!AX_NG[state];
+  CT_showErr('CT_state','CT_stateError', !ok);
+  if(ok) CT_onStateChange(false);
 }
-function AX_fillStatesForChange(){
-  var sel=document.getElementById('AX_state'); if(!sel) return;
-  sel.innerHTML="";
-  Object.keys(AX_NG).forEach(function(s){ var o=document.createElement('option'); o.value=s; o.text=s; if(s===AX_shipState) o.selected=true; sel.appendChild(o); });
-  AX_fillLGAsForChange();
+function CT_onLGAInput(){
+  var state=document.getElementById('CT_state').value.trim();
+  var lga=document.getElementById('CT_lga').value.trim();
+  if(!lga){ CT_showErr('CT_lga','CT_lgaError',false); return; }
+  var names = AX_NG[state] ? AX_NG[state].lgas.map(function(x){ return x.split(':')[0]; }) : [];
+  var ok = names.indexOf(lga) !== -1;
+  CT_showErr('CT_lga','CT_lgaError', !ok);
+  if(ok) CT_calc();
 }
-function AX_fillLGAsForChange(){
-  var sel=document.getElementById('AX_lga'); if(!sel) return;
-  var st=AX_NG[AX_shipState]; sel.innerHTML="";
-  if(!st) return;
-  st.lgas.forEach(function(item){
-    var p=item.split(':'); var name=p[0]; var tier=Number(p[1]||0);
-    var o=document.createElement('option'); o.value=name; o.setAttribute('data-tier',tier); o.text=name+(tier===0?" - Near":tier===1?" - Middle":" - Far");
-    if(name===AX_shipLGA) o.selected=true;
-    sel.appendChild(o);
+function CT_onStateChange(fromInit){
+  var state=document.getElementById('CT_state').value.trim();
+  var list=document.getElementById('CT_lgaList');
+  var lgaInput=document.getElementById('CT_lga');
+  if(!state || !AX_NG[state]){ if(state) CT_showErr('CT_state','CT_stateError',true); CT_calc(); return; }
+  CT_showErr('CT_state','CT_stateError',false);
+  var saved=CT_getSaved();
+  var wantLGA = (fromInit && saved.state===state) ? saved.lga : "";
+  var wantTier=0;
+  list.innerHTML="";
+  AX_NG[state].lgas.forEach(function(item){
+    var p=item.split(':'); var o=document.createElement('option'); o.value=p[0]; o.setAttribute('data-tier',p[1]||0); o.setAttribute('label', p[0]+(p[1]==="0"?" - Near":p[1]==="1"?" - Middle":" - Far")); list.appendChild(o);
+    if(p[0]===wantLGA) wantTier=Number(p[1]||0);
   });
+  if(!wantLGA && AX_NG[state].lgas.length){ var f=AX_NG[state].lgas[0].split(':'); wantLGA=f[0]; wantTier=Number(f[1]||0); }
+  lgaInput.value=wantLGA;
+  CT_showErr('CT_lga','CT_lgaError',false);
+  CT_CURRENT_LGA=wantLGA; CT_CURRENT_TIER=wantTier; CT_CURRENT_SHIP=AX_NG[state].base + (wantTier*1000);
+  var delEl=document.getElementById('CT_deliveryDate');
+  if(delEl){ var days=CT_DAYS[state]||[4,7]; var d1=new Date(); d1.setDate(d1.getDate()+days[0]); var d2=new Date(); d2.setDate(d2.getDate()+days[1]); delEl.innerText=CT_fmtDate(d1)+" - "+CT_fmtDate(d2); }
+  try{ localStorage.setItem('PD_ship_state',state); localStorage.setItem('PD_ship_lga',wantLGA); localStorage.setItem('PD_ship_tier',String(wantTier)); }catch(e){}
+  CT_calc();
 }
-function AX_onStateChange(){
-  var sel=document.getElementById('AX_state'); if(!sel) return;
-  AX_shipState=sel.value; AX_fillLGAsForChange();
-  var lgaSel=document.getElementById('AX_lga'); if(lgaSel){ AX_shipLGA=lgaSel.value; AX_shipTier=Number(lgaSel.options[lgaSel.selectedIndex].getAttribute('data-tier')||0); }
-  try{ localStorage.setItem('PD_ship_state',AX_shipState); localStorage.setItem('PD_ship_lga',AX_shipLGA); localStorage.setItem('PD_ship_tier',String(AX_shipTier)); }catch(e){}
-  AX_calcTotals();
-}
-function AX_load(){
-  fetch('/store/api/get-cart/')
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      AX_CART = d.cart || [];
-      AX_CART = AX_CART.filter(function(it){ return Number(it.qty||0) > 0; });
-      if(AX_CART.length && AX_CART[0].state && AX_NG[AX_CART[0].state]){
-        AX_shipState=AX_CART[0].state;
-        if(AX_CART[0].lga) AX_shipLGA=AX_CART[0].lga;
-        var found=null; AX_NG[AX_shipState].lgas.forEach(function(it){ var p=it.split(':'); if(p[0]===AX_shipLGA) found=Number(p[1]||0); });
-        if(found!==null) AX_shipTier=found;
-      }
-      AX_update();
-    })
-    .catch(function(){ AX_update(); });
-}
-function AX_calcTotals(){
-  var lgaSel=document.getElementById('AX_lga');
-  if(lgaSel && lgaSel.value && document.getElementById('AX_changeBox').style.display!=='none'){ AX_shipLGA=lgaSel.value; AX_shipTier=Number(lgaSel.options[lgaSel.selectedIndex].getAttribute('data-tier')||0); }
-  document.getElementById('AX_stateLabel').innerText=AX_shipState;
-  var lg=document.getElementById('AX_lgaLabel'); if(lg) lg.innerText=AX_shipLGA;
-  var itemsTotal=0, discount=0, sub=0;
-  AX_CART.forEach(function(it){
-    var pr=Number(String(it.price||0).replace(/,/g,''))||0;
-    var bs=Number(String(it.basePrice||it.price||0).replace(/,/g,''))||pr;
-    var q=Math.max(1, Number(it.qty||1));
-    itemsTotal+=bs*q; discount+=(bs-pr)*q; sub+=pr*q;
+function CT_calc(){
+  var cart=CT_CART;
+  var state=document.getElementById('CT_state').value.trim();
+  var lgaEl=document.getElementById('CT_lga');
+  var lgaVal = lgaEl ? lgaEl.value.trim() : "";
+  var tier=CT_CURRENT_TIER;
+  if(state && AX_NG[state] && lgaVal){
+    var found=null; AX_NG[state].lgas.forEach(function(it){ var p=it.split(':'); if(p[0]===lgaVal) found=Number(p[1]||0); });
+    if(found!==null){ tier=found; CT_CURRENT_TIER=found; CT_CURRENT_LGA=lgaVal; CT_CURRENT_SHIP=AX_NG[state].base + (found*1000); CT_showErr('CT_lga','CT_lgaError',false); }
+    else { CT_showErr('CT_lga','CT_lgaError',true); }
+  }
+  var itemsTotal=0, discount=0, sub=0, qtyTotal=0; var html='';
+  cart.forEach(function(it){
+    var pr=Number(String(it.price||0).replace(/,/g,''))||0; var bs=Number(String(it.basePrice||it.price||0).replace(/,/g,''))||pr; var q=Number(it.qty||1);
+    itemsTotal+=bs*q; discount+=(bs-pr)*q; sub+=pr*q; qtyTotal+=q;
+    html+='<div class="cart-item"><img src="'+(it.image||'')+'"><div style="flex:1"><div style="font-weight:700;font-size:14px">'+(it.name||'Product')+'</div><div style="font-size:12px;color:#666">'+CT_fmtMoney(pr)+' each</div><div class="cart-qty"><button onclick="CT_changeQty(\''+(it.slug||it.id||'')+'\',-1)">-</button><b>'+q+'</b><button onclick="CT_changeQty(\''+(it.slug||it.id||'')+'\',1)">+</button><button onclick="CT_remove(\''+(it.slug||it.id||'')+'\')" style="background:none;border:none;color:#E00;font-size:12px;cursor:pointer;width:auto;height:auto">Remove</button></div></div><b>'+CT_fmtMoney(pr*q)+'</b></div>';
   });
+  document.getElementById('CT_items').innerHTML=html;
+  document.getElementById('CT_empty').style.display = cart.length ? 'none' : 'block';
+  document.getElementById('CT_count').innerText=cart.length;
   var extra=Math.round(sub*0.01);
-  var ship=AX_calcShip(sub);
-  AX_shipCost=ship;
-  var couponDiscount=0;
-  if(AX_coupon && AX_coupon.discount) couponDiscount=Number(AX_coupon.discount)||0;
-  if(couponDiscount>sub) couponDiscount=sub;
-  var total=sub+ship-extra-couponDiscount; if(total<0) total=0;
-  var days=AX_DAYS[AX_shipState]||[4,7]; var d1=new Date(); d1.setDate(d1.getDate()+days[0]); var d2=new Date(); d2.setDate(d2.getDate()+days[1]);
-  document.getElementById('AX_checkoutCount').innerText=AX_totalQty();
-  document.getElementById('AX_itemsTotal').innerText=itemsTotal.toLocaleString();
-  document.getElementById('AX_discount').innerText=discount.toLocaleString();
-  document.getElementById('AX_sub').innerText=sub.toLocaleString();
-  document.getElementById('AX_ship').innerText=ship.toLocaleString();
-  document.getElementById('AX_extra').innerText=extra.toLocaleString();
-  document.getElementById('AX_total').innerText=total.toLocaleString();
-  document.getElementById('AX_date').innerText=AX_fmt(d1)+' - '+AX_fmt(d2);
-  var note=document.getElementById('AX_shipNote');
-  if(note){
-    if(sub>=AX_FREE_LIMIT) note.innerText="FREE shipping - order over ₦50,000";
-    else if(sub>0) note.innerText=AX_shipState+" - "+AX_shipLGA+(AX_shipTier===0?" - Near":AX_shipTier===1?" - Middle":" - Far")+(AX_qtyExtra(AX_totalQty())>0?" + ₦"+AX_qtyExtra(AX_totalQty()).toLocaleString()+" bulk qty":"")+" • Total qty: "+AX_totalQty()+" • From product page";
-    else note.innerText="";
-  }
-  var cRow=document.getElementById('AX_couponRow'); var cApplied=document.getElementById('AX_couponApplied');
-  if(AX_coupon && couponDiscount>0){
-    if(cRow) cRow.style.display='flex';
-    document.getElementById('AX_couponDiscount').innerText=couponDiscount.toLocaleString();
-    document.getElementById('AX_couponRowCode').innerText=AX_coupon.code;
-    if(cApplied) cApplied.style.display='block';
-    document.getElementById('AX_couponCodeLabel').innerText=AX_coupon.code;
-    document.getElementById('AX_couponSave').innerText=couponDiscount.toLocaleString();
-  } else { if(cRow) cRow.style.display='none'; if(cApplied) cApplied.style.display='none'; }
+  var qtyExtra = qtyTotal>=21?2000:qtyTotal>=6?1000:0;
+  var base = (AX_NG[state] && AX_NG[state].base) ? AX_NG[state].base : 5000;
+  var ship=(sub>=CT_FREE_LIMIT)?0:(sub>0?(base + (tier*1000) + qtyExtra):0);
+  if(!state || !AX_NG[state]) ship=0;
+  var total=sub+ship-extra; if(total<0) total=0;
+  document.getElementById('CT_itemsTotal').innerText=CT_fmtMoney(itemsTotal);
+  document.getElementById('CT_discount').innerText=CT_fmtMoney(discount);
+  document.getElementById('CT_sub').innerText=CT_fmtMoney(sub);
+  document.getElementById('CT_ship').innerText=CT_fmtMoney(ship);
+  document.getElementById('CT_extra').innerText=CT_fmtMoney(extra);
+  document.getElementById('CT_total').innerText=CT_fmtMoney(total);
+  document.getElementById('CT_stateLabel').innerText=state + (lgaVal ? " - "+lgaVal : "");
+  var fm=document.getElementById('CT_freeMsg'); if(sub>=CT_FREE_LIMIT) fm.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0A7A42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="8 12.5 11 15.5 16 9.5"/></svg><span>You have unlocked FREE shipping! (Over '+CT_fmtMoney(CT_FREE_LIMIT)+')</span>'; else if(sub>0) fm.innerHTML='<span>Add '+CT_fmtMoney(CT_FREE_LIMIT-sub)+' more for FREE shipping</span>'; else fm.innerHTML='';
+  try{ if(state && AX_NG[state]){ localStorage.setItem('PD_ship_state',state); if(lgaVal){ localStorage.setItem('PD_ship_lga',lgaVal); localStorage.setItem('PD_ship_tier',String(tier)); } } }catch(e){}
+  return {sub:sub, ship:ship, total:total, state:state, lga:lgaVal};
 }
-function AX_update(){
-  var box=document.getElementById('AX_items'); var empty=document.getElementById('AX_empty');
-  if(!AX_CART.length){ box.innerHTML=''; empty.style.display='block'; }
-  else{
-    empty.style.display='none'; var html='';
-    AX_CART.forEach(function(it,i){
-      var price=Number(String(it.price||0).replace(/,/g,''))||0;
-      var base=Number(String(it.basePrice||it.price||0).replace(/,/g,''))||price;
-      var qty=Math.max(1, Number(it.qty||1));
-      var isWholesale = it.is_wholesale === true;
-      var badgeHtml = '';
-      var variant = '';
-      var priceLabel = '';
-      var qtyLabel = '';
-      if(isWholesale){
-        var ppc = Number(it.pieces_per_carton||0);
-        var totalPcs = Number(it.total_pieces||0) || (qty * ppc);
-        badgeHtml = '<div style="display:inline-block;background:#0A7A42;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:12px;margin-bottom:4px">WHOLESALE • CARTONS</div><br>';
-        variant = qty + ' Carton(s) • ' + ppc + ' pcs / carton = ' + totalPcs + ' pieces total';
-        priceLabel = '₦'+price.toLocaleString()+' / carton';
-        qtyLabel = 'cartons';
-      } else {
-        variant=[it.form,it.flavor,it.strength,it.pack].filter(function(x){ return x && x!='None' && x!=''; }).join(' / ')||'Default';
-        priceLabel = '₦'+price.toLocaleString();
-        qtyLabel = 'pieces';
-      }
-      var rc = Number(it.review_count||0);
-      var stars = it.stars_display || '☆☆☆☆☆';
-      var ratingHtml = '';
-      if(isWholesale){
-        ratingHtml = '<div style="font-size:12px;color:#0A7A42;margin-top:4px;font-weight:700">Min order: '+(it.min_cartons||1)+' carton(s) • Stock in cartons</div>';
-      } else if(rc > 0){
-        ratingHtml = '<div style="font-size:12px;margin-top:4px"><span style="color:#F68B1E">'+stars+'</span> <b>'+(it.avg_rating||0)+'</b> <span style="color:#888">('+rc+' review'+(rc!=1?'s':'')+')</span></div>';
-      } else {
-        ratingHtml = '<div style="font-size:12px;color:#999;margin-top:4px">☆☆☆☆☆ No reviews yet — <a href="/store/product/'+AX_escape(it.slug)+'/" style="color:#0A7A42;font-weight:700;text-decoration:none">Be first to review</a></div>';
-      }
-      html+='<div class="ax-item">'
-        +'<img src="'+(it.image||'/static/no-image.png')+'" onerror="this.src=\'/static/no-image.png\'">'
-        +'<div style="flex:1"><h4>'+AX_escape(it.name||'Product')+'</h4>'
-        + badgeHtml
-        +'<span class="ax-variant">'+AX_escape(variant)+' ›</span>'
-        +'<div class="ax-price">'+priceLabel+' <s>₦'+base.toLocaleString()+'</s></div>'
-        + ratingHtml
-        +'<div style="font-size:11px;color:#999;margin-top:3px">Shop: Nature\'s Cure Store</div></div>'
-        +'<div style="text-align:right"><div class="ax-qty"><button onclick="AX_qty('+i+',-1)">-</button><b>'+qty+'</b><button onclick="AX_qty('+i+',1)">+</button></div><div style="font-size:11px;color:#666;margin-top:4px">'+qtyLabel+'</div><div class="ax-actions"><span>♡</span><span onclick="AX_remove('+i+')">🗑️</span></div></div>'
-        +'</div>';
-    });
-    box.innerHTML=html;
-  }
-  var totalQty = AX_totalQty();
-  document.getElementById('AX_count').innerText=totalQty;
-  document.querySelectorAll('#cart-count, .cart-count, #cartCount').forEach(function(b){ b.innerText=totalQty; });
-  AX_calcTotals();
+function CT_changeQty(slug, delta){
+  fetch('/store/api/update-cart/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':CT_getCookie('csrftoken')}, body: JSON.stringify({slug:slug, delta:delta})}).then(function(r){return r.json();}).then(function(d){ CT_load(); }).catch(function(){ CT_toast('Try again'); });
 }
-function AX_qty(i,n){
-  var it=AX_CART[i]; if(!it) return;
-  var newQty = Number(it.qty||1) + n;
-  if(it.is_wholesale){
-    var minC = Number(it.min_cartons||1);
-    if(newQty < minC){ AX_toast('Minimum order is '+minC+' carton(s)'); return; }
-  }
-  if(newQty < 1){ AX_remove(i); return; }
-  fetch('/store/api/cart/update/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({index:i, qty:newQty, slug:it.slug, product_id:it.product_id||it.id, product:it.slug, is_wholesale: it.is_wholesale||false})})
-    .then(function(r){ return r.json(); }).then(function(d){ AX_CART=(d.cart||AX_CART).filter(function(x){ return Number(x.qty||0)>0; }); AX_update(); });
+function CT_remove(slug){
+  fetch('/store/api/remove-cart/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':CT_getCookie('csrftoken')}, body: JSON.stringify({slug:slug})}).then(function(r){return r.json();}).then(function(d){ CT_load(); }).catch(function(){ CT_toast('Try again'); });
 }
-function AX_remove(i){
-  var it=AX_CART[i];
-  fetch('/store/api/cart/remove/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({index:i, slug:it?it.slug:null, product_id:it?(it.product_id||it.id):null, is_wholesale: it?it.is_wholesale||false:false})})
-    .then(function(r){ return r.json(); }).then(function(d){ AX_CART=(d.cart||[]).filter(function(x){ return Number(x.qty||0)>0; }); AX_update(); AX_toast('Item removed'); });
+function CT_goCheckout(){
+  var state=document.getElementById('CT_state').value.trim();
+  var lga=document.getElementById('CT_lga').value.trim();
+  if(!state || !AX_NG[state]){ CT_showErr('CT_state','CT_stateError',true); CT_toast('Sorry, Not Found. Please choose from the list'); return; }
+  if(!lga){ CT_showErr('CT_lga','CT_lgaError',true); CT_toast('Sorry, Not Found. Please choose from the list'); return; }
+  var names=AX_NG[state].lgas.map(function(x){ return x.split(':')[0]; });
+  if(names.indexOf(lga)===-1){ CT_showErr('CT_lga','CT_lgaError',true); CT_toast('Sorry, Not Found. Please choose from the list'); return; }
+  window.location.href='/store/checkout/';
 }
-function AX_clear(){
-  fetch('/store/api/cart/clear/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({})})
-    .then(function(){ AX_CART=[]; AX_update(); AX_toast('Cart cleared'); });
+function CT_load(){
+  fetch('/store/api/get-cart/', {credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){ CT_CART=d.cart||[]; CT_calc(); }).catch(function(){ CT_CART=[]; CT_calc(); });
 }
-function AX_applyCoupon(){
-  var code=document.getElementById('AX_couponInput').value.trim().toUpperCase();
-  if(!code){ document.getElementById('AX_couponMsg').innerHTML='<span style="color:#E00">Please enter a coupon code first</span>'; return; }
-  var sub=0; AX_CART.forEach(function(it){ sub+=Number(String(it.price||0).replace(/,/g,''))*Number(it.qty||1); });
-  fetch('/store/api/coupon/validate/?code='+encodeURIComponent(code)+'&subtotal='+sub)
-    .then(function(r){ return r.json(); }).then(function(data){
-      if(!data.valid){ document.getElementById('AX_couponMsg').innerHTML='<span style="color:#E00">'+data.message+'</span>'; return; }
-      AX_coupon={code:data.code, discount:data.discount};
-      document.getElementById('AX_couponMsg').innerHTML='<span style="color:#0A7A42">'+data.message+'</span>';
-      AX_calcTotals();
-    });
-}
-function AX_removeCoupon(){ AX_coupon=null; document.getElementById('AX_couponInput').value=''; document.getElementById('AX_couponMsg').innerHTML=''; AX_calcTotals(); }
-function AX_checkout(){
-  if(!AX_CART.length){ AX_toast('Cart is empty'); return; }
-  fetch('/store/api/cart/save-meta/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({state:AX_shipState, lga:AX_shipLGA, shipping:AX_shipCost, coupon: AX_coupon ? AX_coupon.code : ''})})
-    .then(function(){ window.location.href='/store/checkout/'; })
-    .catch(function(){ window.location.href='/store/checkout/'; });
-}
-function LOVE_add(slug){
-  fetch('/store/add-to-cart/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body:JSON.stringify({slug:slug, qty:1})})
-    .then(function(r){ return r.json(); }).then(function(d){
-      if(d && d.cart){ AX_CART = d.cart.filter(function(it){ return Number(it.qty||0) > 0; }); AX_update(); } else { AX_load(); }
-      AX_toast('Added to Cart'); window.scrollTo({top:0, behavior:'smooth'});
-    })
-    .catch(function(e){ AX_load(); AX_toast('Added to Cart'); });
-}
-AX_load();
+CT_initStates();
+CT_load();
 </script>
 {% endblock %}

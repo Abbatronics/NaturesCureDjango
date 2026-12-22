@@ -18,5 +18,6 @@ urlpatterns = [
     path('agent/end/<int:session_id>/', views.agent_end_chat, name='agent_end_chat'),
     path('agent/check-new/', views.agent_check_new, name='agent_check_new'),
     path('agent/profile/', views.agent_profile_edit, name='agent_profile_edit'),
+    path('live-chat/back-to-ai/<int:session_id>/', views.customer_back_to_ai, name='customer_back_to_ai'),
     
 ]

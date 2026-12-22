@@ -6,21 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/x-icon" href="{% static 'favicon.jpg' %}">
   <link rel="shortcut icon" type="image/x-icon" href="{% static 'favicon.jpg' %}">
-  <!-- DEFAULT SEO - gets replaced on product pages -->
   <title>{% block seo_title %}Nature's Cure - Supplements, Beauty & Wholesale in Nigeria{% endblock %}</title>
   <meta name="description" content="{% block seo_desc %}Buy original supplements, collagen, gummies, beauty & wholesale cartons in Nigeria. Fast delivery in Lagos, Abuja & nationwide. Best wholesale price for resellers.{% endblock %}">
   <meta name="keywords" content="{% block seo_keywords %}supplements Nigeria, collagen Nigeria, wholesale supplements, Juliet Eve wholesale, beauty products Nigeria{% endblock %}">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="{{ request.build_absolute_uri }}">
-  
-  <!-- Open Graph - for WhatsApp / Facebook share -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="{% block og_title %}Nature's Cure - Supplements & Wholesale{% endblock %}">
   <meta property="og:description" content="{% block og_desc %}Original supplements & wholesale cartons at best price in Nigeria.{% endblock %}">
   <meta property="og:image" content="{% block og_image %}{{ request.build_absolute_uri }}{% static 'logo.png' %}{% endblock %}">
   <meta property="og:url" content="{{ request.build_absolute_uri }}">
-  
-  <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{% block twitter_title %}Nature's Cure{% endblock %}">
   <meta name="twitter:description" content="{% block twitter_desc %}Supplements & Wholesale in Nigeria{% endblock %}">
@@ -35,12 +30,10 @@
 {% block extra_css %}{% endblock %}
 </head>
 <body>
-
 <div class="aliex-topbar">
   <div class="aliex-header">
-    <a href="{% url 'home' %}" class="aliex-logo">
-      <img src="{% static 'Natures-cure-logo.jpg' %}" width="200" height="60" alt="Nature's Cure Logo">
-    </a>
+    <button id="mobileMenuBtn" onclick="openMobileSidebar()" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+    <a href="{% url 'home' %}" class="aliex-logo"><img src="{% static 'Natures-cure-logo.jpg' %}" width="120" height="38" alt="Nature's Cure Logo"></a>
     <div class="aliex-search-wrap">
       <form class="aliex-search" method="GET" action="/store/shop/" id="searchForm" autocomplete="off">
         <input name="q" id="searchInput" placeholder="Vitamin C, Collagen, Omega 3..." data-i18n-placeholder="search_placeholder" onfocus="showSearchDrop()" oninput="liveSearch(this.value)">
@@ -52,9 +45,9 @@
         <div id="historySection">
           <div class="search-drop-head"><b data-i18n="search_history">Search history</b><button type="button" onclick="clearHistory()" data-i18n="clear_all">Clear all</button></div>
           <div class="history-tags" id="historyTags">
-            <div class="history-tag" onclick="goSearch('Vitamin C')">Vitamin C <span onclick="event.stopPropagation();removeTag(this)">×</span></div>
-            <div class="history-tag" onclick="goSearch('Collagen')">Collagen <span onclick="event.stopPropagation();removeTag(this)">×</span></div>
-            <div class="history-tag" onclick="goSearch('Omega 3')">Omega 3 <span onclick="event.stopPropagation();removeTag(this)">×</span></div>
+            <div class="history-tag" onclick="goSearch('Vitamin C')">Vitamin C <span onclick="event.stopPropagation();removeTag(this)" style="display:inline-flex;align-items:center;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></div>
+            <div class="history-tag" onclick="goSearch('Collagen')">Collagen <span onclick="event.stopPropagation();removeTag(this)" style="display:inline-flex;align-items:center;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></div>
+            <div class="history-tag" onclick="goSearch('Omega 3')">Omega 3 <span onclick="event.stopPropagation();removeTag(this)" style="display:inline-flex;align-items:center;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></div>
           </div>
           <div class="discover-tabs">
             <button type="button" class="active" onclick="switchTab(this,'discover')" data-i18n="discover_more">Discover more</button>
@@ -117,9 +110,7 @@
   </div>
     <div class="aliex-nav">
     <div class="mega-wrap" id="megaWrap" onmouseenter="openMega()" onmouseleave="closeMegaDelayed()">
-      <button class="mega-btn" onclick="toggleMega()">
-        <i class="fa-solid fa-bars"></i> <span data-i18n="all_categories">All Categories</span> <i class="fa-solid fa-chevron-down" style="font-size:11px"></i>
-      </button>
+      <button class="mega-btn" onclick="toggleMega()"><i class="fa-solid fa-bars"></i> <span data-i18n="all_categories">All Categories</span> <i class="fa-solid fa-chevron-down" style="font-size:11px"></i></button>
       <div class="mega-panel" id="megaPanel" onmouseenter="cancelClose()" onmouseleave="closeMegaDelayed()">
         <div class="mega-left" id="megaLeft">
           {% for cat in menu_categories %}
@@ -180,51 +171,57 @@
     <a href="/" class="{% if not request.GET.tag %}nav-active{% endif %}"><span data-i18n="more">More</span> <i class="fa-solid fa-chevron-down" style="font-size:11px"></i></a>
   </div>
 </div>
-
+<!-- ===== MOBILE SIDEBAR - START - FONT AWESOME ONLY, NO EMOJIS ===== -->
+<div id="mobileSidebarOverlay" onclick="closeMobileSidebar()"></div>
+<div id="mobileSidebar">
+  <div class="ms-head">
+    <button onclick="closeMobileSidebar()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    <b>NATURE'S CURE</b>
+  </div>
+  <div class="ms-search">
+    <form method="GET" action="/store/shop/">
+      <input name="q" placeholder="Search Vitamin C, Collagen...">
+      <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </form>
+  </div>
+  <div class="ms-sec">
+    <a href="{% url 'dashboard' %}"><i class="fa-solid fa-circle-user"></i> Hi, {% if user.is_authenticated %}{{ user.full_name|default:user.email|truncatechars:10 }}{% else %}Sign in{% endif %} / Account</a>
+    <a href="/store/my-orders/"><i class="fa-solid fa-box"></i> My Orders</a>
+    <a href="/store/cart/"><i class="fa-solid fa-cart-shopping"></i> My Cart</a>
+    <a href="/store/wishlist/"><i class="fa-solid fa-heart"></i> Wish List</a>
+    <a href="/store/shop/?tag=super"><i class="fa-solid fa-ticket"></i> My Coupons</a>
+  </div>
+  <div class="ms-sec">
+    <a href="/store/shop/"><i class="fa-solid fa-bars"></i> All Categories <i class="fa-solid fa-chevron-right" style="margin-left:auto;font-size:11px"></i></a>
+    <a href="/store/shop/?tag=bundle"><i class="fa-solid fa-store"></i> My Shop</a>
+    <a href="/store/beauty/?tag=business"><i class="fa-solid fa-spray-can-sparkles"></i> Beauty &amp; Personal Care</a>
+    <a href="/wholesale/?tag=choice"><i class="fa-solid fa-boxes-stacked"></i> Wholesale</a>
+    <a href="/store/flash-sale/?tag=super"><i class="fa-solid fa-bolt"></i> Super Deals</a>
+    <a href="/"><i class="fa-solid fa-ellipsis"></i> More</a>
+  </div>
+  <div class="ms-sec">
+    <a href="#" onclick="openAppDownload(); closeMobileSidebar(); return false;"><i class="fa-brands fa-google-play"></i> Download App</a>
+    <a href="#" onclick="closeMobileSidebar(); openLangModal(); return false;"><i class="fa-solid fa-globe"></i> EN / NG / NGN - Ship to / Language</a>
+  </div>
+  <div class="ms-sec">
+    <a href="/dashboard/"><i class="fa-solid fa-gear"></i> Settings</a>
+    <a href="/dashboard/"><i class="fa-solid fa-circle-question"></i> Help Center</a>
+    <a href="/store/my-orders/"><i class="fa-solid fa-truck-fast"></i> Track Order</a>
+  </div>
+</div>
+<!-- ===== MOBILE SIDEBAR - END ===== -->
 <div id="langModal" class="lang-modal-backdrop" onclick="if(event.target===this) closeLangModal()">
   <div class="lang-modal-box">
     <h3 id="langModalShipToTitle" data-i18n="ship_to">Ship to</h3>
-    <div class="lang-select-wrap">
-      <select id="shipToSelect" class="lang-select" onchange="onShipToChange(this.value)">
-        <option value="NG" data-currency="NGN">Nigeria</option>
-        <option value="GH" data-currency="GHS">Ghana</option>
-        <option value="KE" data-currency="KES">Kenya</option>
-        <option value="ZA" data-currency="ZAR">South Africa</option>
-        <option value="GB" data-currency="GBP">United Kingdom</option>
-        <option value="US" data-currency="USD">United States</option>
-        <option value="CA" data-currency="CAD">Canada</option>
-        <option value="AE" data-currency="AED">UAE</option>
-      </select>
-    </div>
+    <div class="lang-select-wrap"><select id="shipToSelect" class="lang-select" onchange="onShipToChange(this.value)"><option value="NG" data-currency="NGN">Nigeria</option><option value="GH" data-currency="GHS">Ghana</option><option value="KE" data-currency="KES">Kenya</option><option value="ZA" data-currency="ZAR">South Africa</option><option value="GB" data-currency="GBP">United Kingdom</option><option value="US" data-currency="USD">United States</option><option value="CA" data-currency="CAD">Canada</option><option value="AE" data-currency="AED">UAE</option></select></div>
     <label id="langModalLangTitle" data-i18n="language">Language</label>
-    <div class="lang-select-wrap">
-      <select id="langSelect" class="lang-select">
-        <option value="EN">English</option>
-        <option value="HA">Hausa</option>
-        <option value="YO">Yoruba</option>
-        <option value="IG">Igbo</option>
-      </select>
-    </div>
+    <div class="lang-select-wrap"><select id="langSelect" class="lang-select"><option value="EN">English</option><option value="HA">Hausa</option><option value="YO">Yoruba</option><option value="IG">Igbo</option></select></div>
     <label id="langModalCurrTitle" data-i18n="currency">Currency</label>
-    <div class="lang-select-wrap">
-      <select id="currencySelect" class="lang-select">
-        <option value="NGN">NGN ( Nigerian Naira )</option>
-        <option value="GHS">GHS ( Ghanaian Cedi )</option>
-        <option value="KES">KES ( Kenyan Shilling )</option>
-        <option value="ZAR">ZAR ( South African Rand )</option>
-        <option value="GBP">GBP ( British Pound )</option>
-        <option value="USD">USD ( US Dollar )</option>
-        <option value="CAD">CAD ( Canadian Dollar )</option>
-        <option value="AED">AED ( UAE Dirham )</option>
-        <option value="EUR">EUR ( Euro )</option>
-      </select>
-    </div>
+    <div class="lang-select-wrap"><select id="currencySelect" class="lang-select"><option value="NGN">NGN ( Nigerian Naira )</option><option value="GHS">GHS ( Ghanaian Cedi )</option><option value="KES">KES ( Kenyan Shilling )</option><option value="ZAR">ZAR ( South African Rand )</option><option value="GBP">GBP ( British Pound )</option><option value="USD">USD ( US Dollar )</option><option value="CAD">CAD ( Canadian Dollar )</option><option value="AED">AED ( UAE Dirham )</option><option value="EUR">EUR ( Euro )</option></select></div>
     <button class="lang-save" onclick="saveLangPref()" data-i18n="save">Save</button>
   </div>
 </div>
-
 {% block content %}{% endblock %}
-
 <footer class="footer" style="background:#111;color:#fff;padding:40px;margin-top:40px">
   <div class="footer-top" style="max-width:1300px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px">
     <div><div class="footer-logo" style="display:flex;gap:10px;align-items:center"><img src="{% static 'Natures-cure-logo.jpg' %}" style="width:48px;height:48px;border-radius:10px"><b>NATURE'S CURE</b></div><p style="margin:12px 0;color:#BBB">Learn, Heal, Live Better. 100% Original Supplements in Kano City.</p><div class="socials" style="display:flex;gap:12px;font-size:20px"><a href="#" style="color:#fff"><i class="fab fa-whatsapp"></i></a><a href="#" style="color:#fff"><i class="fab fa-instagram"></i></a><a href="#" style="color:#fff"><i class="fab fa-facebook"></i></a><a href="#" style="color:#fff"><i class="fab fa-tiktok"></i></a><a href="#" style="color:#fff"><i class="fab fa-youtube"></i></a></div><div class="newsletter" style="display:flex;margin-top:12px"><input placeholder="Your email for health tips" style="flex:1;padding:10px;border-radius:10px 0 0 10px;border:none"><button style="background:#0A7A42;color:#fff;border:none;padding:10px 16px;border-radius:0 10px 10px 0">Join</button></div></div>
@@ -232,16 +229,217 @@
     <div><h3>Company</h3><a href="{% url 'home' %}#learn" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Learn</a><a href="{% url 'home' %}#consult" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Consult</a><a href="{% url 'home' %}#subscribe" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Subscribe</a></div>
     <div><h3>Contact</h3><p>Kano City, Nigeria</p><p>WhatsApp: 0800-000-0000</p><p>Same Day Delivery</p></div>
   </div>
-  <div class="footer-bottom" style="max-width:1300px;margin:24px auto 0;display:flex;justify-content:space-between;border-top:1px solid #333;padding-top:16px;font-size:13px;color:#888"><span>© 2026 ABBATRONICS</span><span>NAFDAC APPROVED - PAY ON DELIVERY</span></div>
+  <div class="footer-bottom" style="max-width:1300px;margin:24px auto 0;display:flex;justify-content:space-between;border-top:1px solid #333;padding-top:16px;font-size:13px;color:#888"><span>&copy; 2026 ABBATRONICS</span><span>NAFDAC APPROVED - PAY ON DELIVERY</span></div>
 </footer>
-
 <div class="toast" id="toast">Added to cart!</div>
 <div class="live-popup" id="livePopup"><img src="https://i.pravatar.cc/100?img=12"><div><b>Aisha from Kano</b><br><span class="live-popup-sub">Just bought Vitamin C - 2 mins ago</span></div></div>
 <div id="leaves"></div>
-
+<style>
+#chatIcon{position:fixed;bottom:20px;left:20px;width:60px;height:60px;background:#0A7A42;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;z-index:9999;box-shadow:0 4px 15px rgba(0,0,0,.3)}
+#chatBox{position:fixed;bottom:90px;left:20px;width:340px;max-width:calc(100vw - 40px);height:440px;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:none;flex-direction:column;overflow:hidden;z-index:9999}
+#chatHeader{background:#0A7A42;color:#fff;padding:12px 14px;font-weight:700;display:flex;justify-content:space-between;align-items:center; border-radius:16px 16px 0 0;font-size:14px}
+#chatHeader i{margin-right:6px}
+#chatMessages{flex:1;padding:10px;overflow-y:auto;background:#F7F7F7;font-size:13px;color:#111}
+#chatInputRow{display:flex;padding:8px;gap:6px;border-top:1px solid #EEE;background:#fff}
+#chatInputRow input{flex:1;padding:10px;border:1px solid #DDD;border-radius:20px;outline:none}
+#chatInputRow button{background:#0A7A42;color:#fff;border:none;padding:10px 14px;border-radius:20px;cursor:pointer}
+.msg-row{display:flex;gap:6px;margin-bottom:10px;align-items:flex-start}
+.msg-row.user{flex-direction:row-reverse}
+.msg-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;color:#fff;background:#0A7A42}
+.msg-avatar.agent{background:#FF9800}
+.msg-avatar.user{background:#111}
+.msg-bubble{background:#fff;padding:8px 10px;border-radius:10px;max-width:82%;line-height:1.4}
+.msg-row.user .msg-bubble{background:#DCF8C6}
+.msg-row.agent .msg-bubble{background:#E8F0FE;border-left:3px solid #FF9800}
+.msg-name{font-size:10px;font-weight:700;color:#666;margin-bottom:2px}
+#liveAgentBtn{width:100%;background:#111;color:#fff;border:none;padding:9px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+#liveAgentBtn.live{background:#FF9800}
+#backToAiBtn{width:100%;background:#0A7A42;color:#fff;border:none;padding:9px;font-size:12px;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:center;gap:8px}
+.chat-cart-btn{display:inline-flex;align-items:center;gap:8px;background:#0A7A42;color:#fff !important;padding:10px 16px;border-radius:20px;font-weight:800;text-decoration:none !important;font-size:13px;margin-top:8px}
+.chat-cart-btn i{font-size:14px}
+.chat-link{color:#0A7A42;font-weight:800;text-decoration:underline}
+</style>
+<div id="chatIcon" onclick="toggleChat()"><i class="fa-solid fa-comments"></i></div>
+<div id="chatBox">
+  <div id="chatHeader"><span><i class="fa-solid fa-robot"></i> Nature's Cure Assistant</span><span onclick="toggleChat()" style="cursor:pointer"><i class="fa-solid fa-xmark"></i></span></div>
+  <button id="liveAgentBtn" onclick="talkToAgent()"><i class="fa-solid fa-headset"></i> Talk to Live Agent</button>
+  <button id="backToAiBtn" onclick="backToAi()"><i class="fa-solid fa-robot"></i> Back to AI Assistant</button>
+  <div id="chatMessages"></div>
+  <div id="chatInputRow"><input id="chatInput" placeholder="Type your question..." onkeypress="if(event.key==='Enter') sendChat()"><button onclick="sendChat()"><i class="fa-solid fa-paper-plane"></i></button></div>
+</div>
+<script>
+var nc_isLive = false;
+var nc_pollTimer = null;
+var nc_seenIds = new Set();
+var nc_welcomeShown = false;
+function ncFormatBotText(text){
+  var t = String(text || '');
+  t = t.replace(/\/cart\/page\//g, '/store/cart/');
+  t = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  if(typeof NC_format === 'function'){
+    t = t.replace(/(?:₦|N)\s?(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)/g, function(m, num){
+      var n = Number(String(num).replace(/,/g,''));
+      if(isNaN(n)) return m;
+      return NC_format(n);
+    });
+  }
+  t = t.replace(/(https?:\/\/[^\s<]+)/g, function(url){
+    var cleanUrl = url.replace(/[),.]+$/, '');
+    cleanUrl = cleanUrl.replace('/cart/page/', '/store/cart/');
+    var label = 'Click Here to View Cart & Checkout';
+    if(cleanUrl.indexOf('/store/cart/') !== -1){
+      label = 'Click Here to View Cart & Checkout';
+    } else if(cleanUrl.indexOf('pay') !== -1){
+      label = 'Click Here to Pay';
+    }
+    return '<a href="'+cleanUrl+'" class="chat-link">'+label+'</a>';
+  });
+  t = t.replace(/\n/g, '<br>');
+  return t;
+}
+function ncAddMsg(sender, text, msgId){
+  var box=document.getElementById('chatMessages');
+  if(!box) return;
+  if(msgId && nc_seenIds.has(msgId)) return;
+  if(msgId) nc_seenIds.add(msgId);
+  var row=document.createElement('div');
+  row.className='msg-row '+(sender==='user'?'user':sender);
+  var avatarIcon='<i class="fa-solid fa-robot"></i>', label='Bot';
+  if(sender==='agent'){ avatarIcon='<i class="fa-solid fa-headset"></i>'; label='Agent'; }
+  if(sender==='user'){ avatarIcon='<i class="fa-solid fa-user"></i>'; label='You'; }
+  var safeText = (sender==='user') ? String(text).replace(/</g,'&lt;').replace(/>/g,'&gt;') : ncFormatBotText(text);
+  if(sender==='user'){
+    row.innerHTML='<div class="msg-avatar user">'+avatarIcon+'</div><div class="msg-bubble">'+safeText+'</div>';
+  } else {
+    row.innerHTML='<div class="msg-avatar '+(sender==='agent'?'agent':'')+'">'+avatarIcon+'</div><div><div class="msg-name">'+label+'</div><div class="msg-bubble">'+safeText+'</div></div>';
+  }
+  box.appendChild(row);
+  box.scrollTop=box.scrollHeight;
+}
+function ncAddCartButton(cartUrl){
+  if(!cartUrl) return;
+  cartUrl = String(cartUrl).replace('/cart/page/', '/store/cart/');
+  if(cartUrl === '/cart/' || cartUrl === '/cart/page/'){
+    cartUrl = '/store/cart/';
+  }
+  var box=document.getElementById('chatMessages');
+  if(!box) return;
+  var wrap=document.createElement('div');
+  wrap.style.cssText='margin:0 0 10px 36px;';
+  wrap.innerHTML='<a href="'+cartUrl+'" class="chat-cart-btn"><i class="fa-solid fa-cart-shopping"></i> View Cart & Checkout</a>';
+  box.appendChild(wrap);
+  box.scrollTop=box.scrollHeight;
+}
+function ncWelcome(){
+  if(nc_welcomeShown) return;
+  nc_welcomeShown=true;
+  ncAddMsg('ai','Hello! Welcome to NaturesCure. I am your AI Assistant. Ask me about prices, delivery, or products. Or click Talk to Live Agent to speak to a real person.');
+}
+function toggleChat(){
+  var b=document.getElementById('chatBox');if(!b)return;
+  var willOpen = (b.style.display!=='flex');
+  b.style.display= willOpen ? 'flex' : 'none';
+  if(willOpen) ncWelcome();
+}
+function talkToAgent(){
+  ncAddMsg('user','Talk to agent');
+  sendToApi('Talk to agent');
+}
+function backToAi(){
+  var sid = localStorage.getItem('nc_chat_session');
+  if(sid){
+    fetch('/chatbot/live-chat/back-to-ai/'+sid+'/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body: JSON.stringify({})}).catch(function(){});
+  }
+  nc_isLive = false;
+  if(nc_pollTimer) clearInterval(nc_pollTimer);
+  var liveBtn=document.getElementById('liveAgentBtn');
+  var aiBtn=document.getElementById('backToAiBtn');
+  if(liveBtn){ liveBtn.style.display='flex'; liveBtn.innerHTML='<i class="fa-solid fa-headset"></i> Talk to Live Agent'; liveBtn.classList.remove('live'); }
+  if(aiBtn){ aiBtn.style.display='none'; }
+  ncAddMsg('ai','You are back to AI Assistant. Ask me about prices, delivery, or products.');
+}
+function sendChat(){
+  var inp=document.getElementById('chatInput');
+  var msg=inp.value.trim(); if(!msg) return;
+  ncAddMsg('user',msg);
+  inp.value='';
+  var lowMsg = msg.toLowerCase();
+  if(lowMsg.indexOf('back to ai')!==-1 || lowMsg.indexOf('back to bot')!==-1 || lowMsg==='bot'){
+    backToAi();
+    return;
+  }
+  if(nc_isLive){
+    var sid = localStorage.getItem('nc_chat_session');
+    fetch('/chatbot/live-chat/send-agent/'+sid+'/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body: JSON.stringify({message: msg})});
+    return;
+  }
+  sendToApi(msg);
+}
+function sendToApi(msg){
+  var box=document.getElementById('chatMessages');
+  var typing=document.createElement('div'); typing.id='typing'; typing.innerText='Typing...'; typing.style.cssText='font-size:12px;color:#888;padding:6px'; box.appendChild(typing);
+  var sessionId = localStorage.getItem('nc_chat_session') || '';
+  var clientId = localStorage.getItem('nc_chat_client');
+  if(!clientId){ clientId = 'anon-' + Math.random().toString(36).slice(2); localStorage.setItem('nc_chat_client', clientId); }
+  fetch('/chatbot/api/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body: JSON.stringify({message: msg, session_id: sessionId ? parseInt(sessionId) : null, client_id: clientId})})
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    var t=document.getElementById('typing'); if(t) t.remove();
+    if(d.session_id){ localStorage.setItem('nc_chat_session', d.session_id); }
+    var reply = d.reply || 'Sorry, try again';
+    if(d.is_live || d.live_chat){
+      nc_isLive = true;
+      var btn=document.getElementById('liveAgentBtn');
+      var aiBtn=document.getElementById('backToAiBtn');
+      if(btn){ btn.style.display='none'; }
+      if(aiBtn){ aiBtn.style.display='flex'; }
+      ncAddMsg('ai', reply);
+      if(d.cart_url){ ncAddCartButton(d.cart_url); }
+      startPolling();
+    } else {
+      ncAddMsg('ai', reply);
+      if(d.cart_url){ ncAddCartButton(d.cart_url); }
+    }
+  })
+  .catch(function(){
+    var t=document.getElementById('typing'); if(t) t.remove();
+    ncAddMsg('ai','Sorry, network error. Chat us on WhatsApp: 0800-000-0000');
+  });
+}
+function startPolling(){
+  if(nc_pollTimer) clearInterval(nc_pollTimer);
+  var sid = localStorage.getItem('nc_chat_session');
+  if(!sid) return;
+  fetch('/chatbot/live-chat/poll/'+sid+'/').then(function(r){return r.json();}).then(function(d){
+    (d.messages||[]).forEach(function(m){ if(m.id) nc_seenIds.add(m.id); });
+  });
+  nc_pollTimer = setInterval(function(){
+    var sid2 = localStorage.getItem('nc_chat_session');
+    if(!sid2) return;
+    fetch('/chatbot/live-chat/poll/'+sid2+'/')
+    .then(function(r){return r.json();})
+    .then(function(d){
+      (d.messages||[]).forEach(function(m){
+        if(m.id && nc_seenIds.has(m.id)) return;
+        if(m.sender==='agent'){ ncAddMsg('agent', m.message, m.id); }
+        else if(m.sender==='system' && (m.message.indexOf('back to AI')!==-1 || m.message.indexOf('back to AI Assistant')!==-1)){
+          if(m.id) nc_seenIds.add(m.id);
+          nc_isLive=false;
+          var btn=document.getElementById('liveAgentBtn');
+          var aiBtn=document.getElementById('backToAiBtn');
+          if(btn){ btn.style.display='flex'; btn.innerHTML='<i class="fa-solid fa-headset"></i> Talk to Live Agent'; btn.classList.remove('live'); }
+          if(aiBtn){ aiBtn.style.display='none'; }
+          clearInterval(nc_pollTimer);
+          ncAddMsg('ai','Agent has ended the chat. You are back to AI Assistant. How can I help you?');
+        }
+      });
+    });
+  }, 3000);
+}
+</script>
 <div id="loginModalTransparent" class="login-modal-backdrop" onclick="if(event.target===this) closeLoginModal()">
   <div class="login-modal-box">
-    <button class="login-modal-close" onclick="closeLoginModal()">✕</button>
+    <button class="login-modal-close" onclick="closeLoginModal()" aria-label="Close" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     <h3>Please Log In First <i class="fa-solid fa-lock" style="font-size:16px"></i></h3>
     <p class="login-modal-sub">Log in to add this to cart or continue</p>
     <a href="/accounts/login/" class="login-modal-btn">Log In</a>
@@ -249,7 +447,6 @@
     <button class="login-modal-continue" onclick="closeLoginModal()">Continue Browsing <i class="fa-solid fa-arrow-right" style="font-size:12px"></i></button>
   </div>
 </div>
-
 <style>
 #cameraResults .live-item{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #f0f0f0;text-decoration:none;color:#111}
 #cameraResults .live-item img{width:40px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0}
@@ -259,12 +456,10 @@
 </style>
 <div id="cameraModal" style="position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:10px" onclick="if(event.target===this) closeCameraSearch()">
   <div style="background:#fff;width:100%;max-width:360px;max-height:80vh;overflow-y:auto;border-radius:14px;padding:12px;text-align:center;position:relative">
-    <button onclick="closeCameraSearch()" style="position:absolute;top:6px;right:8px;border:none;background:#eee;width:26px;height:26px;border-radius:50%;font-size:13px;cursor:pointer;z-index:2">✕</button>
+    <button onclick="closeCameraSearch()" aria-label="Close" style="position:absolute;top:6px;right:8px;border:none;background:#eee;width:26px;height:26px;border-radius:50%;cursor:pointer;z-index:2;display:inline-flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     <h3 style="margin:0;font-size:15px"><i class="fa-solid fa-camera"></i> Search by Image</h3>
     <p style="font-size:11px;color:#666;margin:3px 0 6px">Snap a product bottle or upload a picture, and we will find it in our database</p>
-    <div id="cameraPreview" style="width:100%;height:90px;background:#F5F5F5;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:6px 0">
-      <span style="color:#999"><i class="fa-solid fa-image" style="font-size:24px"></i><br><span style="font-size:11px">Your picture will appear here</span></span>
-    </div>
+    <div id="cameraPreview" style="width:100%;height:90px;background:#F5F5F5;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:6px 0"><span style="color:#999"><i class="fa-solid fa-image" style="font-size:24px"></i><br><span style="font-size:11px">Your picture will appear here</span></span></div>
     <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="previewCameraImage(this)">
     <button onclick="document.getElementById('cameraInput').click()" style="width:100%;background:#111;color:#fff;border:none;padding:9px;border-radius:9px;font-weight:700;cursor:pointer;margin-bottom:5px;font-size:12px"><i class="fa-solid fa-camera"></i> Take Photo / Upload</button>
     <input id="cameraHintInput" placeholder="Optional: type what is on the bottle e.g. Moringa, Vitamin C" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #ddd;border-radius:9px;font-size:12px;margin-bottom:5px;outline:none" oninput="if(this.value.length>=2) liveCameraHint(this.value)">
@@ -273,39 +468,27 @@
     <div id="cameraResults" style="margin-top:8px;text-align:left;max-height:160px;overflow-y:auto"></div>
   </div>
 </div>
-
 <div id="appDownloadModal" style="position:fixed;inset:0;z-index:10002;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px" onclick="if(event.target===this) closeAppDownload()">
   <div style="background:#fff;width:100%;max-width:400px;border-radius:18px;padding:26px;text-align:center;position:relative;overflow:hidden">
-    <button onclick="closeAppDownload()" style="position:absolute;top:10px;right:12px;border:none;background:none;font-size:18px;cursor:pointer;z-index:2">✕</button>
+    <button onclick="closeAppDownload()" aria-label="Close" style="position:absolute;top:10px;right:12px;border:none;background:none;cursor:pointer;z-index:2;display:inline-flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     <img src="{% static 'Natures-cure-logo.jpg' %}" style="width:190px;max-width:85%;height:auto;object-fit:contain;display:block;margin:0 auto;background:#fff;padding:6px;border-radius:12px">
-    <div style="margin:14px 0 4px">
-      <span class="coming-rocket"><i class="fa-solid fa-rocket"></i></span>
-      <span class="coming-gear"><i class="fa-solid fa-gear"></i></span>
-      <span class="coming-gear2"><i class="fa-solid fa-gear"></i></span>
-    </div>
+    <div style="margin:14px 0 4px"><span class="coming-rocket"><i class="fa-solid fa-rocket"></i></span><span class="coming-gear"><i class="fa-solid fa-gear"></i></span><span class="coming-gear2"><i class="fa-solid fa-gear"></i></span></div>
     <h3 class="coming-shimmer" style="margin:6px 0 4px;font-size:22px">COMING SOON!</h3>
-    <p style="font-size:13px;color:#666;margin:0">We are working on it <span class="coming-dot"></span> <span class="coming-dot"></span> <span class="coming-dot"></span><br><b style="color:#111">Nature's Cure App is coming — it will be even better than the website!</b></p>
+    <p style="font-size:13px;color:#666;margin:0">We are working on it <span class="coming-dot"></span> <span class="coming-dot"></span> <span class="coming-dot"></span><br><b style="color:#111">Nature's Cure App is coming - it will be even better than the website!</b></p>
     <div class="coming-bar"><div class="coming-bar-fill"></div></div>
     <p id="comingPercent" style="font-size:12px;color:#0A7A42;font-weight:800;margin:-6px 0 12px">Building your app... 75% done <i class="fa-solid fa-hammer"></i></p>
     <div style="background:#FFF3CD;border:1px solid #FFE27A;padding:10px;border-radius:10px;font-size:13px;color:#664D03;margin-bottom:12px"><i class="fa-solid fa-screwdriver-wrench"></i> <b>We are working on it day and night.</b><br>Join the waitlist, and we will notify you once it launches on the Play Store & App Store.</div>
-    <button onclick="joinAppWaitlist('Android')" class="coming-pulse coming-float" style="display:flex;align-items:center;gap:12px;background:#111;color:#fff;border:none;width:100%;padding:12px 16px;border-radius:12px;margin-bottom:10px;cursor:pointer;text-align:left">
-      <i class="fa-brands fa-google-play" style="font-size:28px"></i>
-      <span style="text-align:left"><small style="font-size:11px;opacity:.8">COMING SOON ON</small><br><b style="font-size:16px">Google Play - Notify Me</b></span>
-    </button>
-    <button onclick="joinAppWaitlist('iPhone')" style="display:flex;align-items:center;gap:12px;background:#111;color:#fff;border:none;width:100%;padding:12px 16px;border-radius:12px;margin-bottom:12px;cursor:pointer;text-align:left">
-      <i class="fa-brands fa-apple" style="font-size:30px"></i>
-      <span style="text-align:left"><small style="font-size:11px;opacity:.8">COMING SOON ON</small><br><b style="font-size:16px">App Store - Notify Me</b></span>
-    </button>
+    <button onclick="joinAppWaitlist('Android')" class="coming-pulse coming-float" style="display:flex;align-items:center;gap:12px;background:#111;color:#fff;border:none;width:100%;padding:12px 16px;border-radius:12px;margin-bottom:10px;cursor:pointer;text-align:left"><i class="fa-brands fa-google-play" style="font-size:28px"></i><span style="text-align:left"><small style="font-size:11px;opacity:.8">COMING SOON ON</small><br><b style="font-size:16px">Google Play - Notify Me</b></span></button>
+    <button onclick="joinAppWaitlist('iPhone')" style="display:flex;align-items:center;gap:12px;background:#111;color:#fff;border:none;width:100%;padding:12px 16px;border-radius:12px;margin-bottom:12px;cursor:pointer;text-align:left"><i class="fa-brands fa-apple" style="font-size:30px"></i><span style="text-align:left"><small style="font-size:11px;opacity:.8">COMING SOON ON</small><br><b style="font-size:16px">App Store - Notify Me</b></span></button>
     <p id="waitlistMsg" style="font-size:13px;color:#0A7A42;font-weight:700;min-height:18px"></p>
-    <p style="font-size:12px;color:#999;margin:8px 0 0">Meanwhile, shop on the website — same-day delivery in Kano! <i class="fa-solid fa-motorcycle"></i></p>
+    <p style="font-size:12px;color:#999;margin:8px 0 0">Meanwhile, shop on the website - same-day delivery in Kano! <i class="fa-solid fa-motorcycle"></i></p>
     <button onclick="closeAppDownload()" style="background:none;border:none;color:#666;cursor:pointer;font-size:13px;margin-top:8px">Continue Shopping <i class="fa-solid fa-arrow-right" style="font-size:12px"></i></button>
   </div>
 </div>
-
 {% if user.is_authenticated %}
 <div id="spinModal" style="position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.55);display:none;align-items:center;justify-content:center;padding:20px" onclick="if(event.target===this) closeSpinModal()">
   <div style="background:#1a0b2e;color:#fff;width:100%;max-width:420px;border-radius:18px;padding:24px;text-align:center;position:relative;border:3px solid #FFC107">
-    <button onclick="closeSpinModal()" style="position:absolute;top:10px;right:12px;background:none;border:none;color:#fff;font-size:18px;cursor:pointer">✕</button>
+    <button onclick="closeSpinModal()" aria-label="Close" style="position:absolute;top:10px;right:12px;background:none;border:none;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     <h3 style="color:#fff">SPIN & WIN <i class="fa-solid fa-gift"></i></h3>
     <p style="color:#FFE27A;font-size:13px">Welcome back! Spin for free - everyone wins today!</p>
     <div style="width:240px;height:240px;margin:16px auto;position:relative">
@@ -314,7 +497,7 @@
         <div class="wheel-label" style="transform:rotate(22.5deg) translateY(-68px) rotate(-22.5deg)">FREE<br>DELIVERY</div>
         <div class="wheel-label" style="transform:rotate(67.5deg) translateY(-68px) rotate(-67.5deg)">10% OFF</div>
         <div class="wheel-label" style="transform:rotate(112.5deg) translateY(-68px) rotate(-112.5deg)">FREE<br>CONSULT</div>
-        <div class="wheel-label" style="transform:rotate(157.5deg) translateY(-68px) rotate(-157.5deg)">₦500 OFF</div>
+        <div class="wheel-label" style="transform:rotate(157.5deg) translateY(-68px) rotate(-157.5deg)"><span data-ngn="500">₦500 OFF</span></div>
         <div class="wheel-label" style="transform:rotate(202.5deg) translateY(-68px) rotate(-202.5deg)">15% OFF<br>GLOW</div>
         <div class="wheel-label" style="transform:rotate(247.5deg) translateY(-68px) rotate(-247.5deg)">TRY<br>AGAIN</div>
         <div class="wheel-label" style="transform:rotate(292.5deg) translateY(-68px) rotate(-292.5deg)">FREE<br>VIT C</div>
@@ -327,347 +510,87 @@
     <button onclick="closeSpinModal()" style="background:none;border:none;color:#fff;opacity:.7;cursor:pointer;font-size:13px;margin-top:6px">Maybe Later <i class="fa-solid fa-arrow-right" style="font-size:12px"></i></button>
   </div>
 </div>
-<script>
-// ===== OPTION A: CURRENCY SYSTEM =====
-// Display in chosen currency, Paystack charges NGN only.
-// Base price for database = NGN. We convert for display only.
-const NC_RATES = {
-  NGN: 1,
-  GHS: 0.0085,
-  KES: 0.085,
-  ZAR: 0.011,
-  GBP: 0.00050,
-  USD: 0.00065,
-  CAD: 0.00089,
-  AED: 0.0024,
-  EUR: 0.00060,
-};
-const NC_SYMBOLS = {
-  NGN: '₦', GHS: 'GH₵', KES: 'KSh', ZAR: 'R',
-  GBP: '£', USD: '$', CAD: 'CA$', AED: 'AED ', EUR: '€',
-};
-
-function NC_getCurrency(){
-  try{ return localStorage.getItem('nc_currency') || 'NGN'; }catch(e){ return 'NGN'; }
-}
-function NC_getCountry(){
-  try{ return localStorage.getItem('nc_country') || 'NG'; }catch(e){ return 'NG'; }
-}
-function NC_convert(ngnPrice){
-  const cur = NC_getCurrency();
-  const rate = NC_RATES[cur] || 1;
-  // Keep 2 decimal places, e.g. 425.00
-  return Math.round(Number(ngnPrice) * rate * 100) / 100;
-}
-function NC_format(ngnPrice){
-  const cur = NC_getCurrency();
-  const sym = NC_SYMBOLS[cur] || '₦';
-  const val = NC_convert(ngnPrice);
-  // This adds comma + .00 : 50000 -> 50,000.00
-  return sym + val.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-}
-// Convert every <span data-ngn="50000"></span> on the page
-function NC_applyCurrency(){
-  document.querySelectorAll('[data-ngn]').forEach(function(el){
-    const ngn = Number(el.getAttribute('data-ngn')) || 0;
-    el.textContent = NC_format(ngn);
-  });
-  const cu = document.getElementById('headerCurrency');
-  if(cu) cu.innerText = NC_getCurrency();
-  const cc = document.getElementById('headerCountryCode');
-  if(cc) cc.innerText = NC_getCountry();
-  const flag = document.getElementById('headerFlagImg');
-  if(flag) flag.src = 'https://flagcdn.com/w40/' + NC_getCountry().toLowerCase() + '.png';
-}
-</script>
-
-<script>
-  window.isLoggedIn = {% if user.is_authenticated %}true{% else %}false{% endif %};
-  function toggleAccount(e){
-    if(e) e.stopPropagation();
-    var w=document.getElementById('accountWrap');
-    if(w) w.classList.toggle('open');
-  }
-  document.addEventListener('click', function(e){
-    var w=document.getElementById('accountWrap');
-    if(w && !w.contains(e.target)) w.classList.remove('open');
-  });
-  function applyLanguage(code){
-    var dict = (typeof LANG_TEXT !== 'undefined' ? LANG_TEXT[code] : null) || (typeof LANG_TEXT !== 'undefined' ? LANG_TEXT['EN'] : {});
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var key = el.getAttribute('data-i18n');
-      if(dict[key]) el.innerHTML = dict[key];
-    });
-    document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el){
-      var key = el.getAttribute('data-i18n-placeholder');
-      if(dict[key]) el.placeholder = dict[key];
-    });
-    var headerLang = document.getElementById('headerLangLabel');
-    if(headerLang) headerLang.innerText = code;
-    document.documentElement.lang = code.toLowerCase();
-  }
-  function openLangModal(){
-    var m=document.getElementById('langModal'); if(m) m.classList.add('show');
-    var curCode = document.getElementById('headerCountryCode') ? document.getElementById('headerCountryCode').innerText.trim() : 'NG';
-    var curCur = document.getElementById('headerCurrency') ? document.getElementById('headerCurrency').innerText.trim() : 'NGN';
-    var curLang = 'EN'; try{ curLang = localStorage.getItem('nc_lang') || 'EN'; }catch(e){}
-    var ship=document.getElementById('shipToSelect'); if(ship) ship.value=curCode;
-    var cur=document.getElementById('currencySelect'); if(cur) cur.value=curCur;
-    var lg=document.getElementById('langSelect'); if(lg) lg.value=curLang;
-  }
-  function closeLangModal(){ var m=document.getElementById('langModal'); if(m) m.classList.remove('show'); }
-  function onShipToChange(code){
-    var sel=document.getElementById('shipToSelect');
-    var opt=sel.options[sel.selectedIndex];
-    var cur=opt.getAttribute('data-currency');
-    var curSel=document.getElementById('currencySelect');
-    if(cur && curSel) curSel.value=cur;
-  }
-  function getCookie(name){ var v=document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)'); return v ? v.pop() : ''; }
-  function saveLangPref(){
-    var country=document.getElementById('shipToSelect').value;
-    var lang=document.getElementById('langSelect').value;
-    var currency=document.getElementById('currencySelect').value;
-    var flag=document.getElementById('headerFlagImg'); if(flag) flag.src='https://flagcdn.com/w40/'+country.toLowerCase()+'.png';
-    var cc=document.getElementById('headerCountryCode'); if(cc) cc.innerText=country;
-    var cu=document.getElementById('headerCurrency'); if(cu) cu.innerText=currency;
-    try{ localStorage.setItem('nc_country',country); localStorage.setItem('nc_currency',currency); localStorage.setItem('nc_lang',lang); }catch(e){}
-    applyLanguage(lang);
-    fetch('/accounts/set-preference/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')}, body: JSON.stringify({country_code:country, currency:currency, language:lang})}).catch(function(){});
-    closeLangModal();
-    NC_applyCurrency();
-    location.reload();
-  }
-  function setLang(code){ openLangModal(); }
-  function showLoginModal(){ var el=document.getElementById('loginModalTransparent'); if(el) el.classList.add('show'); }
-  function closeLoginModal(){ var el=document.getElementById('loginModalTransparent'); if(el) el.classList.remove('show'); }
-  function openAppDownload(){ var m=document.getElementById('appDownloadModal'); if(m) m.style.display='flex'; }
-  function closeAppDownload(){ var m=document.getElementById('appDownloadModal'); if(m) m.style.display='none'; }
-  function joinAppWaitlist(phone){
-    var msg=document.getElementById('waitlistMsg');
-    if(msg) msg.innerText = 'Thanks! We will notify you about '+phone+' once the app launches!';
-    try{ localStorage.setItem('appWaitlist_'+phone, 'yes'); }catch(e){}
-  }
-  function openSpinModal(){
-    if(!window.isLoggedIn){ showLoginModal(); return; }
-    var m = document.getElementById('spinModal');
-    if(!m){ alert('Please log in first to spin!'); return; }
-    m.style.display = 'flex';
-  }
-  function closeSpinModal(){
-    var m = document.getElementById('spinModal');
-    if(m) m.style.display = 'none';
-    try{ localStorage.setItem('spinShownToday', new Date().toDateString()); }catch(e){}
-  }
-  var spinning = false; var currentDeg = 0;
-  function spinWheel(){
-    if(spinning) return; spinning = true;
-    var prizes = ['FREE DELIVERY! Code: FREEDEL','10% OFF! Code: CURE10','FREE CONSULTATION! Code: FREECONSULT','₦500 OFF! Code: CURE500','15% OFF GLOW! Code: GLOW15','TRY AGAIN - Spin Again!','FREE VITAMIN C! Code: FREEVITC','20% OFF! Code: CURE20'];
-    var idx = Math.floor(Math.random()*8);
-    var target = 360 - (idx*45 + 22.5);
-    currentDeg += 5*360 + target - (currentDeg % 360);
-    var w = document.getElementById('wheel'); if(w) w.style.transform = 'rotate(' + currentDeg + 'deg)';
-    var r = document.getElementById('spinResult'); if(r) r.innerText = 'Spinning... good luck!';
-    setTimeout(function(){ if(r) r.innerText = 'YOU WIN: ' + prizes[idx]; spinning = false; }, 3300);
-  }
-  function updateBadge(count){
-    var n = Number(count) || 0;
-    document.querySelectorAll('#cartCount, .cart-badge, .cart-count, [data-cart-count]').forEach(function(b){
-      b.textContent = n;
-      b.style.display = 'inline-block';
-    });
-  }
-  function updateCartUI(){
-    fetch('/store/cart-count/').then(function(r){ return r.json(); }).then(function(d){ updateBadge(d.count); }).catch(function(){});
-  }
-  function clearCart(){ updateCartUI(); }
-  function SITE_addToCart(slug, qty, price, name, image, form, flavor, strength, pack){
-    return PD_addToCart(slug, qty || 1, form || '', flavor || '', pack || '');
-  }
-  function addToCart(id, name, price, image, basePrice){
-    return SITE_addToCart(id, 1, price, name, image, '', '', '', '');
-  }
-  function PD_addToCart(productId, qty, size, color, weight){
-    qty = Number(qty) || 1;
-    return fetch('/store/add-to-cart/', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/x-www-form-urlencoded','X-CSRFToken': getCookie('csrftoken')},
-      body: 'product_id=' + encodeURIComponent(productId) + '&quantity=' + qty + '&size=' + encodeURIComponent(size||'') + '&color=' + encodeURIComponent(color||'') + '&weight=' + encodeURIComponent(weight||'')
-    })
-    .then(function(r){ return r.json(); })
-    .then(function(d){ if(d.count !== undefined) updateBadge(d.count); showToast('Added to cart!'); return d; })
-    .catch(function(e){ showToast('Could not add to cart'); });
-  }
-  function openCart(){ window.location.href='/store/cart/'; }
-  function closeCart(){}
-  function changeQty(){}
-  function removeFromCart(){}
-  function goCheckout(){ window.location.href='/store/cart/'; }
-  function claimTip(){ showToast('Tip claimed! Come back tomorrow for new tip'); }
-  function shareTip(){ if(navigator.share){ navigator.share({title:'Natures Cure', text:'Check this health tip', url:window.location.href}); } else { showToast('Link copied! Share it on WhatsApp'); } }
-  var liveTimer = null;
-  function showSearchDrop(){ var d=document.getElementById('searchDrop'); if(d) d.classList.add('show'); }
-  function renderLiveResults(q, results){
-    var liveBox = document.getElementById('liveResults');
-    if(!liveBox) return;
-    if(!results || results.length===0){
-      liveBox.innerHTML='<div class="live-loading">No result for "'+q+'" - <a href="/store/shop/?q='+encodeURIComponent(q)+'">See all</a></div>';
-      return;
-    }
-    var html='<div style="font-size:13px;font-weight:700;margin-bottom:6px">Products</div>';
-    results.forEach(function(p){
-      var url = p.url || ('/store/product/' + (p.slug || '') + '/');
-      var img = p.image || '/static/Natures-cure-logo.jpg';
-      html += '<a class="live-item" href="'+url+'"><img src="'+img+'"><div><b>'+p.name+'</b><span>'+NC_format(p.price)+'</span></div></a>';
-    });
-    html += '<a href="/store/shop/?q='+encodeURIComponent(q)+'" style="display:block;text-align:center;padding:10px;font-size:13px;font-weight:700;color:#0A7A42;text-decoration:none">See all results for "'+q+'" <i class="fa-solid fa-arrow-right"></i></a>';
-    liveBox.innerHTML=html;
-  }
-  function liveSearch(q){
-    showSearchDrop();
-    var liveBox = document.getElementById('liveResults');
-    var hist = document.getElementById('historySection');
-    if(!q || q.length < 2){ if(liveBox) liveBox.innerHTML=''; if(hist) hist.style.display='block'; return; }
-    if(hist) hist.style.display='none';
-    if(liveBox) liveBox.innerHTML='<div class="live-loading"><i class="fa-solid fa-spinner fa-spin"></i> Searching...</div>';
-    clearTimeout(liveTimer);
-    liveTimer = setTimeout(function(){
-      fetch('/store/api/live-search/?q=' + encodeURIComponent(q))
-        .then(function(r){ if(!r.ok) throw new Error('no api'); return r.json(); })
-        .then(function(data){ renderLiveResults(q, data.results || []); })
-        .catch(function(){ renderLiveResults(q, []); });
-    }, 200);
-  }
-  function goSearch(q){ var inp=document.getElementById('searchInput'); if(inp) inp.value=q; var f=document.getElementById('searchForm'); if(f) f.submit(); }
-  function removeTag(el){ if(el.parentElement) el.parentElement.remove(); }
-  function clearHistory(){ var h=document.getElementById('historyTags'); if(h) h.innerHTML='<span style="font-size:13px;color:#999">No recent searches</span>'; }
-  function switchTab(btn,type){
-    document.querySelectorAll('.discover-tabs button').forEach(function(b){ b.classList.remove('active'); });
-    btn.classList.add('active');
-    var list=document.getElementById('discoverList');
-    if(!list) return;
-    if(type==='discover'){ list.innerHTML='<a href="/store/shop/?q=Vitamin+C"><i class="fa-solid fa-magnifying-glass"></i> Vitamin C 1000mg</a><a href="/store/shop/?q=Collagen"><i class="fa-solid fa-magnifying-glass"></i> Collagen Peptides</a><a href="/store/shop/?q=Omega+3"><i class="fa-solid fa-magnifying-glass"></i> Omega 3 Fish Oil</a>'; }
-    else { list.innerHTML='<a href="/store/shop/?q=Skin"><i class="fa-solid fa-magnifying-glass"></i> Skin & Beauty</a><a href="/store/shop/?q=Vitamin+D"><i class="fa-solid fa-magnifying-glass"></i> Vitamin D</a><a href="/store/shop/?q=Zinc"><i class="fa-solid fa-magnifying-glass"></i> Zinc</a>'; }
-  }
-  function openCameraSearch(){
-    var m=document.getElementById('cameraModal'); if(m) m.style.display='flex';
-    var r=document.getElementById('cameraResults'); if(r) r.innerHTML='';
-    var h=document.getElementById('cameraHintResults'); if(h) h.innerHTML='';
-    var inp=document.getElementById('cameraHintInput'); if(inp) inp.value='';
-  }
-  function closeCameraSearch(){ var m=document.getElementById('cameraModal'); if(m) m.style.display='none'; }
-  function previewCameraImage(input){
-    if(!input.files || !input.files[0]) return;
-    var file = input.files[0];
-    var reader = new FileReader();
-    reader.onload = function(e){
-      var p=document.getElementById('cameraPreview'); if(p) p.innerHTML = '<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover">';
-      var b=document.getElementById('cameraSearchBtn'); if(b) b.style.display='block';
-    };
-    reader.readAsDataURL(file);
-  }
-  var cameraHintTimer = null;
-  function liveCameraHint(q){
-    var box = document.getElementById('cameraHintResults');
-    if(!box) return;
-    if(!q || q.length < 2){ box.innerHTML=''; return; }
-    clearTimeout(cameraHintTimer);
-    cameraHintTimer = setTimeout(function(){
-      fetch('/store/api/live-search/?q=' + encodeURIComponent(q))
-        .then(function(r){ return r.json(); })
-        .then(function(data){
-          var results = data.results || [];
-          if(results.length===0){ box.innerHTML='<div style="font-size:12px;color:#888;padding:4px">No match for "'+q+'"</div>'; return; }
-          var html='<b style="font-size:12px">From your shop database:</b>';
-          results.slice(0,4).forEach(function(p){
-            var url = p.url || ('/store/product/' + (p.slug || '') + '/');
-            html += '<a class="live-item" href="'+url+'"><img src="'+(p.image || '/static/Natures-cure-logo.jpg')+'"><div><b>'+p.name+'</b><span>'+NC_format(p.price)+'</span></div></a>';
-          });
-          box.innerHTML = html;
-        }).catch(function(){});
-    }, 200);
-  }
-  function doImageSearch(){
-    var input = document.getElementById('cameraInput');
-    var hintEl = document.getElementById('cameraHintInput');
-    var hint = hintEl ? hintEl.value.trim() : '';
-    var mainSearch = document.getElementById('searchInput');
-    if(!hint && mainSearch) hint = mainSearch.value.trim();
-    if(!input.files || !input.files[0]){
-      if(hint){
-        fetch('/store/api/live-search/?q=' + encodeURIComponent(hint)).then(function(r){return r.json();}).then(function(data){
-          var box=document.getElementById('cameraResults');
-          var results=data.results||[];
-          if(!results.length){ box.innerHTML='<p style="font-size:13px">No match for "'+hint+'"</p>'; return; }
-          var html='<b style="font-size:13px">Results for "'+hint+'" from database:</b>';
-          results.forEach(function(p){ var url=p.url||('/store/product/'+(p.slug||'')+'/'); html+='<a class="live-item" href="'+url+'"><img src="'+(p.image||'/static/Natures-cure-logo.jpg')+'"><div><b>'+p.name+'</b><span>'+NC_format(p.price)+'</span></div></a>'; });
-          box.innerHTML=html;
-        });
-        return;
-      }
-      alert('Please upload a picture or type a product name first'); return;
-    }
-    var form = new FormData();
-    form.append('image', input.files[0]);
-    if(hint) form.append('q', hint);
-    var box=document.getElementById('cameraResults');
-    if(box) box.innerHTML = '<div class="live-loading"><i class="fa-solid fa-spinner fa-spin"></i> Searching your database...</div>';
-    fetch('/store/api/image-search/', {
-      method:'POST',
-      headers:{'X-CSRFToken': getCookie('csrftoken')},
-      body: form
-    })
-      .then(function(r){ return r.text(); })
-      .then(function(text){
-        var data = JSON.parse(text);
-        if(!data.results || data.results.length===0){ if(box) box.innerHTML = '<p style="font-size:13px">No match found. <a href="/store/shop/">Go to Shop</a></p>'; return; }
-        var html = '<b style="font-size:13px">Similar products ('+data.results.length+') from your database' + (data.searched ? ' for "'+data.searched+'"' : '') + ':</b>';
-        data.results.slice(0,6).forEach(function(p){
-          var url = p.url || ('/store/product/' + (p.slug || '') + '/');
-          html += '<a class="live-item" href="'+url+'"><img src="'+(p.image || '/static/Natures-cure-logo.jpg')+'"><div><b>'+p.name+'</b><span>'+NC_format(p.price)+'</span></div></a>';
-        });
-        if(box) box.innerHTML = html;
-      })
-      .catch(function(e){ if(box) box.innerHTML = '<p style="font-size:13px;color:red">Error: '+e.message+'</p>'; });
-  }
-  var megaCloseTimer = null;
-  function showMegaCat(id, el){
-    document.querySelectorAll('.mega-cat').forEach(function(c){ c.classList.remove('active'); });
-    if(el) el.classList.add('active');
-    document.querySelectorAll('.mega-cat-content').forEach(function(c){ c.style.display='none'; });
-    var box = document.getElementById(id);
-    if(box) box.style.display='block';
-  }
-  function openMega(){ if(megaCloseTimer) clearTimeout(megaCloseTimer); var p=document.getElementById('megaPanel'); if(p) p.classList.add('show'); }
-  function closeMega(){ var p=document.getElementById('megaPanel'); if(p) p.classList.remove('show'); }
-  function closeMegaDelayed(){ if(megaCloseTimer) clearTimeout(megaCloseTimer); megaCloseTimer = setTimeout(function(){ closeMega(); }, 300); }
-  function cancelClose(){ if(megaCloseTimer) clearTimeout(megaCloseTimer); }
-  function toggleMega(){ var p=document.getElementById('megaPanel'); if(!p) return; if(p.classList.contains('show')){ p.classList.remove('show'); } else { openMega(); } }
-  document.addEventListener('click', function(e){
-    var w=document.querySelector('.aliex-search-wrap');
-    if(w && !w.contains(e.target)){ var d=document.getElementById('searchDrop'); if(d) d.classList.remove('show'); }
-    var mw=document.getElementById('megaWrap');
-    if(mw && !mw.contains(e.target)) closeMega();
-  });
-  (function(){
-    var savedLang = 'EN';
-    try{ savedLang = localStorage.getItem('nc_lang') || 'EN'; }catch(e){}
-    applyLanguage(savedLang);
-    updateCartUI();
-    NC_applyCurrency();
-    try{ localStorage.removeItem('hmn_cart'); }catch(e){}
-    function showPage(){
-      document.documentElement.style.visibility='visible';
-      document.documentElement.style.opacity='1';
-    }
-    window.addEventListener('load', showPage);
-    setTimeout(showPage, 1500);
-  })();
-  function showToast(msg){
-    var t = document.getElementById('toast');
-    if(!t) return;
-    t.innerText = msg; t.style.display='block';
-    setTimeout(function(){ t.style.display='none'; }, 2000);
-  }
-</script>
 {% endif %}
+
+<style>
+#mobileSidebar{ z-index:10003 !important; }
+#mobileSidebarOverlay{ z-index:10002 !important; }
+#mobileSidebar .ms-head button{ z-index:10004 !important; position:relative; pointer-events:auto !important; }
+.account-wrap{ position:relative; z-index:10001 !important; }
+@media(max-width:768px){
+  .aliex-topbar, .aliex-topbar .aliex-header{
+    transform:none !important; -webkit-transform:none !important;
+    will-change:auto !important; contain:none !important;
+    overflow:visible !important;
+  }
+  .account-wrap .account-dropdown{
+    position:absolute !important; top:calc(100% + 8px) !important;
+    right:0 !important; left:auto !important;
+    width:250px !important; max-width:calc(100vw - 16px) !important;
+    display:none !important; z-index:10001 !important;
+  }
+  .account-wrap.open .account-dropdown{ display:block !important; }
+}
+</style>
+
+<script>
+function toggleAccount(e){
+  if(e){ e.preventDefault(); e.stopPropagation(); }
+  var w = document.getElementById('accountWrap');
+  if(!w) return;
+  // FIX: close sidebar WITHOUT touching account - old code removed 'open' here
+  var s = document.getElementById('mobileSidebar');
+  var o = document.getElementById('mobileSidebarOverlay');
+  if(s){ s.classList.remove('open'); s.style.display='none'; s.style.left='-300px'; }
+  if(o){ o.classList.remove('show'); o.style.display='none'; }
+  w.classList.toggle('open');
+}
+function openMobileSidebar(){
+  var s = document.getElementById('mobileSidebar');
+  var o = document.getElementById('mobileSidebarOverlay');
+  if(s){ s.classList.add('open'); s.style.display='flex'; s.style.left='0'; }
+  if(o){ o.classList.add('show'); o.style.display='block'; }
+  var w = document.getElementById('accountWrap');
+  if(w) w.classList.remove('open');
+}
+function closeMobileSidebar(){
+  var s = document.getElementById('mobileSidebar');
+  var o = document.getElementById('mobileSidebarOverlay');
+  if(s){ s.classList.remove('open'); s.style.display='none'; s.style.left='-300px'; }
+  if(o){ o.classList.remove('show'); o.style.display='none'; }
+  // FIX: DO NOT remove account open here - that was the bug
+}
+document.addEventListener('click', function(e){
+  var w = document.getElementById('accountWrap');
+  if(w && !w.contains(e.target)) w.classList.remove('open');
+});
+document.documentElement.style.visibility = 'visible';
+document.documentElement.style.opacity = '1';
+</script>
+<script>
+/* NO HISTORY / NO AUTOCOMPLETE FOR ALL INPUTS ON WHOLE WEBSITE */
+document.addEventListener('DOMContentLoaded', function(){
+  // 1. All forms
+  document.querySelectorAll('form').forEach(function(f){
+    f.setAttribute('autocomplete','off');
+  });
+  // 2. All inputs, textarea, select
+  document.querySelectorAll('input, textarea, select').forEach(function(el){
+    var type = (el.getAttribute('type') || '').toLowerCase();
+    // For password, use new-password so browser does not suggest old ones
+    if(type === 'password'){
+      el.setAttribute('autocomplete','new-password');
+    } else if(type === 'email'){
+      el.setAttribute('autocomplete','off');
+    } else {
+      el.setAttribute('autocomplete','off');
+    }
+    el.setAttribute('autocorrect','off');
+    el.setAttribute('autocapitalize','off');
+    el.setAttribute('spellcheck','false');
+  });
+});
+</script>
+
+</body>
+</html>

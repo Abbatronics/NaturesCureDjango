@@ -1,24 +1,66 @@
 <!DOCTYPE html>
 <html>
 <head><title>Edit Agent Profile</title><meta name="viewport" content="width=device-width, initial-scale=1">
-<style>body{font-family:Arial;background:#f4f6f8;padding:20px}.card{max-width:500px;margin:0 auto;background:#fff;padding:20px;border-radius:10px}input,textarea{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-radius:6px}button{background:#0f5132;color:#fff;padding:12px;border:none;border-radius:6px;width:100%;cursor:pointer}a{color:#0f5132}</style>
+<style>
+*{box-sizing:border-box;}
+body{font-family:Arial,sans-serif;background:#f3f4f6;padding:20px;margin:0;color:#111827;}
+.card{max-width:520px;margin:0 auto;background:#fff;padding:24px;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.08);border:1px solid #e5e7eb;}
+.page-head{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+.icon-box{width:46px;height:46px;border-radius:12px;background:#dcfce7;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.page-head h2{margin:0;font-size:20px;color:#111827 !important;}
+.subtitle{color:#6b7280 !important;font-size:13px;margin:0 0 18px 58px;line-height:1.5;}
+label{display:block;font-size:13px;font-weight:700;color:#111827 !important;margin:16px 0 6px 0;}
+input,textarea{width:100%;padding:12px 14px;margin:0;border:1px solid #d1d5db;border-radius:10px;font-size:14px;color:#111827 !important;background:#f9fafb !important;outline:none;}
+input:focus,textarea:focus{border-color:#16a34a;background:#fff !important;}
+textarea{resize:vertical;}
+.avatar-preview{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #dcfce7;display:block;margin:4px 0 10px 0;}
+.avatar-empty{width:84px;height:84px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;margin:4px 0 10px 0;border:2px dashed #d1d5db;}
+.hint{font-size:12px;color:#6b7280 !important;margin-top:6px;}
+button{background:#16a34a !important;color:#fff !important;padding:13px;border:none;border-radius:999px;width:100%;cursor:pointer;font-weight:800;font-size:15px;margin-top:20px;display:flex;align-items:center;justify-content:center;gap:8px;}
+button:hover{background:#15803d !important;}
+a.back{color:#111827 !important;text-decoration:none;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:7px;margin-top:16px;}
+a.back:hover{color:#16a34a !important;}
+@media(max-width:600px){body{padding:12px;}.card{padding:18px;}.subtitle{margin-left:0;}}
+</style>
 </head>
 <body>
 <div class="card">
-<h2>👤 My Agent Profile</h2>
-<p><small>This name + photo is what customers see when you reply.</small></p>
+<div class="page-head">
+  <div class="icon-box">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+  </div>
+  <h2>My Agent Profile</h2>
+</div>
+<p class="subtitle">This name + photo is what customers see when you reply.</p>
+
 <form method="POST" enctype="multipart/form-data">
 {% csrf_token %}
-<label>Display Name</label>
-<input name="display_name" value="{{ profile.display_name }}" placeholder="e.g. Aisha - NaturesCure Support">
-<label>Intro Message (sent automatically on your first reply)</label>
-<textarea name="intro_message" rows="3">{{ profile.intro_message }}</textarea>
+<label for="display_name">Display Name</label>
+<input id="display_name" name="display_name" value="{{ profile.display_name }}" placeholder="e.g. Aisha - NaturesCure Support">
+
+<label for="intro_message">Intro Message <span style="font-weight:400; color:#6b7280 !important;">(sent automatically on your first reply)</span></label>
+<textarea id="intro_message" name="intro_message" rows="3" placeholder="Hello! Thank you for contacting NaturesCure. How can I help you?">{{ profile.intro_message }}</textarea>
+
 <label>Avatar Photo</label>
-{% if profile.avatar %}<br><img src="{{ profile.avatar.url }}" style="width:80px;height:80px;border-radius:50%;object-fit:cover"><br>{% endif %}
+{% if profile.avatar %}
+<img src="{{ profile.avatar.url }}" class="avatar-preview">
+{% else %}
+<div class="avatar-empty">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+</div>
+{% endif %}
 <input type="file" name="avatar" accept="image/*">
-<button type="submit">Save Profile</button>
+<div class="hint">Choose a clear photo of you. JPG or PNG, max 5MB.</div>
+
+<button type="submit">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  Save Profile
+</button>
 </form>
-<br><a href="{% url 'agent_dashboard' %}">← Back to Dashboard</a>
+<a class="back" href="{% url 'agent_dashboard' %}">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+  Back to Dashboard
+</a>
 </div>
 </body>
 </html>

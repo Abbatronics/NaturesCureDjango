@@ -1,26 +1,82 @@
 {% extends 'admin/base_site.html' %}
 {% block content %}
-<div style="padding:20px; max-width:900px; margin:auto; font-family:sans-serif;">
-  <h2>👀 Live Visitors - <span id="total" style="color:#16a34a;">0</span> Online Now</h2>
-  <p>Customers: <b id="customers">0</b> | Auto-refresh every 5 seconds</p>
-  <p><a href="{% url 'agent_dashboard' %}" style="background:#16a34a; color:white; padding:8px 16px; border-radius:20px; text-decoration:none;">← Back to Agent Dashboard</a></p>
-  <table style="width:100%; border-collapse:collapse; margin-top:20px;">
-    <thead><tr style="background:#f1f5f9;"><th style="padding:10px; text-align:left;">Page</th><th>Device</th><th>IP</th><th>Last Seen</th><th>Type</th></tr></thead>
-    <tbody id="visitor-rows"></tbody>
-  </table>
+<style>
+*{color-scheme: light !important;}
+.live-wrap{padding:20px; max-width:1000px; margin:auto; font-family:sans-serif; background:#f3f4f6; border-radius:12px;}
+.live-card{background:#fff !important; border:1px solid #e5e7eb; border-radius:14px; padding:18px; box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.stat-label{color:#6b7280 !important; font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase;}
+.stat-num{color:#111827 !important; font-size:30px; font-weight:900; line-height:1.1; margin-top:4px;}
+.icon-box{width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.pill-btn{display:inline-flex; align-items:center; gap:7px; padding:9px 14px; border-radius:999px; text-decoration:none; font-weight:700; font-size:13px; color:white !important; background:#16a34a !important;}
+table{width:100%; border-collapse:collapse; background:white !important;}
+th{background:#f8fafc !important; padding:11px 10px; text-align:left; font-size:12px; color:#6b7280 !important; text-transform:uppercase; letter-spacing:.4px;}
+td{padding:11px 10px; border-bottom:1px solid #f1f5f9; font-size:14px; color:#111827 !important;}
+tr:last-child td{border-bottom:none;}
+.badge{display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700;}
+.badge-customer{background:#dcfce7; color:#166534 !important;}
+.badge-staff{background:#dbeafe; color:#1e40af !important;}
+.dot{width:8px; height:8px; border-radius:50%; background:#16a34a; display:inline-block; animation:pulse 1.5s infinite;}
+@keyframes pulse{0%{opacity:1} 50%{opacity:.4} 100%{opacity:1}}
+@media(max-width:700px){.stats{grid-template-columns:1fr !important;}}
+</style>
+
+<div class="live-wrap">
+  <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; align-items:center;">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div class="icon-box" style="background:#dbeafe;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+      <div>
+        <h2 style="margin:0; color:#111827 !important; font-size:22px; display:flex; align-items:center; gap:10px;">Live Visitors <span style="display:inline-flex; align-items:center; gap:6px; background:#dcfce7; color:#166534 !important; font-size:13px; padding:4px 10px; border-radius:999px;"><span class="dot"></span><span id="total" style="color:#166534 !important;">0</span> Online Now</span></h2>
+        <p style="margin:4px 0 0 0; color:#6b7280 !important; font-size:13px;">Auto-refresh every 5 seconds</p>
+      </div>
+    </div>
+    <a href="{% url 'agent_dashboard' %}" class="pill-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Back to Agent Dashboard
+    </a>
+  </div>
+
+  <div class="stats" style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:16px 0;">
+    <div class="live-card" style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <div><div class="stat-label">Total Online</div><div id="total2" class="stat-num">0</div></div>
+      <div class="icon-box" style="background:#dbeafe;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+    </div>
+    <div class="live-card" style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <div><div class="stat-label">Customers</div><div id="customers" class="stat-num" style="color:#16a34a !important;">0</div></div>
+      <div class="icon-box" style="background:#dcfce7;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="live-card" style="padding:0; overflow:hidden;">
+    <div style="padding:16px 18px 0 18px;"><h3 style="margin:0; font-size:15px; font-weight:800; color:#111827 !important;">Who is browsing now</h3><p style="margin:4px 0 12px 0; color:#6b7280 !important; font-size:13px;">Live activity from your store</p></div>
+    <table>
+      <thead><tr><th>Page</th><th>Device</th><th>IP</th><th>Last Seen</th><th>Type</th></tr></thead>
+      <tbody id="visitor-rows"></tbody>
+    </table>
+  </div>
 </div>
+
 <script>
 function loadVisitors(){
   fetch('/chatbot/admin/live-visitors/api/')
     .then(r=>r.json())
     .then(d=>{
       document.getElementById('total').innerText = d.total;
+      document.getElementById('total2').innerText = d.total;
       document.getElementById('customers').innerText = d.customers;
       let html = '';
       d.visitors.forEach(v=>{
-        html += `<tr style="border-bottom:1px solid #eee;"><td style="padding:10px;">${v.page}</td><td>${v.device}</td><td>${v.ip}</td><td>${v.last_seen}</td><td>${v.is_staff ? 'Staff' : 'Customer'}</td></tr>`;
+        let badge = v.is_staff
+          ? '<span class="badge badge-staff">Staff</span>'
+          : '<span class="badge badge-customer"><span style="width:6px;height:6px;border-radius:50%;background:#16a34a;display:inline-block;"></span>Customer</span>';
+        html += '<tr><td style="font-weight:600;">' + v.page + '</td><td>' + v.device + '</td><td style="color:#6b7280 !important;">' + v.ip + '</td><td>' + v.last_seen + '</td><td>' + badge + '</td></tr>';
       });
-      document.getElementById('visitor-rows').innerHTML = html || '<tr><td colspan="5" style="padding:20px; text-align:center;">No visitors online</td></tr>';
+      document.getElementById('visitor-rows').innerHTML = html || '<tr><td colspan="5" style="padding:24px; text-align:center; color:#6b7280 !important;">No visitors online right now</td></tr>';
     });
 }
 loadVisitors();

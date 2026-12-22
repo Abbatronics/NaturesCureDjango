@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | Natures Cure Administration{% endblock %}
+
+{% block branding %}
+<h1 id="site-name" style="display:flex;align-items:center;gap:10px;">
+  <a href="{% url 'admin:index' %}" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;">
+    <img src="{% static 'Natures-cure-logo.jpg' %}" alt="Natures Cure" style="width:36px;height:36px;border-radius:8px;object-fit:cover;background:#fff;padding:2px;">
+    Natures Cure Administration
+  </a>
+</h1>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  #header{background:#0A7A42 !important;}
+  #header a:link, #header a:visited{color:#fff !important;}
+  .module h2, .module caption, .inline-group h2{background:#0A7A42 !important;}
+  div.breadcrumbs{background:#0E2E1F !important;}
+  .button, input[type=submit], input[type=button], .submit-row input, a.button{background:#0A7A42 !important;}
+</style>
+{% endblock %}

@@ -32,9 +32,9 @@
   <div class="ax-main">
     <a href="/store/my-orders/" style="color:#666;text-decoration:none;font-size:13px">Home / Orders / Details</a>
 
-    <!-- BOX 1 -->
     <div class="ae-card" style="margin-top:14px">
-      <h1 class="ae-status" style="text-transform:capitalize">
+      <h1 class="ae-status" style="text-transform:capitalize; display:flex; align-items:center; gap:10px;">
+        <span style="width:10px;height:10px;border-radius:50%;background:#16a34a;display:inline-block;flex-shrink:0;"></span>
         {% if order.status == 'pending' %}Pending{% elif order.status == 'processing' %}Processing{% elif order.status == 'confirmed' %}Confirmed{% elif order.status == 'completed' %}Completed{% elif order.status == 'cancelled' %}Expired{% else %}{{ order.status }}{% endif %}
       </h1>
       <p class="ae-sub">
@@ -45,12 +45,16 @@
       {% endif %}
     </div>
 
-    <!-- BOX 2: ORDER SERVICES -->
     <div class="ae-card">
-      <div style="font-weight:800;margin-bottom:6px">✔ Choice Order services</div>
+      <div style="font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12.5 11 15.5 16 9.5"/></svg>
+        Choice Order services
+      </div>
       <div class="ae-row">
         <div style="display:flex;gap:12px;align-items:flex-start">
-          <span class="ae-icon">🛡️</span>
+          <span class="ae-icon" style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:#dcfce7;flex-shrink:0;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </span>
           <div><b>Shipping Guarantee</b><br><span style="font-size:12px;color:#888">Get a coupon if your order is not shipped within the promised time</span></div>
         </div>
         <button class="ae-btn-outline">View</button>
@@ -59,7 +63,9 @@
       {% if order.payment_status|lower == 'paid' or order.payment_status|lower == 'success' or order.payment_status|lower == 'completed' %}
       <div class="ae-row">
         <div style="display:flex;gap:12px;align-items:flex-start">
-          <span class="ae-icon">↩️</span>
+          <span class="ae-icon" style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:#dbeafe;flex-shrink:0;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+          </span>
           <div><b>Return &amp; refund policy</b><br><span style="font-size:12px;color:#888">Eligible for returns and refunds, within the designated order protection period</span></div>
         </div>
         <button class="ae-btn-outline" onclick="window.location.href='{% url 'return_policy' %}'">View</button>
@@ -68,11 +74,12 @@
       {% endif %}
     </div>
 
-    <!-- BOX 3: ADDRESS + REF -->
     <div class="ae-card" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
       <div style="flex:1;min-width:260px">
         <div style="display:flex;gap:10px">
-          <span style="font-size:20px">📍</span>
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:#fee2e2;flex-shrink:0;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </span>
           <div>
             <b>{{ order.customer_name }} +{{ order.phone }}</b><br>
             <span style="color:#555;font-size:14px">{{ order.address }}<br>{{ order.state }}, Nigeria{% if order.note %}<br>Note: {{ order.note }}{% endif %}</span>
@@ -80,18 +87,23 @@
         </div>
       </div>
       <div style="min-width:280px;font-size:13px;color:#555;line-height:1.9">
-        <div>🧾 Ref. Number: <b id="refNum">{{ order.order_number }}</b> <span class="ae-copy" onclick="copyRef()">Copy</span></div>
+        <div style="display:flex;align-items:center;gap:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><line x1="16" y1="8" x2="8" y2="8"/><line x1="16" y1="12" x2="8" y2="12"/></svg>
+          Ref. Number: <b id="refNum">{{ order.order_number }}</b> <span class="ae-copy" onclick="copyRef()">Copy</span>
+        </div>
         <div>Order placed on: {{ order.created_at|date:"M j, Y" }}</div>
         <div>Order completed on: {% if order.status == 'completed' or order.status == 'confirmed' %}{{ order.updated_at|date:"M j, Y" }}{% else %}—{% endif %}</div>
-        <div>Payment: {{ order.payment_method }} • {{ order.payment_status }}</div>
+        <div>Payment: {{ order.payment_method }} &bull; {{ order.payment_status }}</div>
       </div>
     </div>
 
-    <!-- BOX 4: PRODUCT LIST -->
     <div class="ae-card">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <b>✔ Choice &nbsp; Natures Cure Store</b>
-        <span style="font-size:13px;color:#888">Total: ₦{{ order.total }}</span>
+        <b style="display:flex;align-items:center;gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12.5 11 15.5 16 9.5"/></svg>
+          Choice &nbsp; Natures Cure Store
+        </b>
+        <span style="font-size:13px;color:#888">Total: <span data-ngn="{{ order.total }}">{{ order.total }}</span></span>
       </div>
       {% for item in order.items.all %}
       <div class="ae-item">
@@ -99,10 +111,10 @@
         <div style="flex:1;min-width:0">
           <b style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ item.product_name }}</b>
           <span style="font-size:12px;color:#888">{{ item.variant }}</span><br>
-          <span style="font-size:14px">₦{{ item.price }} &nbsp; x{{ item.quantity }}</span>
+          <span style="font-size:14px"><span data-ngn="{{ item.price }}">{{ item.price }}</span> &nbsp; x{{ item.quantity }}</span>
         </div>
         <div style="text-align:right;min-width:150px;">
-          <b>₦{{ item.subtotal }}</b><br>
+          <b data-ngn="{{ item.subtotal }}">{{ item.subtotal }}</b><br>
           <button class="ae-btn-outline" style="margin-top:8px" onclick="window.location.href='/store/'">Add to Cart</button>
         </div>
       </div>
@@ -110,35 +122,43 @@
       <p>No items for this order.</p>
       {% endfor %}
       <div style="text-align:right;font-size:14px;line-height:1.9;border-top:1px solid #F5F5F5;padding-top:12px">
-        Subtotal: ₦{{ order.subtotal }}<br>
-        Shipping: ₦{{ order.shipping_fee }}<br>
-        Discount: -₦{{ order.extra_discount }}<br>
-        <b style="font-size:18px">Total: ₦{{ order.total }}</b>
+        Subtotal: <span data-ngn="{{ order.subtotal }}">{{ order.subtotal }}</span><br>
+        Shipping: <span data-ngn="{{ order.shipping_fee }}">{{ order.shipping_fee }}</span><br>
+        Discount: -<span data-ngn="{{ order.extra_discount }}">{{ order.extra_discount }}</span><br>
+        <b style="font-size:18px">Total: <span data-ngn="{{ order.total }}">{{ order.total }}</span></b>
       </div>
     </div>
 
-    <!-- ★ BOX 5: RETURN LINK - NOW WITH PRODUCT NAME FROM DATABASE -->
     {% if order.status|lower == 'confirmed' or order.status|lower == 'completed' or order.status|lower == 'delivered' %}
     {% if order.payment_status|lower == 'paid' or order.payment_status|lower == 'success' or order.payment_status|lower == 'completed' %}
     {% with first_item=order.items.all|first %}
     <div class="ae-card" style="padding:4px 16px">
       <a href="{% url 'create_dispute' %}?order_number={{ order.order_number }}&order_total={{ order.total }}&product_name={{ first_item.product_name|urlencode }}" style="display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:#000;padding:12px 0">
         <span style="display:flex;gap:12px;align-items:flex-start">
-          <span class="ae-icon">↩️</span>
+          <span class="ae-icon" style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:#dbeafe;flex-shrink:0;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+          </span>
           <span><b>Return &amp; refund</b><br><span style="font-size:12px;color:#888">Request a return for this order</span></span>
         </span>
-        <span style="color:#0A7A42;font-size:20px">›</span>
+        <span style="color:#0A7A42;display:inline-flex;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A7A42" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
       </a>
     </div>
     {% endwith %}
     {% endif %}
     {% endif %}
 
-    <a href="/store/my-orders/" style="color:#0A7A42;text-decoration:none;font-weight:700">← Back to My Orders</a>
+    <a href="/store/my-orders/" style="color:#0A7A42;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:7px;margin-top:6px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0A7A42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Back to My Orders
+    </a>
   </div>
 </div>
 
 <script>
+/* ===== CURRENCY - REFERENCE FROM BASE.HTML ONLY, NO NEW RATE HERE ===== */
+if(typeof NC_applyCurrency === 'function'){ NC_applyCurrency(); }
 function copyRef(){
   var t = document.getElementById('refNum').innerText;
   navigator.clipboard.writeText(t).then(()=>{ alert('Ref. Number copied: ' + t); });

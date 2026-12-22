@@ -50,13 +50,15 @@
         <a href="{% url 'wishlist' %}" class="icon-box"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-9.8-9.2C.7 8.9 2.2 5 5.9 5c2.2 0 3.6 1.2 6.1 3.5C14.5 6.2 15.9 5 18.1 5c3.7 0 5.2 3.9 3.7 6.8C19.5 16.1 12 21 12 21z"/></svg><b>Wish List</b><small>{{ wishlist_count|default:0 }}</small></a>
         <a href="{% url 'my_orders' %}" class="icon-box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>Total Orders</b><small>{{ total_orders|default:0 }}</small></a>
         <a href="/dashboard/" class="icon-box"><svg viewBox="0 0 24 24"><path d="M3 8V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2.5 2.5 0 0 0 0 5v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2.5 2.5 0 0 0 0-5z"/><path d="M13 8v8"/></svg><b>Coupons</b><small>{{ coupons_count }}</small></a>
-        <a href="{% url 'payment' %}" class="icon-box"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg><b>Shopping Credit</b><small>₦{{ wallet_balance|default:0|floatformat:0 }}</small></a>
+        <a href="{% url 'payment' %}" class="icon-box"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg><b>Shopping Credit</b><small data-ngn="{{ wallet_balance|default:0|floatformat:0 }}">{{ wallet_balance|default:0|floatformat:0 }}</small></a>
       </div>
     </div>
     <div class="ax-card">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h3 style="margin:0">My Orders</h3>
-        <a href="/store/my-orders/" style="color:#888;text-decoration:none;font-size:13px">View All ></a>
+        <a href="/store/my-orders/" style="color:#888;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:4px;font-weight:600;">View All
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
       </div>
       <div style="display:flex;gap:10px;margin-top:20px">
         <a href="/store/my-orders/?status=pending" class="icon-box"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><b>Unpaid</b><small>{{ unpaid_count }}</small></a>
@@ -64,37 +66,51 @@
         <a href="/store/my-orders/?status=processed" class="icon-box"><svg viewBox="0 0 24 24"><path d="M1 8h13v8H1zM14 11h4l3 3v2h-7z"/><circle cx="6" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/></svg><b>Shipped</b><small>{{ shipped_count }}</small></a>
         <a href="/store/my-orders/?status=completed" class="icon-box"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><b>To be reviewed</b><small>{{ to_be_reviewed_count }}</small></a>
       </div>
-      <a href="/dashboard/" style="display:flex;justify-content:space-between;padding:14px 0 0;border-top:1px solid #EEE;margin-top:20px;color:#333;text-decoration:none;font-size:14px"><span>My Appeals</span><span>></span></a>
-      <a href="/dashboard/" style="display:flex;justify-content:space-between;padding:14px 0 0;color:#333;text-decoration:none;font-size:14px"><span>In dispute</span><span>></span></a>
+      <a href="/dashboard/" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0 0;border-top:1px solid #EEE;margin-top:20px;color:#333;text-decoration:none;font-size:14px"><span>My Appeals</span><span style="display:inline-flex;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></a>
+      <a href="/dashboard/" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0 0;color:#333;text-decoration:none;font-size:14px"><span>In dispute</span><span style="display:inline-flex;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></a>
     </div>
 
-    <!-- NOTIFICATIONS / MESSAGE CENTER -->
     <div class="ax-card" id="message-center" style="scroll-margin-top:90px;">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <h3 style="margin:0">🔔 Message Center</h3>
+        <h3 style="margin:0;display:flex;align-items:center;gap:10px;">
+          <span style="width:34px;height:34px;border-radius:10px;background:#fef3c7;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </span>
+          Message Center
+          {% if unread_count > 0 %}
+            <span style="background:#FF4747;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;">{{ unread_count }} new</span>
+          {% endif %}
+        </h3>
         {% if unread_count > 0 %}
           <a href="{% url 'mark_notifications_read' %}" style="color:#0A7A42;text-decoration:none;font-size:13px;font-weight:700;">Mark all as read</a>
         {% endif %}
       </div>
       <div style="margin-top:15px;">
         {% for n in notifications %}
-          <div style="padding:12px; border-bottom:1px solid #EEE; background:{% if not n.is_read %}#F0FDF4{% else %}white{% endif %}; border-radius:8px;">
-            <div style="display:flex;justify-content:space-between;">
-              <strong style="font-size:14px;">{{ n.title }}</strong>
-              <small style="color:#888;">{{ n.created_at|date:"d M, h:i A" }}</small>
+          <div style="padding:12px; border-bottom:1px solid #EEE; background:{% if not n.is_read %}#F0FDF4{% else %}white{% endif %}; border-radius:8px; display:flex; gap:10px;">
+            <span style="width:8px;height:8px;border-radius:50%;background:{% if not n.is_read %}#16a34a{% else %}#e5e7eb{% endif %};flex-shrink:0;margin-top:6px;"></span>
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex;justify-content:space-between;gap:10px;">
+                <strong style="font-size:14px;">{{ n.title }}</strong>
+                <small style="color:#888;white-space:nowrap;">{{ n.created_at|date:"d M, h:i A" }}</small>
+              </div>
+              <p style="margin:6px 0 0; font-size:14px; color:#333;">{{ n.message }}</p>
+              {% if n.order_number %}
+                <small style="color:#0A7A42; font-weight:700;">Order {{ n.order_number }}</small>
+              {% endif %}
             </div>
-            <p style="margin:6px 0 0; font-size:14px; color:#333;">{{ n.message }}</p>
-            {% if n.order_number %}
-              <small style="color:#0A7A42; font-weight:700;">Order {{ n.order_number }}</small>
-            {% endif %}
           </div>
         {% empty %}
-          <p style="color:#888; font-size:14px;">No messages yet. Your order updates — Processing, Shipped, Delivered — will appear here and in your email.</p>
+          <div style="text-align:center;padding:24px 12px;">
+            <div style="width:52px;height:52px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <p style="color:#888; font-size:14px; margin:0;">No messages yet. Your order updates - Processing, Shipped, Delivered - will appear here and in your email.</p>
+          </div>
         {% endfor %}
       </div>
     </div>
 
-    <!-- MORE TO LOVE - SAME AS DETAILS PAGE -->
     <div class="ax-card">
       <h3 style="margin:0;font-size:20px">More to love</h3>
       <div class="love-grid">
@@ -109,8 +125,8 @@
               {% if p.is_best_seller %}<span style="background:#FFE27A;font-size:11px;font-weight:800;padding:2px 4px;border-radius:3px">Choice</span>{% endif %}
               {{ p.name }}
             </div>
-            <div style="margin-top:6px"><b style="font-size:18px">₦{{ p.price }}</b>{% if p.old_price %}<span style="font-size:13px;color:#999;text-decoration:line-through;margin-left:4px">₦{{ p.old_price }}</span>{% endif %}</div>
-            {% if p.save_amount and p.save_amount > 0 %}<div style="font-size:12px;color:#E62E04;font-weight:700;margin-top:4px">Save ₦{{ p.save_amount }}</div>{% endif %}
+            <div style="margin-top:6px"><b style="font-size:18px" data-ngn="{{ p.price }}">{{ p.price }}</b>{% if p.old_price %}<span style="font-size:13px;color:#999;text-decoration:line-through;margin-left:4px" data-ngn="{{ p.old_price }}">{{ p.old_price }}</span>{% endif %}</div>
+            {% if p.save_amount and p.save_amount > 0 %}<div style="font-size:12px;color:#E62E04;font-weight:700;margin-top:4px">Save <span data-ngn="{{ p.save_amount }}">{{ p.save_amount }}</span></div>{% endif %}
           </div>
         </a>
         {% empty %}
@@ -122,6 +138,8 @@
 </div>
 
 <script>
+/* ===== CURRENCY - REFERENCE FROM BASE.HTML ONLY, NO NEW RATE HERE ===== */
+if(typeof NC_applyCurrency === 'function'){ NC_applyCurrency(); }
 function goToMessageCenter() {
   var el = document.getElementById('message-center');
   if (!el) return;

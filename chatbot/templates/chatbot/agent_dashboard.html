@@ -5,42 +5,70 @@
 <title>Live Chat - Agent Dashboard</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:0}
-.header{background:#0f5132;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center}
-.header a{color:#fff;text-decoration:none;background:#198754;padding:8px 14px;border-radius:6px}
+*{box-sizing:border-box;}
+body{font-family:Arial,sans-serif;background:#f3f4f6;margin:0;padding:0;color:#111827;}
+.header{background:#0f5132;color:#fff !important;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.header *{color:#fff !important;}
+.header a{color:#fff !important;text-decoration:none;background:#198754;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;}
+.header small a{background:none !important;padding:0 !important;text-decoration:underline !important;font-weight:400;}
 .container{max-width:900px;margin:20px auto;padding:0 15px}
-.card{background:#fff;border-radius:10px;padding:15px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.08)}
-.badge{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
-.waiting{background:#fff3cd;color:#664d03}
-.active{background:#d1e7dd;color:#0f5132}
-.closed{background:#e2e3e5;color:#41464b}
-.btn{background:#0f5132;color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none}
-.empty{text-align:center;padding:40px;color:#888}
-#alarmBanner{display:none;background:#ff3b30;color:#fff;padding:12px;text-align:center;font-weight:bold;position:fixed;top:0;left:0;right:0;z-index:999}
+.top-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;}
+.visitors-btn{background:#111827 !important;color:white !important;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:8px;}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid #e5e7eb;}
+.badge{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;display:inline-flex;align-items:center;gap:5px;}
+.waiting{background:#fef3c7;color:#92400e !important;}
+.active{background:#dcfce7;color:#166534 !important;}
+.closed{background:#f3f4f6;color:#6b7280 !important;}
+.btn{background:#16a34a !important;color:#fff !important;padding:9px 16px;border-radius:999px;text-decoration:none;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;}
+.btn:hover{background:#15803d !important;}
+.empty{text-align:center;padding:36px 20px;color:#6b7280 !important;font-size:14px;line-height:1.6;}
+.last-msg{color:#6b7280 !important;display:block;margin-top:4px;font-size:13px;}
+#alarmBanner{display:none;background:#dc2626;color:#fff !important;padding:12px 16px;text-align:center;font-weight:800;font-size:14px;position:fixed;top:0;left:0;right:0;z-index:999;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;}
+#alarmBanner span{color:#fff !important;}
+#alarmBanner button{background:#fff;color:#dc2626 !important;border:none;padding:6px 14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px;}
+@media(max-width:600px){.card{flex-direction:column;align-items:flex-start;}.btn{width:100%;justify-content:center;}}
 </style>
 </head>
 <body>
-  <a href="{% url 'live_visitors' %}" style="background:#111; color:white; padding:10px 18px; border-radius:20px; text-decoration:none;">👀 Live Visitors - See Who Is Online</a>
-<div id="alarmBanner">🔔 NEW LIVE CHAT REQUEST! Click a waiting chat below 👇 <button onclick="stopAlarm()" style="background:#fff;color:#ff3b30;border:none;padding:5px 12px;border-radius:5px;font-weight:bold;cursor:pointer">STOP SOUND</button></div>
+<div id="alarmBanner"><span>New live chat request! Click a waiting chat below</span><button onclick="stopAlarm()">Stop Sound</button></div>
 
 <div class="header">
-<div><b>💬 NaturesCure Live Chat</b><br><small>Agent: {{ profile.display_name }} | <a href="{% url 'agent_profile_edit' %}" style="background:none;padding:0;text-decoration:underline">Edit Profile</a></small></div>
+<div style="display:flex; align-items:center; gap:12px;">
+  <div style="width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+  </div>
+  <div><b style="font-size:17px;">NaturesCure Live Chat</b><br><small style="opacity:.9;">Agent: {{ profile.display_name }} | <a href="{% url 'agent_profile_edit' %}">Edit Profile</a></small></div>
+</div>
 <div><a href="/admin/">Admin</a></div>
 </div>
 
 <div class="container">
-<h2>Live Chats</h2>
+  <div class="top-bar">
+    <h2 style="margin:0; font-size:20px;">Live Chats</h2>
+    <a href="{% url 'live_visitors' %}" class="visitors-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Live Visitors - See Who Is Online
+    </a>
+  </div>
+
 {% for s in sessions %}
 <div class="card">
-<div>
-<b>{{ s.customer_name }}</b> <span class="badge {{ s.status }}">{{ s.status|upper }}</span><br>
-<small>📞 {{ s.phone }} | {{ s.created_at|date:"d M, H:i" }}</small><br>
-<small>{{ s.messages.last.message|truncatechars:80 }}</small>
+<div style="min-width:0;">
+<b style="font-size:15px;">{{ s.customer_name }}</b> <span class="badge {{ s.status }}"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></span>{{ s.status|upper }}</span><br>
+<small style="color:#6b7280 !important;">{{ s.phone }} | {{ s.created_at|date:"d M, H:i" }}</small>
+<span class="last-msg">{{ s.messages.last.message|truncatechars:80 }}</span>
 </div>
-<a class="btn" href="{% url 'agent_chat_room' s.id %}">Open Chat →</a>
+<a class="btn" href="{% url 'agent_chat_room' s.id %}">Open Chat
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+</a>
 </div>
 {% empty %}
-<div class="card"><div class="empty">No live chats yet. When a customer types 'Talk to agent', it will appear here.</div></div>
+<div class="card"><div class="empty" style="width:100%;">
+  <div style="width:56px;height:56px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+  </div>
+  <b style="color:#111827 !important; font-size:15px;">No live chats yet</b><br>When a customer types 'Talk to agent', it will appear here.
+</div></div>
 {% endfor %}
 </div>
 
@@ -63,14 +91,13 @@ function checkNew(){
   .then(r=>r.json())
   .then(d=>{
     if(d.new_count > 0){
-      document.getElementById('alarmBanner').style.display='block';
+      document.getElementById('alarmBanner').style.display='flex';
       if(!alarmInterval){
         playAlarm();
         alarmInterval = setInterval(playAlarm, 3000);
       }
       if(d.latest_id !== lastLatestId){
         lastLatestId = d.latest_id;
-        // Auto refresh list to show new chat
         location.reload();
       }
     }

@@ -151,11 +151,8 @@ body{background:#FAFAF8;color:#1A1A1A;line-height:1.6}
 }
 
 /* ===== FROM base.html - BLOCK 1 - Poppins / Font Awesome ===== */
-  /* Poppins for text, BUT NOT for icons */
   *:not(i):not(span.fa):not([class*="fa-"]){font-family:'Poppins',system-ui,Arial,sans-serif !important}
   body{font-family:'Poppins',system-ui,Arial,sans-serif}
-
-  /* FORCE Font Awesome to use its own font - THIS IS THE FIX */
   i.fa, i.fas, i.far, i.fab, i.fa-solid, i.fa-regular, i.fa-brands,
   i[class*="fa-"], span[class*="fa-"]{
     font-family:"Font Awesome 6 Free","Font Awesome 6 Brands" !important;
@@ -167,7 +164,6 @@ body{background:#FAFAF8;color:#1A1A1A;line-height:1.6}
   }
   i.fa-regular, i.far{font-weight:400 !important}
   i.fa-brands, i.fab{font-family:"Font Awesome 6 Brands" !important;font-weight:400 !important}
-
   *{font-family:'Poppins',system-ui,Arial,sans-serif !important}
   body{font-family:'Poppins',system-ui,Arial,sans-serif}
 
@@ -338,8 +334,6 @@ h1,h2,h3,b{font-weight:600}
 .ax-marquee{overflow:hidden;white-space:nowrap;background:#111;color:#fff;font-weight:600;font-size:12px;padding:9px 0;width:100vw;margin-left:calc(-50vw + 50%)}
 .ax-marquee span{display:inline-block;padding-left:100%;animation:marq 20s linear infinite}
 @keyframes marq{from{transform:translateX(0)}to{transform:translateX(-100%)}}
-
-/* === FIRST BRAND SCROLL - FIXED SEAMLESS CYCLE + UNCLICKABLE === */
 .brand-marquee-section{padding:30px 0 22px;background:#fff;text-align:center;overflow:hidden;max-width:1300px;margin:0 auto;border-top:1px solid #fff;border-bottom:1px solid #fff}
 .brand-title{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#0A3D21;font-weight:700;margin-bottom:20px}
 .brand-marquee{overflow:hidden;width:100%;padding:4px 10px}
@@ -349,8 +343,6 @@ h1,h2,h3,b{font-weight:600}
 .brand-item i{font-size:23px;color:#0A7A42 !important}
 @keyframes scrollRightToLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:480px){.brand-item{font-size:17px;padding-right:36px}}
-
-/* === SECOND BRAND SCROLL - FIXED SEAMLESS CYCLE + UNCLICKABLE === */
 .brand-marquee-section-card{background:#fff;padding:28px 0 24px;text-align:center;overflow:hidden;max-width:1300px;margin:0 auto;border-bottom:1px solid #fff}
 .brand-title-card{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#0A3D21;font-weight:700;margin-bottom:20px}
 .brand-track-2{display:flex;gap:0;width:max-content;animation:scrollLeftToRight 25s linear infinite;align-items:center}
@@ -360,7 +352,6 @@ h1,h2,h3,b{font-weight:600}
 .brand-img-card img{width:auto !important;height:85px !important;max-width:650px !important;min-width:0 !important;object-fit:contain !important;opacity:1 !important;filter:none !important;display:block}
 @keyframes scrollLeftToRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @media(max-width:480px){.brand-marquee-section-card{padding:20px 0 18px}.brand-marquee{padding:4px 8px}.brand-img-card{margin-right:40px;width:auto !important;height:auto !important;padding:0 !important}.brand-img-card img{width:auto !important;height:70px !important;max-width:500px !important;object-fit:contain}}
-
 .section{padding:50px 40px;max-width:1300px;margin:0 auto}
 .section-head small{color:#0A7A42;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;font-size:12px}
 .section-head h2{font-size:32px;margin:8px 0;font-weight:600}
@@ -462,7 +453,6 @@ h1,h2,h3,b{font-weight:600}
 @media(max-width:950px){.iherb-scroll.show-all .iherb-card{min-width:calc(33% - 11px);max-width:calc(33% - 11px)}}
 @media(max-width:480px){.iherb-scroll.show-all .iherb-card{min-width:calc(50% - 8px);max-width:calc(50% - 8px)}}
 
-
 /* ===== FROM PRODUCT DETAIL - APPEND - DO NOT DELETE CSS ABOVE ===== */
   .pd-wrap{max-width:1150px;margin:15px auto;padding:0 15px;display:flex;gap:22px}
   .pd-left{display:flex;gap:10px}
@@ -511,12 +501,192 @@ h1,h2,h3,b{font-weight:600}
   .related-card .r-price{font-size:14px;font-weight:800}
   .related-card .r-price s{font-size:12px;color:#999;font-weight:400}
   .related-card .r-sold{font-size:11px;color:#666;margin:3px 0}
-  /* CLEAN TOAST - NO JUNK */
   #PD_toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:10px;font-size:14px;font-weight:600;z-index:99999;display:none;box-shadow:0 8px 25px rgba(0,0,0,0.18);border-left:4px solid #0A7A42;align-items:center;gap:8px}
   #PD_toast span{color:#0A7A42;font-size:16px}
   @media(max-width:900px){.pd-wrap{flex-direction:column}.pd-main img,#PD_mainVideo{width:100%;height:320px}.pd-right{width:100%;border-left:none;padding-left:0}.related-grid{grid-template-columns:repeat(2,1fr)}.opt-row{grid-template-columns:repeat(3,1fr)}}
 
-  /* ===== FROM SHOP - APPEND - DO NOT DELETE CSS ABOVE ===== */
+/* ===== RESPONSIVE - PART 1 ONLY - ADDED AT BOTTOM, DESKTOP UNCHANGED ===== */
+/* Tablet 1024 */
+@media(max-width:1024px){
+  .topbar,.header,.subnav,.section,.footer{padding-left:20px;padding-right:20px}
+  .header{padding-left:20px;padding-right:20px}
+  .footer-top{grid-template-columns:1fr 1fr;gap:24px}
+  .voice-bar,.tip-box{margin-left:16px;margin-right:16px}
+  .mega-grid{grid-template-columns:repeat(4,1fr)}
+  .discover-grid{grid-template-columns:repeat(4,1fr)}
+  .slide-text{padding:40px 28px}
+}
+/* Tablet 768 */
+@media(max-width:768px){
+  .topbar{padding:8px 14px;font-size:11px;justify-content:center;text-align:center}
+  .header{height:auto;padding:10px 14px;gap:10px;flex-wrap:wrap}
+  .logo-area img{height:38px}
+  .logo-area b{font-size:16px}
+  .header-search{order:3;flex-basis:100%;width:100%}
+  .header-search input{font-size:16px}
+  .subnav{padding:10px 14px;gap:18px;overflow-x:auto;scrollbar-width:none}
+  .subnav::-webkit-scrollbar{display:none}
+  .section{padding:36px 16px}
+  .footer{padding:36px 16px 16px}
+  .footer-top{grid-template-columns:1fr 1fr;gap:22px}
+  .voice-bar{margin:0 14px;padding:12px 14px;flex-direction:column;align-items:flex-start}
+  .voice-actions{width:100%;flex-wrap:wrap}
+  .voice-actions button{flex:1}
+  .tip-box{margin:12px 14px;padding:14px}
+  .tip-actions{width:100%}
+  .tip-claim,.tip-share{flex:1;justify-content:center}
+  .aliex-header{padding:10px 14px;gap:10px;flex-wrap:wrap}
+  .aliex-logo{height:56px}
+  .aliex-logo img{height:56px}
+  .aliex-search-wrap{order:3;flex-basis:100%;max-width:100%}
+  .aliex-search{height:44px}
+  .aliex-right{gap:14px;margin-left:auto}
+  .aliex-right a span{display:none}
+  .account-wrap .account-btn span{display:none}
+  .aliex-nav{gap:14px;padding:10px 14px;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+  .aliex-nav::-webkit-scrollbar{display:none}
+  .aliex-nav a{font-size:14px}
+  .mega-wrap{padding:8px 14px}
+  .mega-btn{font-size:13px}
+  .mega-panel{left:0;right:0;width:100%;min-height:0;max-height:80vh;overflow-y:auto}
+  .mega-left{width:180px}
+  .mega-right{padding:16px}
+  .mega-grid{grid-template-columns:repeat(3,1fr);gap:12px}
+  .account-dropdown{right:-40px;width:250px}
+  .search-drop{max-height:340px;padding:14px}
+  .product-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .product-card img{height:170px}
+  .carousel{width:100%;margin-left:0}
+  .ax-anim,.ax-marquee{width:100%;margin-left:0}
+  .tip-box-full{width:100%;margin-left:0}
+  .slide.active{grid-template-columns:1fr}
+  .slide{min-height:0}
+  .slide-text{padding:28px 18px;text-align:center;align-items:center}
+  .slide-text h1{font-size:34px}
+  .slide-text div{justify-content:center}
+  .slide-img img{min-height:260px;height:260px}
+  .carousel-dots{left:18px;bottom:14px}
+  .ax-row{justify-content:center}
+  .ax-coupon{min-width:130px}
+  .two-col{gap:22px}
+  .two-col img{height:300px}
+  .consult-text{padding:24px}
+  .consult-text h2{font-size:25px}
+  .btn-whatsapp{margin-left:0;margin-top:8px}
+  .glow-wrap{height:300px}
+  .iherb-head{flex-wrap:wrap}
+  .discover-grid{grid-template-columns:repeat(3,1fr)}
+  .discover-img{height:160px}
+  .trust-bar{grid-template-columns:1fr 1fr}
+  .flash-box{padding:20px}
+  .count-box div{min-width:56px;padding:8px 10px}
+  .news-box{padding:24px}
+  .modal-box{padding:20px}
+  .cart-drawer{width:340px}
+  .live-popup{left:12px;right:12px;max-width:calc(100vw - 24px);bottom:12px}
+  .float-spin{right:12px;bottom:12px;padding:12px 14px;font-size:13px}
+  .lang-modal-backdrop{padding-top:40px;padding-left:12px;padding-right:12px}
+}
+/* Mobile 600 */
+@media(max-width:600px){
+  .topbar{font-size:11px;padding:7px 10px}
+  .header{padding:10px 12px}
+  .logo-area{gap:8px}
+  .logo-area img{height:34px}
+  .logo-area b{font-size:15px}
+  .logo-area small{font-size:9px}
+  .btn-login,.btn-cart{padding:8px 12px;font-size:13px}
+  .section{padding:28px 12px}
+  .section-head h2{font-size:25px}
+  .footer-top{grid-template-columns:1fr;gap:22px}
+  .footer-bottom{justify-content:center;text-align:center}
+  .newsletter input{font-size:16px}
+  .aliex-header{padding:10px 12px}
+  .aliex-logo{height:48px}
+  .aliex-logo img{height:48px}
+  .aliex-right{gap:10px}
+  .aliex-right .icon{font-size:20px;width:24px}
+  .aliex-cart-wrap .icon{font-size:22px}
+  .cart-badge{left:12px}
+  .aliex-nav{padding:8px 12px;gap:12px}
+  .mega-panel.show{flex-direction:column}
+  .mega-left{width:100%;display:flex;overflow-x:auto;padding:6px;gap:4px;border-right:none;border-bottom:1px solid #EEE}
+  .mega-cat{white-space:nowrap;padding:10px 12px;border-left:none !important}
+  .mega-right{padding:14px 12px}
+  .mega-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .mega-brand{padding:10px 14px;font-size:13px}
+  .account-dropdown{right:-70px}
+  .search-drop{top:50px;padding:12px}
+  .product-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .product-card{padding:8px}
+  .product-card img{height:150px}
+  .product-card h3{font-size:14px}
+  .shop-filters{gap:10px}
+  .slide-text{padding:24px 14px}
+  .slide-text h1{font-size:29px}
+  .slide-text p{font-size:14px}
+  .btn-white,.btn-outline,.btn-red{padding:11px 18px;font-size:14px;width:100%;text-align:center}
+  .slide-text div{flex-direction:column;width:100%}
+  .slide-img img{height:220px;min-height:220px}
+  .ax-anim h2{font-size:17px;width:100%;text-align:center}
+  .ax-coupon{flex:1 1 45%;min-width:0}
+  .two-col img{height:240px}
+  .consult-box img{min-height:220px}
+  .consult-text{padding:20px}
+  .sub-grid{grid-template-columns:1fr}
+  .sub-card{padding:18px}
+  .glow-wrap{height:240px}
+  .glow-knob{width:44px;height:44px;font-size:16px}
+  .wellness-box,.diet-box,.discover-bg,.new-bg{padding:16px 12px}
+  .iherb-head h2{font-size:21px}
+  .iherb-head a{padding:7px 12px;font-size:13px}
+  .iherb-card{min-width:150px;max-width:150px;height:210px}
+  .iherb-card span{font-size:15px;padding:10px}
+  .discover-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .discover-img{height:140px}
+  .discover-body{padding:8px}
+  .trust-bar,.steps-grid,.testi-grid{grid-template-columns:1fr}
+  .flash-box{padding:18px 14px;text-align:center;justify-content:center}
+  .count-box{justify-content:center;flex-wrap:wrap}
+  .faq-q{padding:14px}
+  .news-box{padding:20px 14px}
+  .news-box input{font-size:16px}
+  .modal{padding:10px}
+  .modal-box{padding:18px 14px}
+  .modal-box input,.modal-box select,.modal-box textarea{font-size:16px}
+  .toast{left:12px;right:12px;transform:translateX(0) translateY(80px);max-width:none}
+  .toast.show{transform:translateX(0) translateY(0)}
+  .login-modal-box{padding:20px 16px}
+  .lang-modal-box{padding:18px 14px}
+  .pd-wrap{padding:0 12px;gap:14px}
+  .pd-left{flex-direction:column-reverse}
+  .pd-thumbs{flex-direction:row;overflow-x:auto}
+  .pd-main img,#PD_mainVideo{height:280px}
+  .pd-mid h1{font-size:17px}
+  .opt-row{grid-template-columns:repeat(2,1fr)}
+  .related-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .related-card img{height:130px}
+}
+/* Very small 380 */
+@media(max-width:380px){
+  .header,.aliex-header{padding:8px 10px}
+  .logo-area b{font-size:14px}
+  .section{padding:24px 10px}
+  .product-grid,.discover-grid,.related-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .product-card img{height:130px}
+  .discover-img{height:120px}
+  .slide-text h1{font-size:25px}
+  .slide-img img{height:190px;min-height:190px}
+  .ax-coupon{flex-basis:100%}
+  .iherb-card{min-width:135px;max-width:135px;height:190px}
+  .mega-grid{grid-template-columns:repeat(2,1fr)}
+  .account-dropdown{right:-90px;width:230px}
+  .cart-drawer{width:100%;max-width:100vw}
+  .pd-main img,#PD_mainVideo{height:240px}
+  .pd-thumbs img{width:44px;height:44px}
+}
+
+/* ===== FROM SHOP - APPEND - DO NOT DELETE CSS ABOVE ===== */
   .shop-wrap{max-width:1300px;margin:0 auto;padding:0 15px}
   .shop-title{font-size:19px;font-weight:700;margin:15px 0}
   .shop-filters{display:flex;gap:15px;margin:10px 0 18px;flex-wrap:wrap}
@@ -593,7 +763,6 @@ h1,h2,h3,b{font-weight:600}
   .os-unpaid{background:#FFF3E0;color:#E65100;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:800;display:inline-block}
 
   /* ===== FROM ORDER DETAIL - APPEND - DO NOT DELETE CSS ABOVE ===== */
-  /* === SIDEBAR + WRAP = EXACT COPY OF MY ORDERS PAGE - DO NOT CHANGE === */
   .ax-wrap{max-width:1300px;margin:0 auto;padding:20px;display:flex;gap:24px;align-items:flex-start;background:#F5F5F5}
   .ax-side{width:230px;background:#fff;border-radius:8px;padding:20px 0;flex-shrink:0}
   .ax-side h3{padding:0 20px;margin:0 0 8px;font-size:15px}
@@ -604,13 +773,9 @@ h1,h2,h3,b{font-weight:600}
   .ax-main{flex:1;background:#fff;border-radius:8px;padding:20px;min-width:0}
   .app-box{margin:16px 14px 0;background:#F8F8F8;border-radius:8px;padding:16px;text-align:center}
   .app-box img{width:130px;height:130px;object-fit:contain}
-
-  /* === DETAILS RIGHT SIDE - LIKE ALIEXPRESS SCREENSHOT === */
   .ae-status{font-size:26px;font-weight:800;margin:0}
   .ae-sub{color:#888;font-size:13px;margin:6px 0 16px}
-  /* Top Add to cart - solid red, inside top box */
   .ae-btn-red{background:#FF4747;color:#fff;border:none;padding:10px 28px;border-radius:20px;font-weight:700;cursor:pointer;font-size:14px}
-  /* View / Add to cart for product - OUTLINE, NOT solid */
   .ae-btn-outline{background:#fff !important;border:1px solid #DDD !important;color:#333 !important;padding:8px 22px;border-radius:20px;cursor:pointer;font-weight:600;font-size:13px}
   .ae-card{background:#fff;border:1px solid #EEE;border-radius:10px;padding:18px;margin:0 0 16px}
   .ae-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #F5F5F5}
@@ -746,18 +911,12 @@ header, nav, .navbar, .nav-bar{
   font-weight:500 !important;
 }
 header *, nav *, .navbar *{font-family:inherit}
-
-/* Home sale row - renamed to avoid clash with Cart .ax-row */
 .ax-home-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-
-/* ===== CART BADGE LOCK - NO MORE JUMP ===== */
-.cart-icon, .cart-link, a[href*="cart"]{
+header .cart-icon, header .cart-link, header a[href*="cart"]{
   position:relative !important;
   display:inline-flex !important;
   align-items:center !important;
 }
-
-/* ONLY header badge, no touch Add to Cart */
 header #cart-count, header #cartCount, header .cart-count, header .cart-badge{
   position: absolute;
   top: -6px;
@@ -779,32 +938,21 @@ header #cart-count, header #cartCount, header .cart-count, header .cart-badge{
   flex-shrink: 0;
   transform: none;
 }
-
-/* ===== FIX HOME RED TO WHITE ===== */
 .ax-anim{
   background:#fff !important;
   color:#111 !important;
   border-top:1px solid #EEE !important;
   border-bottom:1px solid #EEE !important;
 }
-.ax-anim h2{
-  color:#111 !important;
-}
-.ax-anim .ax-home-row{
-  background:#fff !important;
-}
+.ax-anim h2{color:#111 !important}
+.ax-anim .ax-home-row{background:#fff !important}
 .ax-coupon{
   background:#F8F8F5 !important;
   border:1px solid #EEE !important;
   color:#111 !important;
 }
-.ax-coupon b{
-  color:#E62E04 !important;
-}
-
-/* Floating product popup - float + shine */
+.ax-coupon b{color:#E62E04 !important}
 .product-popup{ position:relative; }
-
 .popup-card{
   background:#fff;
   border-radius:14px;
@@ -821,21 +969,9 @@ header #cart-count, header #cartCount, header .cart-count, header .cart-badge{
 .popup-card img{ width:52px; height:52px; object-fit:cover; border-radius:10px; }
 .popup-card b{ display:block; font-size:13px; color:#111; line-height:1.2; }
 .popup-price{ font-size:12px; color:#0A7A42; font-weight:700; }
-
-/* Pop up + float animation */
-.popup-show{
-  animation: popUp .5s ease, floatY 2s ease-in-out infinite 0.5s;
-}
-@keyframes popUp{
-  from{ transform:translateY(20px) scale(.9); opacity:0; }
-  to{ transform:translateY(0) scale(1); opacity:1; }
-}
-@keyframes floatY{
-  0%,100%{ transform:translateY(0); }
-  50%{ transform:translateY(-6px); }
-}
-
-/* Shine wey dey sweep across */
+.popup-show{animation: popUp .5s ease, floatY 2s ease-in-out infinite 0.5s}
+@keyframes popUp{from{ transform:translateY(20px) scale(.9); opacity:0; }to{ transform:translateY(0) scale(1); opacity:1; }}
+@keyframes floatY{0%,100%{ transform:translateY(0); }50%{ transform:translateY(-6px); }}
 .popup-card::after{
   content:'';
   position:absolute;
@@ -844,15 +980,10 @@ header #cart-count, header #cartCount, header .cart-count, header .cart-badge{
   background:linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent);
   animation: shine 2.5s infinite;
 }
-@keyframes shine{
-  0%{ left:-80%; }
-  60%,100%{ left:130%; }
-}
-
+@keyframes shine{0%{ left:-80%; }60%,100%{ left:130%; }}
 #shopFloatWrap{ position:fixed; bottom:20px; right:20px; z-index:9000; }
 #productPopup{ position:relative; z-index:3; }
 .popup-card{ position:relative; z-index:3; background:#fff; }
-
 .popup-show{ animation: popUp .5s ease, floatY 2s ease-in-out infinite .5s; }
 @keyframes popUp{ from{ transform:translateY(20px) scale(.9); opacity:0; } to{ transform:translateY(0) scale(1); opacity:1; } }
 @keyframes floatY{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
@@ -862,8 +993,6 @@ header #cart-count, header #cartCount, header .cart-count, header .cart-badge{
   animation: shine 2.5s infinite; pointer-events:none;
 }
 @keyframes shine{ 0%{ left:-80%; } 60%,100%{ left:130%; } }
-
-/* ALL NAV GREEN */
 header nav a,
 .main-nav a,
 .navbar a,
@@ -874,8 +1003,6 @@ header nav a,
   font-weight: 700 !important;
   opacity: 1 !important;
 }
-
-/* REVERT - Bring Category box back */
 .aliex-nav{
   position: static !important;
   overflow: visible !important;
@@ -884,18 +1011,12 @@ header nav a,
   position: static !important;
   overflow: visible !important;
 }
-.mega-panel{
-  overflow: hidden !important;
-}
+.mega-panel{overflow: hidden !important}
 .aliex-logo, .aliex-logo img{
   height: 60px !important;
   width: 180px !important;
 }
-
-/* FIX MEGA HOVER - force show */
-.mega-wrap{
-  position: relative !important;
-}
+.mega-wrap{position: relative !important}
 .mega-panel{
   position: absolute !important;
   top: 100% !important;
@@ -909,20 +1030,9 @@ header nav a,
   border-radius: 0 0 12px 12px !important;
   overflow: hidden !important;
 }
-.mega-panel.show{
-  display: flex !important;
-}
-
-.mega-left{
-  max-height: 520px !important;
-  overflow-y: auto !important;
-}
-.mega-right{
-  max-height: 520px !important;
-  overflow-y: auto !important;
-}
-
-/* FIX DEFORMED IMAGE */
+.mega-panel.show{display: flex !important}
+.mega-left{max-height: 520px !important;overflow-y: auto !important}
+.mega-right{max-height: 520px !important;overflow-y: auto !important}
 .mega-item img{
   width: 60px !important;
   height: 60px !important;
@@ -931,12 +1041,8 @@ header nav a,
   border-radius: 8px !important;
   flex-shrink: 0 !important;
 }
-.mega-item{
-  align-items: center !important;
-}
-
-/* FREEZE CART ICON - no shake */
-header .cart-btn, .aliex-cart, a[href="/store/cart/"]{
+.mega-item{align-items: center !important}
+header .cart-btn, header .aliex-cart, header a[href="/store/cart/"]{
   min-width: 44px !important;
   width: 44px !important;
   height: 44px !important;
@@ -960,8 +1066,6 @@ header .cart-btn, .aliex-cart, a[href="/store/cart/"]{
   line-height: 1 !important;
   padding: 0 !important;
 }
-
-/* FREEZE PRODUCT IMAGE - no push when image load */
 .product-card img, .product-img img, .shop-card img{
   width: 100% !important;
   aspect-ratio: 1 / 1 !important;
@@ -970,11 +1074,7 @@ header .cart-btn, .aliex-cart, a[href="/store/cart/"]{
   display: block !important;
   background: #F2F2F2 !important;
 }
-.product-card, .shop-card{
-  min-height: 320px !important;
-}
-
-/* FORCE Add to Cart back to normal */
+.product-card, .shop-card{min-height: 320px !important}
 button.add-to-cart, .add-to-cart, [data-add-to-cart]{
   width: auto !important;
   min-width: 120px !important;
@@ -988,8 +1088,6 @@ button.add-to-cart, .add-to-cart, [data-add-to-cart]{
   transform: none !important;
   white-space: nowrap !important;
 }
-
-/* ===== CART PAGE - ALIGNMENT FIX ===== */
 .ax-wrap{max-width:1200px;margin:20px auto;padding:0 16px;display:flex;gap:20px;align-items:flex-start;box-sizing:border-box}
 .ax-left{flex:1;min-width:0}
 .ax-right{width:340px;flex-shrink:0;background:#fff;border:1px solid #eee;border-radius:12px;padding:18px;position:sticky;top:10px;box-sizing:border-box}
@@ -1022,21 +1120,6 @@ button.add-to-cart, .add-to-cart, [data-add-to-cart]{
   .ax-right{width:100%;position:static}
   .love-grid{grid-template-columns:repeat(2,1fr)}
 }
-
-/* ===== NATURE'S CURE - CART + DROPDOWN FIX - INSIDE style.css ===== */
-
-/* HEADER - NO CUT */
-header, .header, .top-header, .main-header, .navbar{
-  overflow: visible !important;
-}
-.header-account, .nav-account, .account-wrap, .account-btn{
-  position: relative !important;
-  flex-shrink: 0 !important;
-  min-width: 135px !important;
-  white-space: nowrap !important;
-}
-
-/* CART - LEFT + RIGHT ALINE */
 .ax-wrap{
   max-width: 1200px !important;
   margin: 20px auto !important;
@@ -1139,8 +1222,6 @@ header, .header, .top-header, .main-header, .navbar{
   margin-top: 10px !important;
   font-size: 15px !important;
 }
-
-/* DROPDOWN BOX - UNDER ACCOUNT */
 .account-dropdown, .account-menu, .user-dropdown, .dropdown-menu, .account-panel{
   position: absolute !important;
   top: calc(100% + 8px) !important;
@@ -1155,8 +1236,6 @@ header, .header, .top-header, .main-header, .navbar{
   padding: 12px 0 !important;
   z-index: 9999 !important;
 }
-
-/* DROPDOWN ITEMS - ONE STRAIGHT LINE */
 .account-dropdown li, .account-menu li, .user-dropdown li, .dropdown-menu li,
 .account-dropdown a, .account-menu a, .user-dropdown a, .dropdown-menu a{
   display: flex !important;
@@ -1184,14 +1263,8 @@ header, .header, .top-header, .main-header, .navbar{
   justify-content: center !important;
   font-size: 16px !important;
 }
-.account-dropdown a .badge, .account-menu a .badge{
-  margin-left: auto !important;
-}
-.account-dropdown a:hover, .account-menu a:hover{
-  background: #f7f7f7 !important;
-}
-
-/* MORE TO LOVE */
+.account-dropdown a .badge, .account-menu a .badge{margin-left: auto !important}
+.account-dropdown a:hover, .account-menu a:hover{background: #f7f7f7 !important}
 .love-wrap{ max-width: 1200px !important; margin: 30px auto !important; padding: 0 16px !important; }
 .love-grid{
   display: grid !important;
@@ -1234,16 +1307,11 @@ header, .header, .top-header, .main-header, .navbar{
   display: none !important;
   z-index: 9999 !important;
 }
-
-/* PHONE */
 @media(max-width: 900px){
   .ax-wrap{ flex-direction: column !important; }
   .ax-right{ width: 100% !important; }
   .love-grid{ grid-template-columns: repeat(2,1fr) !important; }
 }
-
-/* ===== SUMMARY TOP BAR - CHANGE GOLDEN TO RED, TEXT WHITE ===== */
-
 .ax-sale{
   background: #E00 !important;
   background-color: #E00 !important;
@@ -1257,43 +1325,21 @@ header, .header, .top-header, .main-header, .navbar{
   font-size: 13px !important;
   font-weight: 600 !important;
 }
-
-.ax-sale span, .ax-sale p, .ax-sale div, .ax-sale a{
-  color: #fff !important;
-}
-
-.ax-sale a{
-  text-decoration: underline !important;
-  font-weight: 800 !important;
-}
-
-/* ===== NAV BAR - MAKE AM STICKY TOP 0 AGAIN ===== */
-
-/* Remove the thing wey kill sticky before */
-html, body{
-  overflow-x: clip !important;
-  overflow-x: hidden !important;
-}
-
-/* If any parent dey hide am, make am visible */
-body > header, body > div, main{
-  overflow: visible !important;
-}
-
-/* The nav bar itself - sticky */
+.ax-sale span, .ax-sale p, .ax-sale div, .ax-sale a{color: #fff !important}
+.ax-sale a{text-decoration: underline !important;font-weight: 800 !important}
+html, body{overflow-x: clip !important;overflow-x: hidden !important}
+body > header, body > div, main{overflow: visible !important}
 header, .header, .top-header, .main-header, .navbar, .site-header, .nav-wrap{
   position: sticky !important;
   position: -webkit-sticky !important;
   top: 0 !important;
   left: 0 !important;
-  right: 0 !important;
+  right: 0 !important; 
   z-index: 9999 !important;
   background: #fff !important;
   width: 100% !important;
   box-shadow: 0 2px 10px rgba(0,0,0,.06) !important;
 }
-
-/* FIX TOPBAR - the parent wey carry header + nav - e go stay full width */
 .aliex-topbar{
   position: fixed !important;
   top: 0 !important;
@@ -1304,35 +1350,11 @@ header, .header, .top-header, .main-header, .navbar, .site-header, .nav-wrap{
   background: #fff !important;
   box-shadow: 0 2px 10px rgba(0,0,0,.08) !important;
 }
-
-/* Make .aliex-header stay normal inside - NO fixed for am again */
-.aliex-header{
-  position: static !important;
-  width: 100% !important;
-}
-
-/* Push body down so topbar no go cover your page */
-body{
-  padding-top: 155px !important;
-}
-
-/* GUTTER - space between every section, make nothing chop enter another */
-.aliex-topbar{
-  margin-bottom: 0 !important;
-}
-
-/* Gap after header, before carousel */
-main, .home-page, .homepage, .content, .container{
-  padding-top: 15px !important;
-}
-
-/* Gutter between all sections */
-section, .section, .hero, .carousel, .banner{
-  margin-bottom: 20px !important;
-}
-
-
-/* REAL LOGO FIX - aliex-logo from base.html */
+.aliex-header{position: static !important;width: 100% !important}
+body{padding-top: 155px !important}
+.aliex-topbar{margin-bottom: 0 !important}
+main, .home-page, .homepage, .content, .container{padding-top: 15px !important}
+section, .section, .hero, .carousel, .banner{margin-bottom: 20px !important}
 .aliex-logo{
   width: 200px !important;
   flex-shrink: 0 !important;
@@ -1340,21 +1362,14 @@ section, .section, .hero, .carousel, .banner{
   justify-content: space-between !important;
   align-items: center !important;
 }
-
 .aliex-logo img{
-  
   width: 200px !important;
   height: 200px !important;
   max-width: none !important;
   max-height: none !important;
   object-fit: contain !important; font-weight: bolder;
 }
-
-/* GAP REDUCED TO 4px - small, still related */
-#megaWrap{
-  position: relative !important;
-}
-
+#megaWrap{position: relative !important}
 #megaWrap .mega-panel,
 #megaWrap .mega-menu,
 #megaWrap .mega-dropdown,
@@ -1363,8 +1378,6 @@ section, .section, .hero, .carousel, .banner{
   top: calc(100% + 4px) !important;
   transform: none !important;
 }
-
-/* Bridge - reduce to 4px too */
 #megaWrap::after{
   content: "" !important;
   position: absolute !important;
@@ -1374,8 +1387,6 @@ section, .section, .hero, .carousel, .banner{
   height: 4px !important;
   background: transparent !important;
 }
-
-/* NAV - GREEN + ACTIVE RED LINE */
 div.aliex-nav a{
   position: relative !important;
   display: inline-block !important;
@@ -1383,7 +1394,6 @@ div.aliex-nav a{
   color: #008a44 !important;
   text-decoration: none !important;
 }
-
 div.aliex-nav a::after{
   content: '' !important;
   position: absolute !important;
@@ -1396,13 +1406,10 @@ div.aliex-nav a::after{
   transform: scaleX(0);
   transform-origin: left !important;
 }
-
-/* Both active and nav-active go work */
 div.aliex-nav a.active::after,
 div.aliex-nav a.nav-active::after{
   animation: growLine 1.5s linear forwards !important;
 }
-
 @keyframes growLine{
   0%{ transform: scaleX(0); }
   20%{ transform: scaleX(0.2); }
@@ -1411,8 +1418,6 @@ div.aliex-nav a.nav-active::after{
   80%{ transform: scaleX(0.8); }
   100%{ transform: scaleX(1); }
 }
-
-/* ONLY SHOP CATEGORY ROW - STYLE */
 .shop-filters{
   display: flex;
   gap: 8px;
@@ -1421,10 +1426,7 @@ div.aliex-nav a.nav-active::after{
   padding: 10px 2px 12px;
   scrollbar-width: none;
 }
-.shop-filters::-webkit-scrollbar{
-  display: none;
-}
-
+.shop-filters::-webkit-scrollbar{display: none}
 .filter-link{
   flex: 0 0 auto;
   white-space: nowrap;
@@ -1437,36 +1439,16 @@ div.aliex-nav a.nav-active::after{
   font-weight: 100;
   text-decoration: none;
 }
-
-.filter-link:hover{
-  background: #0A7A42;
-  color: #fff;
-  border-color: #0A7A42;
-}
-
-/* FIX CUT FOR END - PASTE FOR BOTTOM */
-.shop-wrap{
-  overflow: visible !important;
-}
-
+.filter-link:hover{background: #0A7A42;color: #fff;border-color: #0A7A42}
+.shop-wrap{overflow: visible !important}
 .shop-filters{
   padding-right: 20px !important;
   padding-left: 2px !important;
   scroll-padding-right: 20px;
   -webkit-overflow-scrolling: touch;
 }
-
-/* Small space for end so last pill no cut */
-.shop-filters::after{
-  content: "";
-  flex: 0 0 10px;
-}
-
-/* FIX CUT - NO SCROLL AGAIN, MAKE AM WRAP CLEAN */
-.shop-wrap{
-  overflow: visible !important;
-}
-
+.shop-filters::after{content: "";flex: 0 0 10px}
+.shop-wrap{overflow: visible !important}
 .shop-filters{
   display: flex !important;
   flex-wrap: wrap !important;
@@ -1475,19 +1457,110 @@ div.aliex-nav a.nav-active::after{
   padding: 10px 0 12px !important;
   gap: 8px !important;
 }
-
-.shop-filters::after{
-  display: none !important;
-  content: none !important;
-}
-
+.shop-filters::after{display: none !important;content: none !important}
 .filter-link{
   flex: 0 1 auto !important;
   white-space: normal !important;
   max-width: 100% !important;
-
-
 }
+
+/* ===== RESPONSIVE - PART 2 ONLY - ADDED AT BOTTOM, DESKTOP UNCHANGED ===== */
+@media(max-width:768px){
+  /* Fixed topbar was covering content + creating 155px gap on phones */
+  .aliex-topbar{position:sticky !important; top:0 !important; box-shadow:0 2px 10px rgba(0,0,0,.08) !important}
+  body{padding-top:0 !important}
+  main, .home-page, .homepage, .content, .container{padding-top:10px !important}
+  header, .header, .top-header, .main-header, .navbar, .site-header, .nav-wrap{min-height:0 !important}
+  .aliex-logo{width:130px !important}
+  .aliex-logo, .aliex-logo img{width:130px !important; height:52px !important}
+  .mega-panel{width:100% !important; max-width:100vw !important; left:0 !important; right:0 !important; border-radius:0 0 12px 12px !important}
+  .mega-left,.mega-right{max-height:60vh !important}
+  .account-dropdown, .account-menu, .user-dropdown, .dropdown-menu, .account-panel{width:250px !important; min-width:0 !important; right:-20px !important}
+  .header-account, .nav-account, .account-wrap, .account-btn{min-width:0 !important}
+  .shop-wrap{padding:0 12px !important}
+  .shop-title{font-size:17px !important}
+  .product-grid{grid-template-columns:repeat(2,1fr) !important; gap:10px !important}
+  .product-card{max-width:none !important; padding:8px !important; min-height:0 !important}
+  .product-card img{height:140px !important}
+  .add-cart-btn{min-width:0 !important; width:100% !important; padding:10px 10px !important}
+  button.add-to-cart, .add-to-cart, [data-add-to-cart]{min-width:0 !important; width:100% !important}
+  .ax-wrap{padding:0 12px !important; margin:12px auto !important; gap:12px !important; flex-direction:column !important}
+  .ax-main{padding:14px !important; width:100% !important}
+  .ax-card{padding:14px !important}
+  .ax-side{padding:8px !important; gap:6px !important}
+  .love-grid{grid-template-columns:repeat(2,1fr) !important; gap:10px !important}
+  .love-card img{height:130px !important}
+  .os-wrap{padding:0 12px !important}
+  .os-card{padding:20px 14px !important}
+  .os-card h2{font-size:20px !important}
+  .os-row{flex-wrap:wrap; gap:6px}
+  .os-row span{font-size:13px}
+  .ae-card{padding:14px !important}
+  .ae-status{font-size:22px !important}
+  .ae-row{flex-wrap:wrap; gap:8px}
+  .ae-item{flex-wrap:wrap}
+  .ae-item img{width:64px !important; height:64px !important}
+  .ae-btn-red{width:100% !important; padding:12px !important}
+  .ae-btn-outline{padding:8px 14px !important}
+  .ax-tabs{gap:14px !important; font-size:13px !important; overflow-x:auto; flex-wrap:nowrap !important; scrollbar-width:none}
+  .ax-tabs::-webkit-scrollbar{display:none}
+  .ax-search{flex-wrap:wrap}
+  .ax-search select{flex:1}
+  .ax-search input{font-size:16px !important}
+  .ax-search button{padding:0 14px !important}
+  .order-card{padding:12px !important}
+  .order-top{flex-direction:column; gap:4px}
+  .icon-box svg{width:28px; height:28px}
+  .ck-wrap{padding:0 12px !important; gap:12px !important; flex-direction:column !important}
+  .ck-left{padding:16px 14px !important}
+  .ck-right{width:100% !important; position:static !important}
+  .ck-row2{flex-direction:column; gap:0}
+  .ck-input{font-size:16px !important}
+  .ck-pay{padding:10px !important}
+  .ck-btn{font-size:15px !important}
+  .ax-left{width:100% !important}
+  .ax-right{width:100% !important; position:static !important}
+  .ax-item{padding:10px !important; gap:10px !important}
+  .ax-item img{width:68px !important; height:68px !important}
+  .ax-item h4{font-size:14px !important}
+  .ax-actions{justify-content:flex-start !important}
+  .ax-checkout{font-size:15px !important}
+  .love-wrap{padding:0 12px !important}
+  #shopFloatWrap{bottom:12px !important; right:12px !important}
+  .popup-card{width:240px !important}
+  #AX_toast,#CK_toast{left:12px !important; right:12px !important; transform:none !important; text-align:center}
+}
+@media(max-width:480px){
+  .aliex-logo{width:110px !important}
+  .aliex-logo, .aliex-logo img{width:110px !important; height:42px !important}
+  .account-dropdown, .account-menu, .user-dropdown, .dropdown-menu, .account-panel{width:230px !important; right:-60px !important}
+  .product-grid{grid-template-columns:repeat(2,1fr) !important; gap:8px !important}
+  .product-card img{height:120px !important}
+  .product-card h3{font-size:13px !important}
+  .love-grid{grid-template-columns:repeat(2,1fr) !important}
+  .os-card h2{font-size:19px !important}
+  .os-icon{font-size:44px !important}
+  .ae-status{font-size:20px !important}
+  .ae-item{flex-direction:column; align-items:flex-start !important}
+  .ax-tabs{gap:10px !important; font-size:12px !important}
+  .ax-search select{width:100%; border-radius:6px; border-right:1px solid #DDD}
+  .ax-search input{border-radius:6px}
+  .ax-search button{width:100%; border-radius:6px; padding:11px !important}
+  .ck-left{padding:14px 12px !important}
+  .ax-item{flex-direction:column; align-items:flex-start !important}
+  .ax-item img{width:100% !important; height:170px !important}
+  .ax-qty{width:100%; justify-content:space-between}
+  .popup-card{width:calc(100vw - 32px) !important; max-width:280px}
+}
+@media(max-width:360px){
+  .aliex-logo{width:100px !important}
+  .aliex-logo, .aliex-logo img{width:100px !important; height:38px !important}
+  .product-grid,.love-grid{grid-template-columns:repeat(2,1fr) !important; gap:6px !important}
+  .product-card img{height:105px !important}
+  .love-card img{height:110px !important}
+  .account-dropdown, .account-menu, .user-dropdown, .dropdown-menu, .account-panel{width:220px !important; right:-80px !important}
+}
+
 
 /* FLASH SALE - EXTERNAL CSS - MAX WIDTH 1300 */
 .flash-sale-banner {
@@ -1501,25 +1574,22 @@ div.aliex-nav a.nav-active::after{
   display: flex;
   align-items: center;
   color: #fff;
-  background-color: #111; /* if no image from Admin, e go be black */
+  background-color: #111;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
-
 .flash-sale-overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.55) 55%, rgba(0,0,0,.15) 100%);
 }
-
 .flash-sale-content {
   position: relative;
   z-index: 2;
   padding: 30px 26px;
   max-width: 650px;
 }
-
 .flash-sale-badge {
   background: #FFC107;
   color: #111;
@@ -1530,7 +1600,6 @@ div.aliex-nav a.nav-active::after{
   letter-spacing: .5px;
   display: inline-block;
 }
-
 .flash-sale-title {
   font-size: 36px;
   line-height: 1.1;
@@ -1538,26 +1607,22 @@ div.aliex-nav a.nav-active::after{
   font-weight: 900;
   color: #fff;
 }
-
 .flash-sale-subtitle {
   font-size: 16px;
   margin: 0;
   color: #fff;
 }
-
 .flash-sale-code {
   background: #fff;
   color: #111;
   padding: 3px 10px;
   border-radius: 8px;
 }
-
 .flash-sale-countdown {
   display: flex;
   gap: 10px;
   margin: 18px 0;
 }
-
 .flash-sale-time {
   background: rgba(255,255,255,.18);
   border: 1px solid rgba(255,255,255,.3);
@@ -1566,12 +1631,10 @@ div.aliex-nav a.nav-active::after{
   text-align: center;
   min-width: 70px;
 }
-
 .flash-sale-time-num {
   font-size: 24px;
   font-weight: 900;
 }
-
 .flash-sale-btn {
   display: inline-block;
   background: #FFC107;
@@ -1581,13 +1644,11 @@ div.aliex-nav a.nav-active::after{
   font-weight: 900;
   text-decoration: none;
 }
-
 @media (max-width: 768px) {
   .flash-sale-banner { min-height: 280px; }
   .flash-sale-title { font-size: 28px; }
   .flash-sale-content { padding: 22px 18px; }
 }
-
 /* ===== SHOP - FINAL FIX - DO NOT DELETE - OVERRIDES OLD SHOP CSS ABOVE ===== */
 .shop-wrap{
   max-width:1300px !important;
@@ -1595,13 +1656,11 @@ div.aliex-nav a.nav-active::after{
   padding:0 15px 20px !important;
   overflow:visible !important;
 }
-
 .shop-title{
   font-size:19px !important;
   font-weight:700 !important;
   margin:15px 0 !important;
 }
-
 .shop-filter-form{
   display:flex !important;
   gap:10px !important;
@@ -1626,8 +1685,6 @@ div.aliex-nav a.nav-active::after{
   color:#111 !important;
   font-size:13px !important;
 }
-
-/* GRID - EQUAL HEIGHT */
 .product-grid{
   display:grid !important;
   grid-template-columns:repeat(auto-fill,minmax(200px,1fr)) !important;
@@ -1664,8 +1721,6 @@ div.aliex-nav a.nav-active::after{
   display:block !important;
   background:#f8f8f8 !important;
 }
-
-/* NAME - 2 LINES ONLY, truncate */
 .product-name{
   font-size:15px !important;
   font-weight:700 !important;
@@ -1679,15 +1734,12 @@ div.aliex-nav a.nav-active::after{
   min-height:39px !important;
   color:#111 !important;
 }
-
-/* SOLD - ONLY if > 0, if 0 show NOTHING */
 .product-sold{
   font-size:11px !important;
   color:#888 !important;
   font-weight:600 !important;
   margin:4px 12px 0 !important;
 }
-
 .product-price{
   margin:8px 12px 10px !important;
   font-size:14px !important;
@@ -1702,8 +1754,6 @@ div.aliex-nav a.nav-active::after{
   color:#999 !important;
   margin-left:4px !important;
 }
-
-/* BUTTON - always for bottom */
 .add-cart-btn{
   margin-top:auto !important;
   margin-left:12px !important;
@@ -1720,7 +1770,6 @@ div.aliex-nav a.nav-active::after{
   cursor:pointer !important;
 }
 .add-cart-btn:hover{ background:#0A3D21 !important; }
-
 .pagination{
   display:flex !important;
   gap:8px !important;
@@ -1738,123 +1787,10 @@ div.aliex-nav a.nav-active::after{
 }
 .page-info{ padding:8px 14px !important; }
 .no-products{ color:#888 !important; }
-
 @media(max-width:700px){
   .product-grid{ grid-template-columns:repeat(2,1fr) !important; gap:12px !important; }
   .product-card img{ height:150px !important; }
 }
-
-/* ===== SHOP - MATCH DISCOVER CARD IN PICTURE - DO NOT DELETE ===== */
-.product-grid{
-  grid-template-columns:repeat(auto-fill,minmax(220px,1fr)) !important;
-  gap:20px !important;
-}
-.product-card{
-  padding:0 !important;
-  border-radius:10px !important;
-  min-height:340px !important;
-  position:relative !important;
-}
-.product-card-link{
-  padding:10px 10px 0 !important;
-}
-/* BEST SELLER badge like picture */
-.product-badge-top{
-  position:absolute !important;
-  top:10px !important;
-  left:10px !important;
-  background:rgba(255,255,255,.85) !important;
-  color:#0A3D21 !important;
-  font-size:11px !important;
-  font-weight:700 !important;
-  padding:5px 10px !important;
-  border-radius:20px !important;
-  z-index:2 !important;
-}
-/* + button top-right like picture */
-.product-plus{
-  position:absolute !important;
-  top:10px !important;
-  right:10px !important;
-  width:34px !important;
-  height:34px !important;
-  border-radius:50% !important;
-  background:#0A7A42 !important;
-  color:#fff !important;
-  display:flex !important;
-  align-items:center !important;
-  justify-content:center !important;
-  font-size:22px !important;
-  border:none !important;
-  cursor:pointer !important;
-  z-index:2 !important;
-}
-.product-card img{
-  height:190px !important;
-  border-radius:0 !important;
-}
-.product-name{
-  font-size:13px !important;
-  font-weight:400 !important;
-  line-height:1.4 !important;
-  margin:10px 0 0 !important;
-  min-height:36px !important;
-  color:#111 !important;
-}
-/* Stars like picture */
-.product-stars{
-  font-size:12px !important;
-  color:#0A7A42 !important;
-  font-weight:600 !important;
-  margin-top:6px !important;
-}
-.product-stars span{
-  color:#666 !important;
-  font-weight:400 !important;
-}
-.product-stars .no-rate{
-  color:#999 !important;
-  font-weight:400 !important;
-}
-/* Price - main price */
-.product-price{
-  color:#0A3D21 !important;
-  font-weight:700 !important;
-  font-size:16px !important;
-  margin-top:6px !important;
-  display:block !important;
-}
-/* Old price line - old price + -% + sold for SAME line */
-.product-old-row{
-  display:flex !important;
-  align-items:center !important;
-  gap:6px !important;
-  flex-wrap:wrap !important;
-  margin-top:2px !important;
-}
-.product-old-row s{
-  color:#999 !important;
-  font-size:12px !important;
-}
-.product-off{
-  background:#EAF7EA !important;
-  color:#0A3D21 !important;
-  font-size:11px !important;
-  font-weight:700 !important;
-  padding:2px 6px !important;
-  border-radius:4px !important;
-}
-.product-sold{
-  font-size:11px !important;
-  color:#888 !important;
-  font-weight:600 !important;
-  margin:0 !important;
-}
-.add-cart-btn{
-  margin:10px !important;
-  width:calc(100% - 20px) !important;
-}
-
 /* ===== SHOP - MATCH DISCOVER CARD IN PICTURE - DO NOT DELETE ===== */
 .product-grid{
   grid-template-columns:repeat(auto-fill,minmax(220px,1fr)) !important;
@@ -1960,7 +1896,111 @@ div.aliex-nav a.nav-active::after{
   margin:10px !important;
   width:calc(100% - 20px) !important;
 }
-
+/* ===== SHOP - MATCH DISCOVER CARD IN PICTURE - DO NOT DELETE ===== */
+.product-grid{
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr)) !important;
+  gap:20px !important;
+}
+.product-card{
+  padding:0 !important;
+  border-radius:10px !important;
+  min-height:340px !important;
+  position:relative !important;
+}
+.product-card-link{
+  padding:10px 10px 0 !important;
+}
+.product-badge-top{
+  position:absolute !important;
+  top:10px !important;
+  left:10px !important;
+  background:rgba(255,255,255,.85) !important;
+  color:#0A3D21 !important;
+  font-size:11px !important;
+  font-weight:700 !important;
+  padding:5px 10px !important;
+  border-radius:20px !important;
+  z-index:2 !important;
+}
+.product-plus{
+  position:absolute !important;
+  top:10px !important;
+  right:10px !important;
+  width:34px !important;
+  height:34px !important;
+  border-radius:50% !important;
+  background:#0A7A42 !important;
+  color:#fff !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  font-size:22px !important;
+  border:none !important;
+  cursor:pointer !important;
+  z-index:2 !important;
+}
+.product-card img{
+  height:190px !important;
+  border-radius:0 !important;
+}
+.product-name{
+  font-size:13px !important;
+  font-weight:400 !important;
+  line-height:1.4 !important;
+  margin:10px 0 0 !important;
+  min-height:36px !important;
+  color:#111 !important;
+}
+.product-stars{
+  font-size:12px !important;
+  color:#0A7A42 !important;
+  font-weight:600 !important;
+  margin-top:6px !important;
+}
+.product-stars span{
+  color:#666 !important;
+  font-weight:400 !important;
+}
+.product-stars .no-rate{
+  color:#999 !important;
+  font-weight:400 !important;
+}
+.product-price{
+  color:#0A3D21 !important;
+  font-weight:700 !important;
+  font-size:16px !important;
+  margin-top:6px !important;
+  display:block !important;
+}
+.product-old-row{
+  display:flex !important;
+  align-items:center !important;
+  gap:6px !important;
+  flex-wrap:wrap !important;
+  margin-top:2px !important;
+}
+.product-old-row s{
+  color:#999 !important;
+  font-size:12px !important;
+}
+.product-off{
+  background:#EAF7EA !important;
+  color:#0A3D21 !important;
+  font-size:11px !important;
+  font-weight:700 !important;
+  padding:2px 6px !important;
+  border-radius:4px !important;
+}
+.product-sold{
+  font-size:11px !important;
+  color:#888 !important;
+  font-weight:600 !important;
+  margin:0 !important;
+}
+.add-cart-btn{
+  margin:10px !important;
+  width:calc(100% - 20px) !important;
+}
 /* ===== SOLD FOR UP + PRICE AS ONE GROUP ===== */
 .product-img-wrap{
   position:relative !important;
@@ -2017,11 +2057,9 @@ div.aliex-nav a.nav-active::after{
   padding:2px 6px !important;
   border-radius:4px !important;
 }
-/* Hide old scattered sold */
 .product-old-row{
   display:none !important;
 }
-
 /* ===== SHOP FINAL - SOLD UP + PRICE GROUP + PLUS BUTTON ===== */
 .product-card{
   position:relative !important;
@@ -2103,7 +2141,6 @@ div.aliex-nav a.nav-active::after{
 .add-cart-btn{
   display:none !important;
 }
-
 /* ===== WHY NATURE'S CURE? - EXTERNAL CSS ===== */
 .why-section{padding-top:0}
 .why-box{
@@ -2133,8 +2170,6 @@ div.aliex-nav a.nav-active::after{
 }
 .why-text{opacity:.85;line-height:1.6}
 .why-buttons{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-
-/* Shop Now = OUTLINE RED */
 .why-btn-outline-red{
   background:transparent;
   color:#E62E04;
@@ -2146,8 +2181,6 @@ div.aliex-nav a.nav-active::after{
   cursor:pointer;
 }
 .why-btn-outline-red:hover{background:#E62E04;color:#fff}
-
-/* Talk to Consultant = SOLID */
 .why-btn-solid{
   background:#0A7A42;
   color:#fff;
@@ -2159,7 +2192,6 @@ div.aliex-nav a.nav-active::after{
   cursor:pointer;
 }
 .why-btn-solid:hover{background:#086633;border-color:#086633}
-
 .why-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .why-stat{
   background:#fff;
@@ -2174,11 +2206,9 @@ div.aliex-nav a.nav-active::after{
 .why-num-red{color:#E62E04}
 .why-num-black{color:#111}
 .why-stat .fa-star{font-size:20px}
-
 @media(max-width:700px){
   .why-box{grid-template-columns:1fr !important}
 }
-
 /* ===== WHY NATURE'S CURE? - EXTERNAL ===== */
 .why-section{padding-top:0}
 .why-box{background:#111;color:#fff;border-radius:20px;padding:32px;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
@@ -2199,8 +2229,6 @@ div.aliex-nav a.nav-active::after{
 .why-num-black{color:#111}
 .why-stat .fa-star{font-size:20px}
 @media(max-width:700px){.why-box{grid-template-columns:1fr !important}}
-
-
 /* ===== FIX HEADING - MAKE AM WHITE BY FORCE ===== */
 .section .why-box .why-title{
   color:#fff !important;
@@ -2212,7 +2240,6 @@ div.aliex-nav a.nav-active::after{
   margin:14px 0 !important;
   font-weight:800 !important;
 }
-
 /* ===== HOW IT WORKS - EXTERNAL CSS ===== */
 .steps-section{padding:40px 0;text-align:center}
 .steps-pill{background:#E62E04;color:#fff;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:1px}
@@ -2235,9 +2262,6 @@ div.aliex-nav a.nav-active::after{
 .step-card-highlight{background:#F0FFF4;border-color:#0A7A42}
 @media(max-width:900px){.steps-grid-new{grid-template-columns:repeat(2,1fr)}.steps-grid-new::before{display:none}}
 @media(max-width:520px){.steps-grid-new{grid-template-columns:1fr}}
-
-
-
 /* ===== NATURES CURE - BODY SCRUBS GRID ONLY - NO NAVBAR, NO FOOTER ===== */
 .nc-tree-page{background:#FDEFF2;color:#2B1A1E;font-family:Arial,sans-serif;padding-bottom:20px}
 .nc-title{text-align:left;max-width:1300px;margin:0 auto;padding:36px 20px 10px}
@@ -2251,20 +2275,15 @@ div.aliex-nav a.nav-active::after{
 .nc-big-card h3{font-size:14px;font-weight:700;line-height:1.4;padding:14px 12px 16px;text-align:left}
 @media(max-width:1000px){.nc-big-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.nc-big-grid{grid-template-columns:1fr}.nc-big-img{height:320px}.nc-title h1{font-size:32px}}
-
-
 /* ===== NATURES CURE - BEAUTY PAGE - EXTERNAL CSS ===== */
 .nc-green-page{background:#F2FBF5 !important;color:#004D26 !important;font-family:Arial,sans-serif !important;padding-bottom:0 !important}
-/* 1. HERO */
 .nc-hero{background:linear-gradient(135deg,#E6F9EE 0%,#C8F0D6 100%) !important;text-align:center !important;padding:48px 20px 36px !important}
 .nc-hero h1{font-size:42px !important;font-weight:900 !important;margin:0 !important;color:#004D26 !important;letter-spacing:1px !important}
 .nc-hero p{font-size:16px !important;color:#5A7A65 !important;margin:12px auto 20px !important;max-width:600px !important;line-height:1.6 !important}
 .nc-hero-btn{background:#00A651 !important;color:#fff !important;padding:14px 32px !important;border-radius:30px !important;font-weight:800 !important;text-decoration:none !important;display:inline-block !important;font-size:15px !important}
 .nc-hero-btn:hover{background:#004D26 !important}
-/* 3. TRUST */
 .nc-trust{display:flex !important;justify-content:center !important;gap:16px !important;flex-wrap:wrap !important;background:#fff !important;padding:14px 20px !important;border-bottom:1px solid #E6F9EE !important;font-size:13px !important;font-weight:700 !important;color:#004D26 !important}
 .nc-trust span{background:#F2FBF5 !important;padding:8px 14px !important;border-radius:20px !important}
-/* SECTIONS */
 .nc-sec{max-width:1300px !important;margin:0 auto !important;padding:24px 20px 0 !important}
 .nc-sec-head{padding:14px 16px !important;border-bottom:3px solid #00A651 !important;margin-bottom:10px !important;background:#E6F9EE !important;border-radius:8px !important}
 .nc-sec-head h2{font-size:28px !important;font-weight:900 !important;letter-spacing:1px !important;margin:0 !important;color:#004D26 !important}
@@ -2282,17 +2301,12 @@ div.aliex-nav a.nav-active::after{
 .nc-rating{padding:0 12px !important;font-size:12px !important;color:#FFA500 !important;font-weight:700 !important}
 .nc-rating span{color:#888 !important;font-weight:400 !important}
 .nc-big-card p{padding:4px 12px 0 !important;font-weight:800 !important;color:#00A651 !important;margin:0 !important}
-
-/* 7. WHATSAPP CTA */
 .nc-cta{background:#004D26 !important;text-align:center !important;padding:40px 20px !important;margin-top:30px !important}
 .nc-cta h2{color:#fff !important;font-size:26px !important;margin:0 0 10px !important}
 .nc-cta p{color:#C8F0D6 !important;font-size:14px !important;margin:0 0 20px !important}
 .nc-cta a{background:#25D366 !important;color:#fff !important;padding:13px 28px !important;border-radius:30px !important;font-weight:800 !important;text-decoration:none !important;display:inline-block !important}
 @media(max-width:1000px){.nc-big-grid{grid-template-columns:repeat(2,1fr) !important}.nc-hero h1{font-size:32px !important}}
 @media(max-width:520px){.nc-big-grid{grid-template-columns:1fr !important}.nc-big-img{height:300px !important}}
-
-
-/* PLUS INSIDE CIRCLE OUTLINE - ADD TO CART */
 .nc-price-row{display:flex !important;align-items:center !important;justify-content:space-between !important;padding:4px 12px 14px !important}
 .nc-price-row p{padding:0 !important}
 .nc-add-btn{
@@ -2305,13 +2319,8 @@ div.aliex-nav a.nav-active::after{
 .nc-add-btn:hover{background:#00A651 !important;color:#fff !important;transform:scale(1.08) !important}
 .nc-big-card h3 a{color:#004D26 !important;text-decoration:none !important}
 .nc-big-card h3 a:hover{color:#00A651 !important}
-
 /* ===== WISHLIST - HEART BESIDE PLUS - DO NOT REMOVE ===== */
-
-/* SHOP - product-card */
-.product-card{
-  position:relative !important;
-}
+.product-card{position:relative !important}
 .product-card .wish-plus-row{
   position:absolute !important;
   bottom:10px !important;
@@ -2344,11 +2353,7 @@ div.aliex-nav a.nav-active::after{
   bottom:auto !important;
   right:auto !important;
 }
-
-/* HOME - discover-card */
-.discover-card{
-  position:relative !important;
-}
+.discover-card{position:relative !important}
 .discover-card .wish-plus-row{
   position:absolute !important;
   bottom:10px !important;
@@ -2381,12 +2386,8 @@ div.aliex-nav a.nav-active::after{
   bottom:auto !important;
   right:auto !important;
 }
-
-
 /* ===== SHOP = HOME STYLE - HEART + PLUS ===== */
 .product-card{ position:relative !important; }
-
-/* Price left, buttons right, same line like Home */
 .product-card .shop-bottom-row{
   display:flex !important;
   justify-content:space-between !important;
@@ -2401,8 +2402,6 @@ div.aliex-nav a.nav-active::after{
   gap:4px !important;
   flex:1 !important;
 }
-
-/* Heart + Plus together */
 .product-card .wish-plus-row{
   position:static !important;
   display:flex !important;
@@ -2411,8 +2410,6 @@ div.aliex-nav a.nav-active::after{
   margin:0 !important;
   flex-shrink:0 !important;
 }
-
-/* Make BOTH green circle like Home */
 .product-card .wish-plus-row .wish-btn,
 .product-card .wish-plus-row .add-plus-btn{
   position:static !important;
@@ -2436,7 +2433,6 @@ div.aliex-nav a.nav-active::after{
   right:auto !important;
   box-shadow:none !important;
 }
-
 /* ===== MERCY FINAL - SHOP = HOME ===== */
 .product-card .wish-plus-row,
 .discover-card .wish-plus-row{
@@ -2485,11 +2481,7 @@ div.aliex-nav a.nav-active::after{
   padding:0 !important;
   box-shadow:none !important;
 }
-.product-card .add-plus-btn{
-  position:static !important;
-}
-
-
+.product-card .add-plus-btn{position:static !important}
 /* ===== FORCE HEART RED - STRONGEST ===== */
 .product-card .wish-plus-row .wish-btn,
 .product-card .wish-btn{
@@ -2499,9 +2491,7 @@ div.aliex-nav a.nav-active::after{
 .product-card .wish-plus-row .wish-btn i,
 .product-card .wish-plus-row .wish-btn span,
 .product-card .wish-btn i,
-.product-card .wish-btn span{
-  color:#fff !important;
-}
+.product-card .wish-btn span{color:#fff !important}
 .product-card .wish-plus-row .wish-btn.active,
 .product-card .wish-btn.active,
 .product-card .wish-plus-row .wish-btn.liked,
@@ -2519,20 +2509,13 @@ div.aliex-nav a.nav-active::after{
 .product-card .wish-plus-row .wish-btn.active i,
 .product-card .wish-btn.active i,
 .product-card .wish-plus-row .wish-btn.active span,
-.product-card .wish-btn.active span{
-  color:#fff !important;
-}
-
+.product-card .wish-btn.active span{color:#fff !important}
 /* ===== MAKE HOME LOOK LIKE SHOP - SOLID BUTTONS ===== */
-
-/* BEST SELLER badge - RED like Shop */
 .product-card .product-img-wrap span,
 .discover-card .product-img-wrap span{
   background:#FF3B30 !important;
   color:#fff !important;
 }
-
-/* Home heart + plus - SOLID GREEN like Shop, not outline */
 .product-card .wish-btn,
 .discover-card .wish-btn,
 .home-card .wish-btn{
@@ -2549,7 +2532,6 @@ div.aliex-nav a.nav-active::after{
   align-items:center !important;
   justify-content:center !important;
 }
-
 .product-card .add-plus-btn,
 .discover-card .add-plus-btn,
 .home-card .add-plus-btn{
@@ -2566,8 +2548,6 @@ div.aliex-nav a.nav-active::after{
   align-items:center !important;
   justify-content:center !important;
 }
-
-/* Clicked heart - SOLID RED like Shop */
 .product-card .wish-btn.active,
 .discover-card .wish-btn.active,
 .home-card .wish-btn.active{
@@ -2576,7 +2556,6 @@ div.aliex-nav a.nav-active::after{
   color:#fff !important;
   border:none !important;
 }
-
 /* FIX HEART + PLUS OVERLAP - HOME */
 .discover-card{
   position:relative !important;
@@ -2619,14 +2598,12 @@ div.aliex-nav a.nav-active::after{
   right:auto !important;
   bottom:auto !important;
 }
-/* Kill any old absolute wrapper wey dey cause overlap */
 .discover-card > div[style*="position:absolute"]{
   position:static !important;
   display:flex !important;
   flex-direction:row !important;
   gap:8px !important;
 }
-
 /* FIX NAIRA SIGN - MAKE ₦ + PRICE ONE LINE LIKE SHOP */
 .discover-card .shop-bottom-row{
   display:flex !important;
@@ -2665,3 +2642,2038 @@ div.aliex-nav a.nav-active::after{
   white-space:nowrap !important;
 }
 
+/* ===== RESPONSIVE - PART 3 ONLY - ADDED AT BOTTOM, DESKTOP UNCHANGED ===== */
+@media(max-width:768px){
+  .flash-sale-banner{width:calc(100% - 24px) !important; margin:12px auto !important; min-height:260px !important; border-radius:16px !important}
+  .flash-sale-content{padding:20px 16px !important; max-width:100% !important}
+  .flash-sale-title{font-size:26px !important}
+  .flash-sale-subtitle{font-size:14px !important}
+  .flash-sale-countdown{flex-wrap:wrap !important; gap:8px !important}
+  .flash-sale-time{min-width:60px !important; padding:8px 10px !important}
+  .flash-sale-time-num{font-size:20px !important}
+  .flash-sale-btn{width:100% !important; text-align:center !important; padding:12px 16px !important}
+  .shop-wrap{padding:0 12px 16px !important}
+  .shop-filter-form{padding:10px !important; gap:8px !important}
+  .shop-filter-form select{flex:1 1 140px !important; font-size:14px !important}
+  .clear-filters-btn{flex:1 1 100% !important; text-align:center !important}
+  .product-grid{grid-template-columns:repeat(2,1fr) !important; gap:10px !important}
+  .product-card{min-height:0 !important; padding-bottom:8px !important}
+  .product-card img,.product-img-wrap img{height:150px !important}
+  .product-card-link{padding:8px 8px 0 !important}
+  .product-name{font-size:12.5px !important; min-height:34px !important; margin:8px 0 0 !important}
+  .product-price{font-size:14px !important}
+  .product-price b{font-size:14px !important}
+  .product-price-group{padding-right:0 !important; gap:4px !important}
+  .product-card .shop-bottom-row{padding:0 8px 8px 8px !important; gap:6px !important; flex-wrap:nowrap !important}
+  .product-card .wish-plus-row .wish-btn,.product-card .wish-plus-row .add-plus-btn,.discover-card .wish-plus-row .wish-btn,.discover-card .wish-plus-row .discover-plus{width:30px !important; height:30px !important; min-width:30px !important; font-size:17px !important}
+  .add-plus-btn{width:30px !important; height:30px !important; font-size:19px !important; bottom:10px !important; right:10px !important}
+  .product-badge-top,.product-sold-top{font-size:10px !important; padding:4px 8px !important}
+  .pagination{flex-wrap:wrap !important; gap:6px !important}
+  .page-btn{padding:7px 11px !important; font-size:13px !important}
+  .why-box{padding:20px 16px !important; gap:16px !important}
+  .why-title,.section .why-box .why-title{font-size:24px !important}
+  .why-text{font-size:14px !important}
+  .why-buttons{flex-direction:column !important}
+  .why-btn-outline-red,.why-btn-solid{width:100% !important; text-align:center !important}
+  .why-stats{grid-template-columns:1fr 1fr !important; gap:10px !important}
+  .why-stat{padding:14px 10px !important}
+  .why-stat b{font-size:23px !important}
+  .steps-section{padding:28px 12px !important}
+  .steps-title{font-size:25px !important}
+  .steps-sub{font-size:14px !important; padding:0 10px}
+  .steps-grid-new{grid-template-columns:repeat(2,1fr) !important; gap:12px !important}
+  .step-card-new{padding:20px 12px 16px !important}
+  .step-card-new p{min-height:0 !important; font-size:13px !important}
+  .step-icon-new{width:54px !important; height:54px !important; font-size:20px !important}
+  .nc-title{padding:24px 14px 8px !important}
+  .nc-title h1{font-size:30px !important; letter-spacing:1px !important}
+  .nc-filter-bar{flex-wrap:wrap !important; gap:8px; padding:10px 14px !important}
+  .nc-big-grid{grid-template-columns:repeat(2,1fr) !important; gap:12px !important; padding:16px 14px 24px !important}
+  .nc-big-img{height:200px !important}
+  .nc-big-card h3{font-size:13px !important; padding:10px 10px 12px !important}
+  .nc-hero{padding:32px 16px 24px !important}
+  .nc-hero h1{font-size:29px !important}
+  .nc-hero p{font-size:14px !important}
+  .nc-hero-btn{width:100% !important; max-width:320px; text-align:center}
+  .nc-trust{padding:10px 12px !important; gap:8px !important; font-size:12px !important}
+  .nc-sec{padding:16px 12px 0 !important}
+  .nc-sec-head{padding:12px !important}
+  .nc-sec-head h2{font-size:22px !important}
+  .nc-cta{padding:28px 16px !important}
+  .nc-cta h2{font-size:22px !important}
+  .nc-cta a{width:100% !important; max-width:320px; text-align:center}
+  .nc-price-row{padding:4px 10px 12px !important}
+  .nc-add-btn{width:34px !important; height:34px !important; min-width:34px !important; font-size:20px !important}
+  .discover-card .shop-bottom-row{padding:6px 10px 10px !important}
+  .discover-card .product-price{font-size:14px !important}
+}
+@media(max-width:480px){
+  .flash-sale-banner{width:calc(100% - 20px) !important; min-height:230px !important; border-radius:14px !important}
+  .flash-sale-content{padding:18px 14px !important}
+  .flash-sale-title{font-size:22px !important}
+  .flash-sale-subtitle{font-size:13px !important}
+  .flash-sale-countdown{gap:6px !important; margin:14px 0 !important}
+  .flash-sale-time{min-width:52px !important; padding:6px 8px !important}
+  .flash-sale-time-num{font-size:18px !important}
+  .shop-filter-form select{flex:1 1 100% !important}
+  .product-grid{grid-template-columns:repeat(2,1fr) !important; gap:8px !important}
+  .product-card img,.product-img-wrap img{height:125px !important}
+  .product-name{font-size:12px !important; min-height:32px !important}
+  .product-card .shop-bottom-row{flex-direction:column !important; align-items:flex-start !important}
+  .product-card .wish-plus-row{margin-top:2px !important}
+  .steps-grid-new{grid-template-columns:1fr !important}
+  .why-box{padding:18px 14px !important}
+  .why-stats{grid-template-columns:1fr 1fr !important}
+  .nc-big-grid{grid-template-columns:repeat(2,1fr) !important; gap:10px !important; padding:14px 12px 20px !important}
+  .nc-big-img{height:165px !important}
+  .nc-title h1{font-size:26px !important}
+  .nc-hero h1{font-size:25px !important}
+  .nc-sec-head h2{font-size:20px !important}
+}
+@media(max-width:360px){
+  .flash-sale-title{font-size:20px !important}
+  .product-grid,.nc-big-grid{grid-template-columns:repeat(2,1fr) !important; gap:6px !important}
+  .product-card img,.product-img-wrap img{height:110px !important}
+  .nc-big-img{height:140px !important}
+  .why-stats{grid-template-columns:1fr !important}
+  .steps-grid-new{grid-template-columns:1fr !important}
+  .flash-sale-time{min-width:48px !important}
+}
+
+/* ===== HOTFIX - VIDEO - iPhone SE 375px - PASTE AT VERY END ===== */
+@media(max-width:430px){
+  /* 1. KILL FIXED TOPBAR - it was covering + pushing */
+  .aliex-topbar{position:sticky !important; top:0 !important; left:0 !important; right:0 !important; width:100% !important; z-index:9999 !important}
+  body{padding-top:0 !important}
+  header,.header,.top-header,.main-header,.navbar{position:sticky !important; top:0 !important}
+
+  /* 2. HEADER - FIX HI ACCOUNT HIDING */
+  .aliex-header{flex-wrap:wrap !important; padding:8px 10px !important; gap:8px !important}
+  .aliex-logo{width:auto !important; flex:0 0 auto !important; height:44px !important}
+  .aliex-logo,.aliex-logo img{width:110px !important; height:42px !important; max-width:110px !important; max-height:42px !important; object-fit:contain !important}
+  .aliex-right{gap:10px !important; margin-left:auto !important; flex-shrink:0 !important}
+  /* Hide long text, keep icon + short Hi */
+  .aliex-right a span,.aliex-right a small{display:none !important}
+  .aliex-right a b{font-size:12px !important; display:block !important}
+  .account-wrap{min-width:0 !important}
+  .account-wrap .account-btn{gap:6px !important}
+  .account-wrap .account-btn span{display:none !important}
+  .account-wrap .account-btn b{font-size:12px !important}
+  /* Account dropdown must not go off-screen right */
+  .account-dropdown{right:-10px !important; left:auto !important; width:240px !important; min-width:0 !important}
+  header .cart-btn,header .aliex-cart,header a[href="/store/cart/"]{width:38px !important; height:38px !important; min-width:38px !important}
+
+  /* Search full width, 2nd row */
+  .aliex-search-wrap{order:3 !important; flex-basis:100% !important; max-width:100% !important; width:100% !important; margin:0 !important}
+  .aliex-search{height:42px !important}
+
+  /* 3. NAV MENU - MAKE IT SCROLL, NOT CUT */
+  .aliex-nav{
+    display:flex !important; flex-wrap:nowrap !important;
+    overflow-x:auto !important; overflow-y:hidden !important;
+    justify-content:flex-start !important; gap:12px !important;
+    padding:10px 12px !important; scrollbar-width:none !important;
+    position:sticky !important; top:0 !important;
+  }
+  .aliex-nav::-webkit-scrollbar{display:none !important}
+  .aliex-nav a{flex-shrink:0 !important; white-space:nowrap !important; font-size:13px !important; padding-bottom:4px !important}
+  .mega-wrap{flex-shrink:0 !important; padding:7px 12px !important}
+  .mega-btn{font-size:12px !important}
+  .mega-panel{width:100% !important; max-width:100vw !important; left:0 !important}
+
+  /* 4. HERO / CAROUSEL - NO OVERLAP */
+  .carousel{width:100% !important; margin-left:0 !important}
+  .slide{min-height:0 !important}
+  .slide.active{grid-template-columns:1fr !important}
+  .slide-text{padding:20px 14px !important; text-align:center !important; align-items:center !important}
+  .slide-text h1{font-size:26px !important; line-height:1.15 !important}
+  .slide-text p{font-size:14px !important}
+  .slide-text div{flex-direction:column !important; width:100% !important}
+  .slide-text div button,.slide-text div a{width:100% !important}
+  .slide-img img{height:210px !important; min-height:210px !important}
+  .carousel-dots{left:14px !important; bottom:12px !important}
+
+  /* 5. BEAUTY / CATEGORY CARDS - NO CUT ON RIGHT */
+  .iherb-scroll{padding-left:12px !important; padding-right:12px !important; gap:10px !important}
+  .iherb-card{min-width:150px !important; max-width:150px !important; height:210px !important}
+  .iherb-card span{font-size:14px !important; padding:10px 8px !important}
+  .nc-big-grid{grid-template-columns:repeat(2,1fr) !important; gap:10px !important; padding:14px 12px 20px !important}
+  .nc-big-img{height:160px !important}
+  .nc-big-card h3{font-size:12.5px !important; padding:10px 8px 12px !important}
+  .discover-grid{grid-template-columns:repeat(2,1fr) !important; gap:10px !important}
+  .discover-img{height:135px !important}
+  .section{padding:28px 12px !important}
+
+  /* 6. FLOATING POPUP - DON'T COVER BUTTON */
+  #shopFloatWrap{bottom:10px !important; right:10px !important; left:auto !important}
+  .popup-card{width:calc(100vw - 32px) !important; max-width:260px !important}
+  .live-popup{left:10px !important; right:10px !important; max-width:calc(100vw - 20px) !important; bottom:10px !important}
+  .float-spin{right:10px !important; bottom:10px !important; padding:10px 12px !important; font-size:12px !important}
+
+  /* 7. GENERAL - NO HORIZONTAL SCROLL ON 375 */
+  html,body{overflow-x:hidden !important}
+  img{max-width:100% !important}
+  .tip-box-full,.ax-anim,.ax-marquee{width:100% !important; margin-left:0 !important}
+}
+
+/* ===== HOTFIX 2 - VIDEO 2 - 375px - PASTE AT VERY END ===== */
+@media(max-width:430px){
+  /* 1. SEARCH - MAKE IT SMALL, NOT BIG */
+  .aliex-header{padding:6px 10px !important; gap:6px !important}
+  .aliex-search-wrap{order:3 !important; width:100% !important}
+  .aliex-search{height:38px !important; border-width:1.5px !important; padding-right:2px !important}
+  .aliex-search input{font-size:14px !important; padding:0 10px !important}
+  .aliex-search input::placeholder{font-size:13px !important}
+  /* Hide camera on 375 - it was eating space */
+  .search-cam{display:none !important}
+  .search-btn{width:48px !important; height:32px !important; font-size:15px !important; border-radius:20px !important}
+  /* Old header-search too */
+  .header-search{height:38px !important}
+  .header-search input{font-size:14px !important; padding:8px 12px !important}
+  .header-search button{padding:0 12px !important; font-size:13px !important}
+
+  /* Logo row - keep it 1 line, compact */
+  .aliex-logo,.aliex-logo img{height:38px !important; width:100px !important; max-width:100px !important}
+  .aliex-right{gap:8px !important}
+  .aliex-right .icon{font-size:20px !important; width:24px !important}
+
+  /* 2. NOTHING BEHIND HEADER */
+  .aliex-topbar{z-index:9999 !important}
+  .aliex-header{position:relative !important; z-index:2 !important}
+  .search-drop{z-index:10000 !important; top:44px !important; left:0 !important; right:0 !important; width:100% !important; max-height:320px !important}
+  .account-dropdown{z-index:10001 !important}
+  .mega-panel{z-index:10000 !important}
+  .carousel,.slide,.hero-carousel{position:relative !important; z-index:1 !important}
+  /* Kill the 155px padding that was pushing hero behind */
+  body{padding-top:0 !important}
+  main,.home-page,.homepage,.content{padding-top:8px !important}
+
+  /* 3. THAT CARD - OMEGA CARD CUT OFF - FORCE 2 FULL CARDS */
+  .product-grid,.discover-grid{
+    grid-template-columns:repeat(2,1fr) !important;
+    gap:8px !important; padding:0 !important; width:100% !important;
+  }
+  .product-card,.discover-card{
+    min-width:0 !important; max-width:100% !important; width:100% !important;
+    min-height:0 !important; padding-bottom:8px !important;
+  }
+  .product-card img,.product-img-wrap img,.discover-img img{
+    height:125px !important; width:100% !important; object-fit:cover !important;
+  }
+  .discover-img{height:125px !important}
+  .product-card-link{padding:6px 6px 0 !important}
+  .product-name{font-size:12px !important; min-height:32px !important; line-height:1.3 !important}
+  .product-price{font-size:13px !important}
+  .product-price b{font-size:13px !important}
+  .product-card .shop-bottom-row,.discover-card .shop-bottom-row{
+    flex-direction:column !important; align-items:flex-start !important;
+    padding:0 8px 8px 8px !important; gap:4px !important;
+  }
+  .product-card .wish-plus-row,.discover-card .wish-plus-row{gap:6px !important}
+  .product-card .wish-plus-row .wish-btn,
+  .product-card .wish-plus-row .add-plus-btn,
+  .discover-card .wish-plus-row .wish-btn,
+  .discover-card .wish-plus-row .discover-plus{
+    width:28px !important; height:28px !important; min-width:28px !important; font-size:16px !important;
+  }
+  /* Beauty / iherb scroll - 2 full cards, no half card */
+  .iherb-scroll{gap:8px !important; padding:4px 10px 12px !important; scroll-snap-type:x mandatory !important}
+  .iherb-card{min-width:150px !important; max-width:150px !important; height:200px !important; scroll-snap-align:start !important}
+  .nc-big-grid{grid-template-columns:repeat(2,1fr) !important; gap:8px !important}
+  .nc-big-img{height:150px !important}
+  /* No horizontal cut anywhere */
+  html,body{overflow-x:hidden !important}
+  .section{padding:24px 10px !important; overflow:hidden !important}
+  .wellness-box,.diet-box,.discover-bg,.new-bg{padding:14px 10px !important}
+}
+
+/* ===== HOTFIX 3 - NAV BAR PICTURE - PASTE AT VERY END ===== */
+@media(max-width:430px){
+  /* Top header - keep logo + EN/GHS on 1 line */
+  .aliex-header{flex-wrap:wrap !important; padding:8px 10px !important; gap:6px !important}
+  .aliex-logo,.aliex-logo img{width:100px !important; height:38px !important; max-width:100px !important; object-fit:contain !important}
+  .aliex-right{gap:8px !important; margin-left:auto !important}
+  .aliex-search-wrap{order:3 !important; flex-basis:100% !important; width:100% !important}
+
+  /* NAV BAR - THIS IS THE FIX - MAKE IT SCROLL LEFT-RIGHT */
+  .aliex-nav{
+    display:flex !important;
+    flex-wrap:nowrap !important;
+    overflow-x:auto !important;
+    overflow-y:hidden !important;
+    justify-content:space-evenly !important;
+    gap:10px !important;
+    padding:8px 10px !important;
+    scrollbar-width:none !important;
+    -webkit-overflow-scrolling:touch !important;
+    white-space:nowrap !important;
+  }
+  .aliex-nav::-webkit-scrollbar{display:none !important}
+
+  /* All Categories pill - never shrink, never cut */
+  .mega-wrap{
+    flex:0 0 auto !important;
+    flex-shrink:0 !important;
+    padding:7px 12px !important;
+    white-space:nowrap !important;
+  }
+  .mega-btn{font-size:12px !important; white-space:nowrap !important}
+
+  /* Every nav link - never shrink, never cut */
+  .aliex-nav a{
+    flex:0 0 auto !important;
+    flex-shrink:0 !important;
+    white-space:nowrap !important;
+    font-size:13px !important;
+    padding-bottom:4px !important;
+  }
+  /* So last link is not cut at edge */
+  .aliex-nav::after{
+    content:"" !important;
+    flex:0 0 10px !important;
+  }
+}
+
+/* ===== FINAL NAV FIX - NO MEDIA QUERY - APPLIES TO ALL SIZES ===== */
+div.aliex-topbar div.aliex-nav{
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  justify-content:flex-start !important;
+  gap:10px !important;
+  padding:8px 10px !important;
+  scrollbar-width:none !important;
+  white-space:nowrap !important;
+  width:100% !important;
+  max-width:100vw !important;
+  box-sizing:border-box !important;
+}
+div.aliex-topbar div.aliex-nav::-webkit-scrollbar{display:none !important}
+div.aliex-topbar div.aliex-nav div.mega-wrap{flex:0 0 auto !important; flex-shrink:0 !important; white-space:nowrap !important}
+div.aliex-topbar div.aliex-nav a{flex:0 0 auto !important; flex-shrink:0 !important; white-space:nowrap !important}
+div.aliex-topbar div.aliex-nav::after{content:"" !important; flex:0 0 10px !important}
+
+/* ===== FINAL - MOBILE SIDEBAR - NO EMOJIS - FONT AWESOME ONLY - APPEND AT VERY BOTTOM, NOTHING AFTER ===== */
+#mobileMenuBtn,#mobileSidebar,#mobileSidebarOverlay{display:none}
+@media(max-width:768px){
+  .aliex-topbar{position:sticky !important;top:0 !important;left:0 !important;right:0 !important;width:100% !important;z-index:9999 !important;background:#fff !important;box-shadow:0 2px 10px rgba(0,0,0,.08) !important}
+  body{padding-top:0 !important}
+  #mobileMenuBtn{display:flex !important;align-items:center;justify-content:center;width:40px !important;height:40px !important;min-width:40px !important;background:none !important;border:none !important;font-size:22px !important;cursor:pointer !important;color:#111 !important;flex-shrink:0 !important}
+  div.aliex-topbar div.aliex-header{flex-wrap:nowrap !important;padding:8px 10px !important;gap:8px !important}
+  div.aliex-topbar div.aliex-header a.aliex-logo{width:120px !important;flex:0 0 120px !important;height:40px !important}
+  div.aliex-topbar div.aliex-header a.aliex-logo img{width:120px !important;height:40px !important;max-width:120px !important;object-fit:contain !important}
+  div.aliex-topbar div.aliex-header div.aliex-search-wrap{display:none !important}
+  div.aliex-topbar div.aliex-header div.aliex-right{gap:8px !important;margin-left:auto !important}
+  div.aliex-topbar div.aliex-header div.aliex-right a[onclick*="openAppDownload"],
+  div.aliex-topbar div.aliex-header div.aliex-right div.aliex-lang,
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-btn span{display:none !important}
+  div.aliex-topbar div.aliex-nav{display:none !important}
+  #mobileSidebarOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10001}
+  #mobileSidebarOverlay.show{display:block}
+  #mobileSidebar{display:flex !important;flex-direction:column;position:fixed;top:0;left:-300px;width:280px;max-width:85vw;height:100%;background:#fff;z-index:10002;transition:left .3s ease;overflow-y:auto;padding-bottom:20px}
+  #mobileSidebar.open{left:0}
+  .ms-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #EEE;position:sticky;top:0;background:#fff}
+  .ms-head button{width:32px;height:32px;border:none;background:#F5F5F5;border-radius:50%;font-size:16px;cursor:pointer}
+  .ms-head b{font-size:15px;letter-spacing:.5px}
+  .ms-search{padding:14px;border-bottom:1px solid #EEE}
+  .ms-search form{display:flex;background:#F6F6F3;border:1px solid #E0E0E0;border-radius:25px;overflow:hidden}
+  .ms-search input{flex:1;border:none;background:transparent;padding:11px 14px;outline:none;font-size:14px;min-width:0}
+  .ms-search button{border:none;background:#0A7A42;color:#fff;padding:0 16px;cursor:pointer;font-size:16px}
+  .ms-sec{padding:8px 0;border-bottom:1px solid #F0F0F0}
+  .ms-sec a{display:flex;align-items:center;gap:12px;padding:11px 18px;color:#222;text-decoration:none;font-size:14px;font-weight:600}
+  .ms-sec a i{width:20px;text-align:center;color:#0A7A42;font-size:15px}
+  .ms-sec a:hover{background:#F0FFF4;color:#0A7A42}
+}
+@media(max-width:430px){
+  div.aliex-topbar div.aliex-header a.aliex-logo{width:110px !important;flex:0 0 110px !important}
+  div.aliex-topbar div.aliex-header a.aliex-logo img{width:110px !important;height:38px !important}
+  #mobileSidebar{width:280px !important}
+}
+
+/* ===== FINAL - MOBILE SIDEBAR - NO EMOJIS - FONT AWESOME ONLY - APPEND AT VERY BOTTOM, NOTHING AFTER ===== */
+#mobileMenuBtn,#mobileSidebar,#mobileSidebarOverlay{display:none}
+@media(max-width:768px){
+  .aliex-topbar{position:sticky !important;top:0 !important;left:0 !important;right:0 !important;width:100% !important;z-index:9999 !important;background:#fff !important;box-shadow:0 2px 10px rgba(0,0,0,.08) !important}
+  body{padding-top:0 !important}
+  #mobileMenuBtn{display:flex !important;align-items:center;justify-content:center;width:40px !important;height:40px !important;min-width:40px !important;background:none !important;border:none !important;font-size:22px !important;cursor:pointer !important;color:#111 !important;flex-shrink:0 !important}
+  div.aliex-topbar div.aliex-header{flex-wrap:nowrap !important;padding:8px 10px !important;gap:8px !important}
+  div.aliex-topbar div.aliex-header a.aliex-logo{width:120px !important;flex:0 0 120px !important;height:40px !important}
+  div.aliex-topbar div.aliex-header a.aliex-logo img{width:120px !important;height:40px !important;max-width:120px !important;object-fit:contain !important}
+  div.aliex-topbar div.aliex-header div.aliex-search-wrap{display:none !important}
+  div.aliex-topbar div.aliex-header div.aliex-right{gap:8px !important;margin-left:auto !important}
+  div.aliex-topbar div.aliex-header div.aliex-right a[onclick*="openAppDownload"],
+  div.aliex-topbar div.aliex-header div.aliex-right div.aliex-lang,
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-btn span{display:none !important}
+  div.aliex-topbar div.aliex-nav{display:none !important}
+  #mobileSidebarOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10001}
+  #mobileSidebarOverlay.show{display:block}
+  #mobileSidebar{display:flex !important;flex-direction:column;position:fixed;top:0;left:-300px;width:280px;max-width:85vw;height:100%;background:#fff;z-index:10002;transition:left .3s ease;overflow-y:auto;padding-bottom:20px}
+  #mobileSidebar.open{left:0}
+  .ms-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #EEE;position:sticky;top:0;background:#fff}
+  .ms-head button{width:32px;height:32px;border:none;background:#F5F5F5;border-radius:50%;font-size:16px;cursor:pointer}
+  .ms-head b{font-size:15px;letter-spacing:.5px}
+  .ms-search{padding:14px;border-bottom:1px solid #EEE}
+  .ms-search form{display:flex;background:#F6F6F3;border:1px solid #E0E0E0;border-radius:25px;overflow:hidden}
+  .ms-search input{flex:1;border:none;background:transparent;padding:11px 14px;outline:none;font-size:14px;min-width:0}
+  .ms-search button{border:none;background:#0A7A42;color:#fff;padding:0 16px;cursor:pointer;font-size:16px}
+  .ms-sec{padding:8px 0;border-bottom:1px solid #F0F0F0}
+  .ms-sec a{display:flex;align-items:center;gap:12px;padding:11px 18px;color:#222;text-decoration:none;font-size:14px;font-weight:600}
+  .ms-sec a i{width:20px;text-align:center;color:#0A7A42;font-size:15px}
+  .ms-sec a:hover{background:#F0FFF4;color:#0A7A42}
+}
+
+/* ===== FIX - MY CART WRAP IN SIDEBAR - APPEND AT VERY BOTTOM ===== */
+#mobileSidebar .ms-sec a{
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:nowrap !important;
+  white-space:nowrap !important;
+  align-items:center !important;
+  gap:12px !important;
+  padding:11px 18px !important;
+}
+#mobileSidebar .ms-sec a i{
+  flex:0 0 20px !important;
+  flex-shrink:0 !important;
+  width:20px !important;
+  min-width:20px !important;
+  text-align:center !important;
+}
+
+/* ===== FIX - SIDEBAR MY CART ICON - OLD 44px CART RULE WAS SQUEEZING IT ===== */
+#mobileSidebar .ms-sec a[href="/store/cart/"]{
+  width:auto !important;
+  height:auto !important;
+  min-width:0 !important;
+  max-width:none !important;
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:nowrap !important;
+  white-space:nowrap !important;
+  align-items:center !important;
+  gap:12px !important;
+  padding:11px 18px !important;
+}
+#mobileSidebar .ms-sec a[href="/store/cart/"] i{
+  display:inline-flex !important;
+  visibility:visible !important;
+  width:20px !important;
+  min-width:20px !important;
+  height:auto !important;
+  font-size:15px !important;
+  color:#0A7A42 !important;
+}
+
+/* ===== FIX - SIDEBAR MARGIN TOO MUCH - MAKE IT COMPACT ===== */
+#mobileSidebar .ms-sec{
+  padding:4px 0 !important;
+  margin:0 !important;
+}
+#mobileSidebar .ms-sec a{
+  padding:8px 18px !important;
+  margin:0 !important;
+  line-height:1.3 !important;
+}
+#mobileSidebar .ms-sec a[href="/store/cart/"]{
+  padding:8px 18px !important;
+  margin:0 !important;
+}
+#mobileSidebar .ms-search{
+  padding:10px 14px !important;
+  margin:0 !important;
+}
+#mobileSidebar .ms-head{
+  padding:12px 16px !important;
+  margin:0 !important;
+}
+
+/* ===== FIX - DESKTOP NAV ALIGNMENT - RESTORE CENTERED 1300px ===== */
+@media(min-width:769px){
+  div.aliex-topbar div.aliex-header{
+    max-width:1300px !important;
+    margin:0 auto !important;
+    padding:12px 20px !important;
+    width:auto !important;
+  }
+  div.aliex-topbar div.aliex-nav{
+    max-width:1300px !important;
+    width:auto !important;
+    margin:0 auto !important;
+    padding:10px 20px 12px !important;
+    justify-content:space-around !important;
+    gap:32px !important;
+    overflow:visible !important;
+    overflow-x:visible !important;
+  }
+  div.aliex-topbar div.aliex-nav div.mega-wrap{
+    flex:0 0 auto !important;
+  }
+  div.aliex-topbar div.aliex-nav a{
+    flex:0 0 auto !important;
+    white-space:nowrap !important;
+  }
+  #mobileMenuBtn{display:none !important}
+}
+
+/* ===== FIX - SIDEBAR ICON ALIGNMENT - CENTER ALL ICONS ===== */
+#mobileSidebar .ms-sec a{
+  display:flex !important;
+  align-items:center !important;
+}
+#mobileSidebar .ms-sec a i{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  align-self:center !important;
+  width:20px !important;
+  min-width:20px !important;
+  height:20px !important;
+  line-height:1 !important;
+  margin:0 !important;
+  padding:0 !important;
+  font-size:15px !important;
+}
+#mobileSidebar .ms-sec a[href="/store/cart/"] i{
+  height:20px !important;
+  align-self:center !important;
+}
+
+/* ===== FINAL - ONE RULE FOR SIDEBAR CART - NOTHING FIGHTS IT NOW ===== */
+#mobileSidebar .ms-sec a[href="/store/cart/"]{
+  width:auto !important;
+  height:auto !important;
+  min-width:0 !important;
+  max-width:none !important;
+  display:flex !important;
+  align-items:center !important;
+  gap:12px !important;
+  padding:8px 18px !important;
+}
+#mobileSidebar .ms-sec a[href="/store/cart/"] i{
+  width:20px !important;
+  min-width:20px !important;
+  height:20px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  font-size:15px !important;
+}
+
+/* ===== FIX - SIDEBAR LANGUAGE ROW OVERFLOW ===== */
+#mobileSidebar{
+  overflow-x:hidden !important;
+}
+#mobileSidebar .ms-sec a{
+  white-space:normal !important;
+  flex-wrap:wrap !important;
+  word-break:break-word !important;
+  line-height:1.4 !important;
+}
+/* The EN / NG / NGN - Ship to / Language row */
+#mobileSidebar .ms-sec a[href*="lang"],
+#mobileSidebar .ms-sec .ms-lang,
+#mobileSidebar .ms-lang{
+  font-size:12.5px !important;
+  gap:8px !important;
+  padding:8px 14px !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+}
+
+/* ===== FIX - MOBILE HEADER - BIGGER LOGO + SHOW CART ICON ===== */
+@media(max-width:768px){
+  /* 1. LOGO - BIGGER, VISIBLE */
+  div.aliex-topbar div.aliex-header a.aliex-logo{
+    width:150px !important;
+    flex:0 0 150px !important;
+    height:48px !important;
+    display:flex !important;
+    align-items:center !important;
+  }
+  div.aliex-topbar div.aliex-header a.aliex-logo img{
+    width:150px !important;
+    height:48px !important;
+    max-width:150px !important;
+    max-height:48px !important;
+    object-fit:contain !important;
+  }
+  /* 2. CART ICON - FORCE IT BACK */
+  div.aliex-topbar div.aliex-header div.aliex-right{
+    display:flex !important;
+    align-items:center !important;
+    gap:10px !important;
+  }
+  div.aliex-topbar div.aliex-header div.aliex-right .aliex-cart-wrap,
+  div.aliex-topbar div.aliex-header div.aliex-right a[href="/store/cart/"],
+  header a[href="/store/cart/"]{
+    display:flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    width:44px !important;
+    height:44px !important;
+    min-width:44px !important;
+    align-items:center !important;
+    justify-content:center !important;
+    flex-shrink:0 !important;
+  }
+  div.aliex-topbar div.aliex-header div.aliex-right .aliex-cart-wrap .icon,
+  header a[href="/store/cart/"] i{
+    display:block !important;
+    visibility:visible !important;
+    font-size:24px !important;
+    color:#111 !important;
+  }
+  header .cart-badge, header .cart-count, header #cartCount{
+    display:flex !important;
+    visibility:visible !important;
+  }
+}
+
+/* ===== LOGO - BIGGER BIGGER ===== */
+@media(max-width:768px){
+  div.aliex-topbar div.aliex-header a.aliex-logo{
+    width:180px !important;
+    flex:0 0 180px !important;
+    height:58px !important;
+  }
+  div.aliex-topbar div.aliex-header a.aliex-logo img{
+    width:180px !important;
+    height:58px !important;
+    max-width:180px !important;
+    max-height:58px !important;
+    object-fit:contain !important;
+  }
+}
+@media(max-width:430px){
+  div.aliex-topbar div.aliex-header a.aliex-logo{
+    width:170px !important;
+    flex:0 0 170px !important;
+    height:54px !important;
+  }
+  div.aliex-topbar div.aliex-header a.aliex-logo img{
+    width:170px !important;
+    height:54px !important;
+    max-width:170px !important;
+    max-height:54px !important;
+  }
+}/* ===== LOGO - 300PX BIG ===== */
+@media(max-width:768px){
+  div.aliex-topbar div.aliex-header{
+    height:auto !important;
+    min-height:110px !important;
+    flex-wrap:wrap !important;
+    padding:6px 8px 4px !important;
+    gap:0 !important;
+  }
+  /* Top row: hamburger left, icons right */
+  div.aliex-topbar div.aliex-header .hamburger,
+  div.aliex-topbar div.aliex-header .mobile-hamburger{
+    width:36px !important;
+    min-width:36px !important;
+    order:1 !important;
+  }
+  div.aliex-topbar div.aliex-header div.aliex-right{
+    order:2 !important;
+    margin-left:auto !important;
+  }
+  /* LOGO - 300PX, OWN LINE, CENTERED */
+  div.aliex-topbar div.aliex-header a.aliex-logo{
+    order:3 !important;
+    width:300px !important;
+    flex:0 0 300px !important;
+    max-width:300px !important;
+    height:88px !important;
+    margin:0 auto !important;
+    display:flex !important;
+    justify-content:center !important;
+    align-items:center !important;
+  }
+  div.aliex-topbar div.aliex-header a.aliex-logo img{
+    width:300px !important;
+    height:88px !important;
+    max-width:300px !important;
+    max-height:88px !important;
+    object-fit:contain !important;
+  }
+}
+/* ===== FIX - HEADER ALIGNMENT - 300PX LOGO CENTERED ===== */
+@media(max-width:768px){
+  div.aliex-topbar div.aliex-header{
+    position:relative !important;
+    display:block !important;
+    height:132px !important;
+    min-height:132px !important;
+    padding:0 !important;
+    overflow:visible !important;
+  }
+  /* Hamburger - top left, fixed */
+  div.aliex-topbar div.aliex-header .hamburger,
+  div.aliex-topbar div.aliex-header .mobile-hamburger{
+    position:absolute !important;
+    top:8px !important;
+    left:10px !important;
+    z-index:5 !important;
+    width:40px !important;
+    height:40px !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+  }
+  /* Icons - top right, fixed */
+  div.aliex-topbar div.aliex-header div.aliex-right{
+    position:absolute !important;
+    top:8px !important;
+    right:10px !important;
+    z-index:5 !important;
+    display:flex !important;
+    align-items:center !important;
+    gap:6px !important;
+  }
+  /* LOGO - 300PX, CENTERED BELOW, PERFECTLY ALIGNED */
+  div.aliex-topbar div.aliex-header a.aliex-logo{
+    position:absolute !important;
+    top:44px !important;
+    left:50% !important;
+    transform:translateX(-50%) !important;
+    width:300px !important;
+    flex:none !important;
+    max-width:300px !important;
+    height:80px !important;
+    margin:0 !important;
+    display:flex !important;
+    justify-content:center !important;
+    align-items:center !important;
+  }
+  div.aliex-topbar div.aliex-header a.aliex-logo img{
+    width:300px !important;
+    height:80px !important;
+    max-width:300px !important;
+    max-height:80px !important;
+    object-fit:contain !important;
+  }
+}
+
+/* ===== FIX - HEADER ONE LINE - ALIGNED + CART ICON ===== */
+@media(max-width:768px){
+  div.aliex-topbar div.aliex-header{
+    position:relative !important;
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    height:64px !important;
+    min-height:64px !important;
+    padding:0 8px !important;
+    gap:0 !important;
+    overflow:hidden !important;
+  }
+  /* Hamburger - left, centered vertically */
+  div.aliex-topbar div.aliex-header .hamburger,
+  div.aliex-topbar div.aliex-header .mobile-hamburger{
+    position:static !important;
+    transform:none !important;
+    width:40px !important;
+    min-width:40px !important;
+    height:40px !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    margin:0 !important;
+  }
+  /* LOGO - small gap from hamburger, NOT big, NOT touching */
+  div.aliex-topbar div.aliex-header a.aliex-logo{
+    position:static !important;
+    transform:none !important;
+    flex:1 1 auto !important;
+    width:auto !important;
+    max-width:200px !important;
+    height:52px !important;
+    margin:0 8px 0 8px !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+  }
+  div.aliex-topbar div.aliex-header a.aliex-logo img{
+    width:100% !important;
+    max-width:200px !important;
+    height:52px !important;
+    max-height:52px !important;
+    object-fit:contain !important;
+  }
+  /* Right side - Cart + Account, same line */
+  div.aliex-topbar div.aliex-header div.aliex-right{
+    position:static !important;
+    transform:none !important;
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:flex-end !important;
+    gap:2px !important;
+    margin-left:auto !important;
+    flex-shrink:0 !important;
+  }
+  /* CART ICON - FORCE VISIBLE */
+  div.aliex-topbar div.aliex-header div.aliex-right .aliex-cart-wrap,
+  div.aliex-topbar div.aliex-header div.aliex-right a[href="/store/cart/"],
+  header a[href="/store/cart/"]{
+    display:flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    width:40px !important;
+    min-width:40px !important;
+    height:40px !important;
+    align-items:center !important;
+    justify-content:center !important;
+  }
+  div.aliex-topbar div.aliex-header div.aliex-right .aliex-cart-wrap .icon,
+  header a[href="/store/cart/"] i{
+    display:block !important;
+    visibility:visible !important;
+    font-size:22px !important;
+  }
+  /* Account icon - same size, same line */
+  div.aliex-topbar div.aliex-header div.aliex-right a:not([href="/store/cart/"]){
+    width:40px !important;
+    min-width:40px !important;
+    height:40px !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+  }
+  header .cart-badge, header .cart-count, header #cartCount{
+    display:flex !important;
+    visibility:visible !important;
+  }
+}
+
+/* ===== FIX - HEADER ORDER - LOGO LEFT, ICONS FAR RIGHT + CART ===== */
+@media(max-width:768px){
+  div.aliex-topbar div.aliex-header{
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    height:60px !important;
+    min-height:60px !important;
+    padding:0 6px !important;
+    gap:0 !important;
+    overflow:hidden !important;
+  }
+  /* 1 - Hamburger - first */
+  div.aliex-topbar div.aliex-header .hamburger,
+  div.aliex-topbar div.aliex-header .mobile-hamburger{
+    order:1 !important;
+    width:36px !important;
+    min-width:36px !important;
+    height:40px !important;
+    margin:0 !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    flex-shrink:0 !important;
+  }
+  /* 2 - LOGO - second, immediately after hamburger, LEFT */
+  div.aliex-topbar div.aliex-header a.aliex-logo{
+    order:2 !important;
+    flex:0 0 auto !important;
+    width:150px !important;
+    max-width:150px !important;
+    height:46px !important;
+    margin:0 0 0 4px !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+  }
+  div.aliex-topbar div.aliex-header a.aliex-logo img{
+    width:150px !important;
+    max-width:150px !important;
+    height:46px !important;
+    max-height:46px !important;
+    object-fit:contain !important;
+    object-position:left center !important;
+  }
+  /* 3 - RIGHT SIDE - last, pushed to FAR RIGHT */
+  div.aliex-topbar div.aliex-header div.aliex-right{
+    order:3 !important;
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:flex-end !important;
+    gap:0 !important;
+    margin-left:auto !important;
+    flex-shrink:0 !important;
+  }
+  div.aliex-topbar div.aliex-header div.aliex-right > *{
+    display:flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    width:38px !important;
+    min-width:38px !important;
+    height:40px !important;
+    align-items:center !important;
+    justify-content:center !important;
+  }
+  div.aliex-topbar div.aliex-header div.aliex-right > * i,
+  div.aliex-topbar div.aliex-header div.aliex-right > * .icon,
+  div.aliex-topbar div.aliex-header div.aliex-right > * svg{
+    display:block !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    font-size:22px !important;
+  }
+  /* CART - force it, wherever it is in header */
+  div.aliex-topbar div.aliex-header .aliex-cart-wrap,
+  div.aliex-topbar div.aliex-header a[href*="cart"],
+  div.aliex-topbar div.aliex-header button[onclick*="cart"],
+  div.aliex-topbar div.aliex-header button[onclick*="Cart"],
+  div.aliex-topbar div.aliex-header .cart-btn,
+  header .aliex-cart-wrap{
+    order:10 !important;
+    display:flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    width:38px !important;
+    min-width:38px !important;
+    height:40px !important;
+    align-items:center !important;
+    justify-content:center !important;
+  }
+  header .cart-badge, header .cart-count, header #cartCount{
+    display:flex !important;
+    visibility:visible !important;
+  }
+}
+
+/* ===== FINAL FIX - FROM FULL CSS REVIEW - CART + ACCOUNT + HEADER ===== */
+@media(max-width:768px){
+  /* Header - NO overflow hidden, so account dropdown can drop down */
+  div.aliex-topbar{
+    overflow:visible !important;
+    position:sticky !important;
+  }
+  div.aliex-topbar div.aliex-header{
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    height:60px !important;
+    min-height:60px !important;
+    padding:0 6px !important;
+    gap:0 !important;
+    overflow:visible !important;
+  }
+  /* 1 - Hamburger - REAL id from base.html */
+  #mobileMenuBtn{
+    order:1 !important;
+    display:flex !important;
+    width:36px !important;
+    min-width:36px !important;
+    height:40px !important;
+    margin:0 !important;
+    align-items:center !important;
+    justify-content:center !important;
+    flex-shrink:0 !important;
+    position:static !important;
+    transform:none !important;
+  }
+  /* 2 - LOGO - immediately after hamburger, LEFT, small gap */
+  div.aliex-topbar div.aliex-header a.aliex-logo{
+    order:2 !important;
+    flex:0 0 auto !important;
+    width:150px !important;
+    max-width:150px !important;
+    height:46px !important;
+    margin:0 0 0 4px !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    position:static !important;
+    transform:none !important;
+  }
+  div.aliex-topbar div.aliex-header a.aliex-logo img{
+    width:150px !important;
+    max-width:150px !important;
+    height:46px !important;
+    max-height:46px !important;
+    object-fit:contain !important;
+    object-position:left center !important;
+  }
+  /* Search hidden on mobile - it was in sidebar already */
+  div.aliex-topbar div.aliex-header div.aliex-search-wrap{
+    display:none !important;
+  }
+  /* 3 - RIGHT - FAR RIGHT */
+  div.aliex-topbar div.aliex-header div.aliex-right{
+    order:3 !important;
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:flex-end !important;
+    gap:0 !important;
+    margin-left:auto !important;
+    flex-shrink:0 !important;
+    overflow:visible !important;
+  }
+  /* Hide LONG TEXT only, NOT the cart span */
+  div.aliex-topbar div.aliex-header div.aliex-right a:not(.aliex-cart-wrap) span,
+  div.aliex-topbar div.aliex-header div.aliex-right .aliex-lang{
+    display:none !important;
+  }
+  /* Hide language in header - it's in sidebar */
+  div.aliex-topbar div.aliex-header div.aliex-right div.aliex-lang{
+    display:none !important;
+  }
+  /* PLAY ICON - SHOW IT AGAIN, it was display:none in sidebar block */
+  div.aliex-topbar div.aliex-header div.aliex-right a[onclick*="openAppDownload"]{
+    display:flex !important;
+    visibility:visible !important;
+    width:38px !important;
+    min-width:38px !important;
+    height:40px !important;
+    align-items:center !important;
+    justify-content:center !important;
+  }
+  div.aliex-topbar div.aliex-header div.aliex-right a[onclick*="openAppDownload"] i{
+    display:block !important;
+    visibility:visible !important;
+    font-size:22px !important;
+  }
+  /* ACCOUNT - SHOW IT, MAKE IT CLICKABLE */
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap{
+    display:flex !important;
+    visibility:visible !important;
+    width:38px !important;
+    min-width:38px !important;
+    height:40px !important;
+    align-items:center !important;
+    justify-content:center !important;
+    position:relative !important;
+    overflow:visible !important;
+    cursor:pointer !important;
+  }
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-btn{
+    display:flex !important;
+    width:38px !important;
+    height:40px !important;
+    align-items:center !important;
+    justify-content:center !important;
+    cursor:pointer !important;
+  }
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-btn i{
+    display:block !important;
+    visibility:visible !important;
+    font-size:22px !important;
+  }
+  /* Account dropdown - must drop below header, not cut off */
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown{
+    position:absolute !important;
+    top:calc(100% + 8px) !important;
+    right:-10px !important;
+    left:auto !important;
+    width:240px !important;
+    z-index:10001 !important;
+    overflow:visible !important;
+  }
+  /* CART - THE REAL FIX - UNHIDE THE WRAPPER SPAN */
+  div.aliex-topbar div.aliex-header div.aliex-right a.aliex-cart-wrap{
+    display:flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    width:38px !important;
+    min-width:38px !important;
+    height:40px !important;
+    align-items:center !important;
+    justify-content:center !important;
+    flex-shrink:0 !important;
+  }
+  div.aliex-topbar div.aliex-header div.aliex-right a.aliex-cart-wrap > span{
+    display:flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    position:relative !important;
+    align-items:center !important;
+    justify-content:center !important;
+  }
+  div.aliex-topbar div.aliex-header div.aliex-right a.aliex-cart-wrap i{
+    display:block !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    font-size:22px !important;
+    color:#111 !important;
+  }
+  div.aliex-topbar div.aliex-header div.aliex-right a.aliex-cart-wrap .cart-badge,
+  div.aliex-topbar div.aliex-header div.aliex-right a.aliex-cart-wrap #cartCount{
+    display:flex !important;
+    visibility:visible !important;
+  }
+}
+/* ===== FIX - ACCOUNT DROPDOWN OVERFLOW - TUCK TO RIGHT EDGE ===== */
+@media(max-width:768px){
+  /* Header must allow dropdown, but page must not scroll sideways */
+  div.aliex-topbar div.aliex-header{
+    overflow:visible !important;
+  }
+  /* Account wrap - anchor for dropdown */
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap{
+    position:relative !important;
+    overflow:visible !important;
+  }
+  /* Dropdown - narrower, aligned to right edge, never off-screen */
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown{
+    position:absolute !important;
+    top:calc(100% + 6px) !important;
+    right:0 !important;
+    left:auto !important;
+    width:220px !important;
+    max-width:calc(100vw - 16px) !important;
+    min-width:0 !important;
+    box-sizing:border-box !important;
+    padding:8px 0 !important;
+    z-index:10001 !important;
+    overflow:hidden !important;
+  }
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link{
+    padding:10px 16px !important;
+    font-size:14px !important;
+    white-space:nowrap !important;
+  }
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown .drop-head{
+    padding:10px 16px 12px !important;
+  }
+}
+@media(max-width:430px){
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown{
+    width:210px !important;
+    right:-8px !important;
+  }
+}
+
+/* ===== FIX - ACCOUNT DROPDOWN OVERFLOW - ALL SIZES - MOBILE + MEDIUM ===== */
+div.aliex-topbar,
+div.aliex-topbar div.aliex-header,
+div.aliex-topbar div.aliex-header div.aliex-right,
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap{
+  overflow:visible !important;
+}
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap{
+  position:relative !important;
+}
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown{
+  position:absolute !important;
+  top:calc(100% + 6px) !important;
+  right:0 !important;
+  left:auto !important;
+  width:250px !important;
+  max-width:calc(100vw - 16px) !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  z-index:10001 !important;
+}
+@media(max-width:1024px){
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown{
+    right:0 !important;
+    left:auto !important;
+    width:240px !important;
+    max-width:calc(100vw - 16px) !important;
+  }
+}
+@media(max-width:768px){
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown{
+    right:0 !important;
+    width:220px !important;
+    max-width:calc(100vw - 16px) !important;
+  }
+}
+@media(max-width:430px){
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown{
+    right:0 !important;
+    width:210px !important;
+    max-width:calc(100vw - 16px) !important;
+  }
+}
+
+/* ===== FIX - DROPDOWN TEXT CUT OFF ON LEFT ===== */
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown{
+  right:0 !important;
+  left:auto !important;
+  width:230px !important;
+  max-width:calc(100vw - 12px) !important;
+  box-sizing:border-box !important;
+  overflow:visible !important;
+  padding:8px 0 !important;
+}
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown .drop-head{
+  padding:12px 16px 12px !important;
+  overflow:visible !important;
+  box-sizing:border-box !important;
+}
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown .drop-head b{
+  display:block !important;
+  white-space:normal !important;
+  word-break:break-word !important;
+  overflow:visible !important;
+  font-size:14px !important;
+  line-height:1.4 !important;
+}
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link{
+  display:flex !important;
+  align-items:center !important;
+  gap:10px !important;
+  padding:11px 16px !important;
+  margin:0 !important;
+  white-space:normal !important;
+  overflow:visible !important;
+  box-sizing:border-box !important;
+  transform:none !important;
+}
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link i{
+  flex-shrink:0 !important;
+  width:20px !important;
+  min-width:20px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+
+/* ===== FIX - DROPDOWN ICONS OUTSIDE BOX - FORCE THEM INSIDE ===== */
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown{
+  overflow:hidden !important;
+  padding:8px 0 !important;
+  box-sizing:border-box !important;
+}
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link{
+  position:relative !important;
+  display:flex !important;
+  align-items:center !important;
+  gap:10px !important;
+  padding:11px 16px 11px 16px !important;
+  margin:0 !important;
+  left:auto !important;
+  right:auto !important;
+  transform:none !important;
+  text-indent:0 !important;
+  overflow:hidden !important;
+  box-sizing:border-box !important;
+}
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link i,
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link svg,
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link img,
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link span:first-child{
+  position:static !important;
+  left:auto !important;
+  right:auto !important;
+  top:auto !important;
+  bottom:auto !important;
+  transform:none !important;
+  margin:0 !important;
+  margin-left:0 !important;
+  margin-right:0 !important;
+  flex-shrink:0 !important;
+  width:20px !important;
+  min-width:20px !important;
+  max-width:20px !important;
+  height:20px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  font-size:14px !important;
+  text-align:center !important;
+}
+
+/* ===== FIX - DROPDOWN ONLY - CANCELS span:22px + negative right - NOTHING ELSE ===== */
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown{
+  right:0 !important;
+  left:auto !important;
+  width:260px !important;
+  min-width:0 !important;
+  max-width:calc(100vw - 12px) !important;
+  box-sizing:border-box !important;
+  padding:8px 0 !important;
+  overflow:hidden !important;
+  z-index:10001 !important;
+}
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown .drop-head{
+  padding:12px 16px 12px !important;
+  box-sizing:border-box !important;
+}
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown .drop-head b{
+  white-space:normal !important;
+  word-break:break-word !important;
+}
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link{
+  display:flex !important;
+  align-items:center !important;
+  gap:10px !important;
+  padding:11px 16px !important;
+  margin:0 !important;
+  width:auto !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+  white-space:normal !important;
+  overflow:hidden !important;
+}
+/* Icon - stays 20px, inside box */
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link i{
+  flex:0 0 20px !important;
+  width:20px !important;
+  min-width:20px !important;
+  max-width:20px !important;
+  height:auto !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  margin:0 !important;
+  position:static !important;
+  transform:none !important;
+}
+/* CANCEL the 22px span rule - text span must be free, not 22px */
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link span{
+  width:auto !important;
+  min-width:0 !important;
+  max-width:none !important;
+  flex:1 1 auto !important;
+  display:block !important;
+  text-align:left !important;
+  white-space:normal !important;
+  word-break:break-word !important;
+}
+@media(max-width:768px){
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown{
+    right:0 !important;
+    width:250px !important;
+    max-width:calc(100vw - 12px) !important;
+  }
+}
+@media(max-width:480px){
+  div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown{
+    right:0 !important;
+    width:240px !important;
+    max-width:calc(100vw - 12px) !important;
+  }
+}
+
+/* ===== FIX - DROPDOWN ICONS SCATTERED - ALIGN THEM IN ONE LINE - ONLY THIS ===== */
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link{
+  display:flex !important;
+  align-items:center !important;
+  gap:10px !important;
+  padding:11px 16px !important;
+}
+/* Icon - fixed 20px, centered, never moves */
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link i{
+  flex:0 0 20px !important;
+  width:20px !important;
+  min-width:20px !important;
+  max-width:20px !important;
+  height:20px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  margin:0 !important;
+  padding:0 !important;
+  text-align:center !important;
+}
+/* Text - ONLY the text takes the remaining space - not badge, not icon */
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link span:not(.badge):not(.badge-red):not([class*="badge"]){
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  width:auto !important;
+  max-width:none !important;
+  display:block !important;
+  text-align:left !important;
+}
+/* Badge - small, on the right, never stretches */
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link span.badge,
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link span.badge-red,
+div.aliex-topbar div.aliex-header div.aliex-right div.account-wrap .account-dropdown a.drop-link span[class*="badge"]{
+  flex:0 0 auto !important;
+  width:auto !important;
+  min-width:0 !important;
+  display:inline-flex !important;
+  margin-left:auto !important;
+}
+/* ===== FIX - REAL HTML - <i> + TEXT NODE + badge-red - ONLY DROPDOWN ===== */
+.account-dropdown a.drop-link{
+  display:flex !important;
+  align-items:center !important;
+  gap:10px !important;
+  padding:11px 16px !important;
+  margin:0 !important;
+  width:100% !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+  text-align:left !important;
+}
+/* Icon - fixed 20px box, glyph centered with GRID - this is what aligns them */
+.account-dropdown a.drop-link > i{
+  flex:0 0 20px !important;
+  width:20px !important;
+  min-width:20px !important;
+  max-width:20px !important;
+  height:20px !important;
+  display:grid !important;
+  place-items:center !important;
+  margin:0 !important;
+  padding:0 !important;
+  font-size:14px !important;
+  line-height:1 !important;
+  text-align:center !important;
+  position:static !important;
+  transform:none !important;
+}
+/* Badge - only span that exists - small, right, never stretches */
+.account-dropdown a.drop-link > span.badge-red{
+  flex:0 0 auto !important;
+  width:auto !important;
+  min-width:0 !important;
+  margin-left:auto !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+
+/* ===== FIX - ICONS NOT STRAIGHT - LEFT-ALIGN GLYPHS, NOT CENTER - ONLY DROPDOWN ===== */
+.account-dropdown a.drop-link > i{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  padding-left:2px !important;
+  flex:0 0 20px !important;
+  width:20px !important;
+  min-width:20px !important;
+  max-width:20px !important;
+  height:20px !important;
+  margin:0 !important;
+  text-align:left !important;
+  place-items:unset !important;
+}
+.account-dropdown a.drop-link > i::before{
+  margin:0 !important;
+  padding:0 !important;
+  line-height:1 !important;
+}
+
+/* ALIGN ICONS TO THE LEFT - SIMPLE */
+.account-dropdown a.drop-link{
+  display:flex !important;
+  align-items:center !important;
+}
+.account-dropdown a.drop-link i{
+  width:20px !important;
+  min-width:20px !important;
+  text-align:left !important;
+  display:block !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+/* ===== ONLY MOBILE - HERO LEFT IMAGE / RIGHT TEXT - CLEAN - DESKTOP UNTOUCHED ===== */
+@media(max-width:768px){
+  section#hero .hero-track{
+    display:flex !important;
+  }
+  section#hero .hero-track .hero-slide{
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:stretch !important;
+    justify-content:flex-start !important;
+    gap:0 !important;
+    padding:0 !important;
+    width:100% !important;
+    min-height:190px !important;
+    overflow:hidden !important;
+  }
+  /* LEFT - IMAGE 50% - FULL HEIGHT */
+  section#hero .hero-slide > .hero-image{
+    order:1 !important;
+    width:50% !important;
+    flex:0 0 50% !important;
+    min-width:50% !important;
+    max-width:50% !important;
+    display:block !important;
+    padding:0 !important;
+    margin:0 !important;
+  }
+  section#hero .hero-slide > .hero-image img{
+    width:100% !important;
+    height:100% !important;
+    min-height:190px !important;
+    object-fit:cover !important;
+    display:block !important;
+  }
+  /* RIGHT - TEXT + BUTTON 50% */
+  section#hero .hero-slide > .hero-content{
+    order:2 !important;
+    width:50% !important;
+    flex:0 0 50% !important;
+    min-width:50% !important;
+    max-width:50% !important;
+    display:flex !important;
+    flex-direction:column !important;
+    justify-content:center !important;
+    align-items:flex-start !important;
+    text-align:left !important;
+    padding:12px !important;
+    box-sizing:border-box !important;
+  }
+  section#hero .hero-slide > .hero-content h1,
+  section#hero .hero-slide > .hero-content h2,
+  section#hero .hero-slide > .hero-content h3{
+    font-size:16px !important;
+    line-height:1.2 !important;
+    margin:0 0 6px 0 !important;
+  }
+  section#hero .hero-slide > .hero-content p{
+    font-size:11px !important;
+    margin:0 0 10px 0 !important;
+  }
+  /* BUTTON SMALL - SAME EVERY SLIDE */
+  section#hero .hero-slide > .hero-content a,
+  section#hero .hero-slide > .hero-content button,
+  section#hero .hero-slide > .hero-content .btn{
+    width:auto !important;
+    max-width:105px !important;
+    height:30px !important;
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    font-size:11px !important;
+    padding:0 12px !important;
+    margin:0 !important;
+    white-space:nowrap !important;
+  }
+}
+
+/* ===== ONLY MOBILE - BRAND SECTIONS SMALLER SMALLER - DESKTOP UNTOUCHED ===== */
+@media(max-width:768px){
+  .brand-marquee-section,
+  .brand-marquee-section-card{
+    padding:6px 8px !important;
+    margin:0 10px 8px 10px !important;
+    border-radius:10px !important;
+  }
+  .brand-title,
+  .brand-title-card{
+    font-size:10px !important;
+    line-height:1.2 !important;
+    margin-bottom:4px !important;
+    padding:0 !important;
+  }
+  .brand-marquee{
+    height:26px !important;
+    padding:0 !important;
+  }
+  .brand-track-1,
+  .brand-track-2{
+    gap:6px !important;
+  }
+  /* Trusted brands - text items smaller */
+  .brand-item{
+    font-size:10px !important;
+    padding:3px 8px !important;
+    gap:4px !important;
+    border-radius:14px !important;
+    white-space:nowrap !important;
+  }
+  .brand-item i{
+    font-size:10px !important;
+  }
+  /* More brands - logo cards smaller */
+  .brand-img-card{
+    padding:3px 8px !important;
+    border-radius:8px !important;
+    min-height:26px !important;
+    display:inline-flex !important;
+    align-items:center !important;
+  }
+  .brand-img-card img{
+    height:22px !important;
+    width:auto !important;
+    max-width:70px !important;
+    object-fit:contain !important;
+  }
+  .brand-img-card span{
+    font-size:10px !important;
+  }
+}
+
+/* ===== ONLY MOBILE - FOOTER FIX - NO CUT OFF - DESKTOP UNTOUCHED ===== */
+@media(max-width:768px){
+  footer,
+  .footer,
+  .site-footer,
+  #footer{
+    width:100% !important;
+    max-width:100% !important;
+    overflow:hidden !important;
+    padding:20px 14px 90px 14px !important;
+    box-sizing:border-box !important;
+  }
+  footer .footer-container,
+  .footer .footer-container,
+  footer .footer-grid,
+  .footer .footer-grid,
+  footer .footer-top,
+  .footer .footer-top,
+  footer .footer-columns,
+  .footer .footer-columns,
+  footer .footer-row,
+  .footer .footer-row{
+    display:flex !important;
+    flex-direction:column !important;
+    gap:18px !important;
+    width:100% !important;
+    max-width:100% !important;
+    padding:0 !important;
+    margin:0 !important;
+    box-sizing:border-box !important;
+  }
+  footer .footer-col,
+  .footer .footer-col,
+  footer .footer-section,
+  .footer .footer-section,
+  footer .footer-column,
+  .footer .footer-column,
+  footer > div,
+  .footer > div{
+    width:100% !important;
+    max-width:100% !important;
+    flex:none !important;
+    padding:0 !important;
+    margin:0 !important;
+    text-align:left !important;
+    box-sizing:border-box !important;
+  }
+  /* Logo + text smaller */
+  footer h3,
+  .footer h3{
+    font-size:16px !important;
+  }
+  footer p,
+  .footer p{
+    font-size:13px !important;
+    line-height:1.5 !important;
+  }
+  footer a,
+  .footer a{
+    font-size:13px !important;
+  }
+  /* Social icons - wrap, not cut */
+  footer .social-icons,
+  .footer .social-icons,
+  footer .footer-social,
+  .footer .footer-social{
+    display:flex !important;
+    flex-wrap:wrap !important;
+    gap:8px !important;
+  }
+  /* Email box - fit in screen */
+  footer form,
+  .footer form{
+    display:flex !important;
+    width:100% !important;
+    max-width:100% !important;
+    box-sizing:border-box !important;
+  }
+  footer form input,
+  .footer form input,
+  footer input[type="email"],
+  .footer input[type="email"]{
+    flex:1 !important;
+    min-width:0 !important;
+    width:auto !important;
+    font-size:13px !important;
+    padding:10px 12px !important;
+  }
+  footer form button,
+  .footer form button{
+    flex:none !important;
+    width:auto !important;
+    padding:10px 14px !important;
+    font-size:13px !important;
+    white-space:nowrap !important;
+  }
+}
+
+/* ===== ONLY MOBILE - SUPER DEAL - 2 COLUMNS - DESKTOP UNTOUCHED ===== */
+@media(max-width:768px){
+  #flash-products{
+    grid-template-columns:repeat(2,1fr) !important;
+    gap:10px !important;
+    padding:0 !important;
+  }
+  /* Card image - smaller to fit 2 columns */
+  #flash-products > div > div:first-child{
+    height:140px !important;
+  }
+  /* Card text - smaller */
+  #flash-products > div > div:last-child{
+    padding:10px 8px 12px !important;
+  }
+  #flash-products > div > div:last-child > div:first-child{
+    font-size:11px !important;
+    height:32px !important;
+    line-height:1.3 !important;
+  }
+  /* Price smaller */
+  #flash-products > div > div:last-child > div:nth-child(3) > span:first-child{
+    font-size:15px !important;
+  }
+  /* Button smaller */
+  #flash-products > div button{
+    padding:9px !important;
+    font-size:12px !important;
+  }
+}
+/* ===== FINAL - NAV BAR STICKY - PASTE AT VERY END - NOTHING AFTER THIS ===== */
+html{
+  overflow-x:clip !important;
+}
+body{
+  overflow-x:clip !important;
+  padding-top:0 !important;
+}
+/* Mobile only - sticky nav bar */
+@media(max-width:768px){
+  .aliex-topbar{
+    position:sticky !important;
+    position:-webkit-sticky !important;
+    top:0 !important;
+    left:0 !important;
+    right:0 !important;
+    width:100% !important;
+    z-index:9999 !important;
+    background:#fff !important;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08) !important;
+    overflow:visible !important;
+  }
+  /* Header inside topbar must not be static / fixed */
+  .aliex-topbar .aliex-header{
+    position:static !important;
+    overflow:visible !important;
+  }
+  /* Nav is hidden on mobile in your sidebar block - keep it hidden, don't bring it back */
+  .aliex-topbar .aliex-nav{
+    display:none !important;
+  }
+}
+
+/* ===== FINAL - STOP NAV BAR SHAKING - PASTE AT VERY END ===== */
+@media(max-width:768px){
+  /* 1. Lock the height - shaking happens when height changes while scrolling */
+  .aliex-topbar{
+    height:60px !important;
+    min-height:60px !important;
+    max-height:60px !important;
+    overflow:hidden !important;
+    /* 2. Force GPU - stops flicker / jumping */
+    transform:translateZ(0) !important;
+    -webkit-transform:translateZ(0) !important;
+    will-change:transform !important;
+    backface-visibility:hidden !important;
+    -webkit-backface-visibility:hidden !important;
+    contain:layout paint !important;
+  }
+  /* 3. Header inside must be SAME height, not sticky again */
+  .aliex-topbar .aliex-header{
+    height:60px !important;
+    min-height:60px !important;
+    max-height:60px !important;
+    position:static !important;
+    transform:none !important;
+    overflow:hidden !important;
+  }
+  /* 4. Logo must not resize while scrolling */
+  .aliex-topbar .aliex-header a.aliex-logo,
+  .aliex-topbar .aliex-header a.aliex-logo img{
+    height:46px !important;
+    max-height:46px !important;
+    min-height:46px !important;
+  }
+  /* 5. No animation / transition inside top bar - that was causing jitter */
+  .aliex-topbar,
+  .aliex-topbar *,
+  .aliex-topbar *::before,
+  .aliex-topbar *::after{
+    animation:none !important;
+    transition:none !important;
+  }
+}
+
+/* ===== ONLY MOBILE - POPUP CARD UPRIGHT + START SHOPPING SMALLER - DESKTOP UNTOUCHED ===== */
+@media(max-width:768px){
+  /* Wrapper - smaller, tighter to corner */
+  #shopFloatWrap{
+    bottom:10px !important;
+    right:10px !important;
+    gap:8px !important;
+    align-items:flex-end !important;
+  }
+  /* 1. POPUP CARD - FROM HORIZONTAL TO UPRIGHT VERTICAL - SMALLER */
+  #productPopup .popup-card{
+    width:110px !important;
+    min-width:110px !important;
+    max-width:110px !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    text-align:center !important;
+    padding:8px 8px 10px !important;
+    gap:6px !important;
+    border-radius:12px !important;
+  }
+  /* Image on TOP, not left */
+  #productPopup .popup-card img{
+    width:92px !important;
+    height:90px !important;
+    min-width:92px !important;
+    border-radius:8px !important;
+    object-fit:cover !important;
+  }
+  /* Text below image, centered */
+  #productPopup .popup-card > div{
+    flex:none !important;
+    width:100% !important;
+    text-align:center !important;
+  }
+  #productPopup .popup-card > div b{
+    font-size:11px !important;
+    line-height:1.3 !important;
+    white-space:normal !important;
+  }
+  #productPopup .popup-card > div span{
+    font-size:11px !important;
+    line-height:1.3 !important;
+  }
+  /* Close X - top right corner of vertical card */
+  #productPopup .popup-card > span:last-child{
+    position:absolute !important;
+    top:4px !important;
+    right:6px !important;
+    background:#fff !important;
+    width:20px !important;
+    height:20px !important;
+    border-radius:50% !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    font-size:11px !important;
+    box-shadow:0 2px 6px rgba(0,0,0,0.15) !important;
+    padding:0 !important;
+  }
+  /* 2. START SHOPPING BUTTON - SMALLER ON MOBILE */
+  #shopFloatWrap > a[href="/store/shop/"]{
+    padding:9px 14px !important;
+    font-size:12px !important;
+    border-radius:20px !important;
+    gap:4px !important;
+    box-shadow:0 4px 12px rgba(0,0,0,0.18) !important;
+    white-space:nowrap !important;
+  }
+}
+
+/* ===== ONLY MOBILE - CHAT WIDGET SMALLER - DESKTOP UNTOUCHED ===== */
+@media(max-width:768px){
+  /* Chat icon - smaller, bottom left */
+  #chatIcon{
+    width:46px !important;
+    height:46px !important;
+    min-width:46px !important;
+    font-size:20px !important;
+    bottom:12px !important;
+    left:10px !important;
+  }
+  /* Chat box - smaller, not full screen */
+  #chatBox{
+    width:280px !important;
+    max-width:calc(100vw - 20px) !important;
+    height:360px !important;
+    max-height:62vh !important;
+    bottom:66px !important;
+    left:10px !important;
+    right:auto !important;
+    border-radius:14px !important;
+  }
+  #chatHeader{
+    padding:10px 12px !important;
+    font-size:13px !important;
+  }
+  #chatMessages{
+    padding:8px !important;
+    font-size:12px !important;
+  }
+  #chatInputRow{
+    padding:6px !important;
+    gap:5px !important;
+  }
+  #chatInputRow input{
+    padding:8px 10px !important;
+    font-size:13px !important;
+  }
+  #chatInputRow button{
+    padding:8px 11px !important;
+    font-size:13px !important;
+  }
+  #liveAgentBtn,
+  #backToAiBtn{
+    padding:7px !important;
+    font-size:11px !important;
+  }
+  .msg-bubble{
+    font-size:12px !important;
+    padding:7px 9px !important;
+  }
+  .msg-avatar{
+    width:26px !important;
+    height:26px !important;
+    font-size:12px !important;
+  }
+}/* FIX - BODY HIDING UNDER HEADER - DESKTOP ONLY */
+@media(min-width:769px){
+  .aliex-topbar{
+    position:sticky !important;
+    top:0 !important;
+    overflow:visible !important;
+  }
+  body{ padding-top:0 !important; }
+}
+@media(max-width:768px){
+  .aliex-topbar{
+    overflow:visible !important;
+    height:60px !important;
+  }
+}/* FIX - ACCOUNT DROPDOWN CLICKABLE ON MOBILE ONLY */
+@media(max-width:768px){
+  .aliex-topbar,
+  .aliex-topbar .aliex-header,
+  .aliex-topbar .aliex-header .aliex-right,
+  .aliex-topbar .aliex-header .aliex-right .account-wrap{
+    overflow:visible !important;
+  }
+  .aliex-topbar{
+    height:auto !important;
+    min-height:60px !important;
+    max-height:none !important;
+  }
+  .account-dropdown{
+    display:none !important;
+  }
+  .account-wrap.open .account-dropdown,
+  .account-wrap:active .account-dropdown{
+    display:block !important;
+  }
+}/* FIX - Make Account work on MOBILE TAP, not just desktop hover */
+.account-wrap .account-dropdown{
+  display:none;
+}
+.account-wrap.open .account-dropdown,
+.account-wrap:hover .account-dropdown{
+  display:block !important;
+  position:absolute;
+  top:100%;
+  right:0;
+  z-index:9999;
+}
+@media (max-width:768px){
+  .aliex-topbar, .aliex-header, .aliex-right, .account-wrap{
+    overflow:visible !important;
+  }
+  .account-wrap .account-dropdown{
+    position:fixed !important;
+    top:70px !important;
+    right:10px !important;
+    left:10px !important;
+    width:auto !important;
+  }
+}/* ===== FINAL - ACCOUNT - KILL THE PRISON - PASTE AT VERY END ===== */
+@media(max-width:768px){
+  .aliex-topbar{
+    transform:none !important;
+    -webkit-transform:none !important;
+    will-change:auto !important;
+    contain:none !important;
+    overflow:visible !important;
+    height:auto !important;
+    min-height:60px !important;
+    max-height:none !important;
+  }
+  .aliex-topbar .aliex-header{
+    transform:none !important;
+    contain:none !important;
+    overflow:visible !important;
+    height:60px !important;
+    max-height:60px !important;
+  }
+  .aliex-topbar .aliex-header .aliex-right,
+  .aliex-topbar .aliex-header .aliex-right .account-wrap{
+    transform:none !important;
+    contain:none !important;
+    overflow:visible !important;
+    position:relative !important;
+  }
+  /* Dropdown - ABSOLUTE, not FIXED - fixed is trapped by transform */
+  .account-wrap .account-dropdown{
+    position:absolute !important;
+    top:calc(100% + 8px) !important;
+    right:0 !important;
+    left:auto !important;
+    width:250px !important;
+    max-width:calc(100vw - 16px) !important;
+    display:none !important;
+    z-index:10001 !important;
+  }
+  .account-wrap.open .account-dropdown{
+    display:block !important;
+  }
+}@media(max-width:768px){
+  .aliex-topbar{ transform:none !important; contain:none !important; will-change:auto !important; overflow:visible !important; }
+  .aliex-topbar .aliex-header{ transform:none !important; contain:none !important; overflow:visible !important; }
+}/* FIX - DASHBOARD .ax-side TABS CUT OFF - REAL CLASS FROM DASHBOARD.HTML */
+@media(max-width:900px){
+  .ax-wrap{
+    overflow:visible !important;
+    max-width:100vw !important;
+    padding-left:0 !important;
+    padding-right:0 !important;
+  }
+  .ax-side{
+    display:flex !important;
+    flex-wrap:nowrap !important;
+    overflow-x:auto !important;
+    overflow-y:hidden !important;
+    width:100% !important;
+    max-width:100vw !important;
+    padding:10px 12px 10px 12px !important;
+    gap:8px !important;
+    -webkit-overflow-scrolling:touch !important;
+    scrollbar-width:none !important;
+    box-sizing:border-box !important;
+  }
+  .ax-side::-webkit-scrollbar{ display:none !important; }
+  .ax-side a{
+    flex:0 0 auto !important;
+    flex-shrink:0 !important;
+    white-space:nowrap !important;
+  }
+  .ax-side h3, .ax-side .side-label, .ax-side .app-box{
+    display:none !important;
+  }
+}/* FIX - DASHBOARD .ax-side - WRAP, NO SCROLL, SHOW ALL TABS */
+@media(max-width:900px){
+  .ax-side{
+    display:flex !important;
+    flex-wrap:wrap !important;
+    overflow:visible !important;
+    width:100% !important;
+    gap:8px !important;
+    padding:10px 12px !important;
+    box-sizing:border-box !important;
+  }
+  .ax-side a{
+    flex:1 1 auto !important;
+    white-space:nowrap !important;
+    text-align:center !important;
+  }
+}

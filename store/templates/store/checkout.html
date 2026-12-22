@@ -1,23 +1,60 @@
 {% extends "base.html" %}
 {% block content %}
 
+<style>
+.ck-wrap{max-width:1200px;margin:16px auto;padding:0 12px;display:flex;gap:16px;align-items:flex-start}
+.ck-left{flex:1;background:#fff;border:1px solid #eee;border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.04);}
+.ck-right{width:360px;background:#fff;border:1px solid #eee;border-radius:14px;padding:18px;position:sticky;top:12px;box-shadow:0 2px 10px rgba(0,0,0,.04);}
+.ck-input{width:100%;padding:12px 14px;border:1px solid #ddd;border-radius:10px;font-size:14px;background:#fff;margin-bottom:10px;box-sizing:border-box;outline:none;}
+.ck-input:focus{border-color:#16a34a;}
+.ck-row2{display:flex;gap:10px;}
+.ck-row2 .ck-input{flex:1;}
+.ck-row{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}
+.ck-row.total{border-top:1px solid #eee;font-weight:800;font-size:16px}
+.ck-pay{display:flex;gap:12px;align-items:center;padding:13px 14px;border:1.5px solid #e5e7eb;border-radius:12px;margin-bottom:10px;cursor:pointer;background:#fff;}
+.ck-pay.active{border-color:#16a34a;background:#f0fdf4;}
+.ck-pay img{width:38px;height:38px;object-fit:contain;flex-shrink:0;}
+.ck-pay b{display:block;font-size:14px;}
+.ck-pay small{color:#666;font-size:12px;}
+.ck-pay-logo-text{display:none;width:38px;height:38px;border-radius:8px;color:#fff;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;}
+.ck-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f5f5f5;}
+.ck-item img{width:50px;height:50px;object-fit:cover;border-radius:8px;}
+.ck-btn{width:100%;background:#00A651;color:#fff;border:none;padding:14px;border-radius:999px;font-weight:800;font-size:15px;cursor:pointer;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.ck-btn:hover{background:#008a43;}
+.ck-btn:disabled{opacity:.6;cursor:not-allowed;}
+.ck-notfound{border:2px solid #E00 !important}
+.ck-err{display:none;color:#E00;font-size:12px;margin:-4px 0 8px}
+.section-title{display:flex;align-items:center;gap:9px;font-size:16px;margin:0 0 14px;}
+.section-num{width:26px;height:26px;border-radius:50%;background:#16a34a;color:#fff !important;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0;}
+.protect-note{font-size:12px;color:#888;display:flex;gap:7px;align-items:flex-start;line-height:1.5;margin-top:10px;}
+.back-link{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;font-size:13px;color:#E00;margin-top:10px;text-decoration:none;font-weight:700;}
+@media(max-width:820px){.ck-wrap{flex-direction:column}.ck-right{width:100%;position:static}.ck-row2{flex-direction:column;}}
+#CK_toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:999px;font-size:13px;z-index:999;}
+</style>
+
 <div class="ck-wrap">
   <div class="ck-left">
-    <h3>1. Contact & Delivery Address</h3>
+    <h3 class="section-title"><span class="section-num">1</span> Contact &amp; Delivery Address</h3>
 
-    <!-- === SAVED ADDRESS CARD === -->
     <div id="CK_savedBox" style="display:none;background:#F0F9F2;border:1px solid #C8E6C9;border-radius:12px;padding:14px;margin-bottom:14px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
         <div>
-          <div style="font-size:13px;font-weight:800;color:#0A7A42">✓ Saved Delivery Address</div>
+          <div style="font-size:13px;font-weight:800;color:#0A7A42;display:flex;align-items:center;gap:6px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0A7A42" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12.5 11 15.5 16 9.5"/></svg>
+            Saved Delivery Address
+          </div>
           <div id="CK_savedText" style="font-size:14px;margin-top:6px;line-height:1.5"></div>
         </div>
-        <button onclick="CK_editSaved()" style="background:#fff;border:1px solid #0A7A42;color:#0A7A42;padding:7px 12px;border-radius:8px;font-weight:700;cursor:pointer;white-space:nowrap">✏️ Edit Address</button>
+        <button onclick="CK_editSaved()" style="background:#fff;border:1px solid #0A7A42;color:#0A7A42;padding:7px 12px;border-radius:999px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0A7A42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit Address
+        </button>
       </div>
-      <button onclick="CK_useSaved()" style="margin-top:10px;background:#0A7A42;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:800;cursor:pointer;width:100%">Use This Address →</button>
+      <button onclick="CK_useSaved()" style="margin-top:10px;background:#0A7A42;color:#fff;border:none;padding:11px 16px;border-radius:999px;font-weight:800;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;">Use This Address
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
       <button onclick="CK_clearSaved()" style="margin-top:6px;background:transparent;border:none;color:#E00;font-size:12px;cursor:pointer;width:100%">Use different address</button>
     </div>
-    <!-- === END SAVED ADDRESS === -->
 
     <div id="CK_formBox">
       <input class="ck-input" id="CK_name" placeholder="Full Name * e.g. Aisha Bello" value="{{ saved_address.name|default:'' }}">
@@ -25,18 +62,23 @@
         <input class="ck-input" id="CK_phone" placeholder="Phone * e.g. 0803 123 4567" value="{{ saved_address.phone|default:'' }}">
         <input class="ck-input" id="CK_email" placeholder="Email (optional)" value="{{ saved_address.email|default:'' }}">
       </div>
-      <select class="ck-input" id="CK_state" onchange="CK_calc()">
-        <option value="Lagos">Lagos</option><option value="Abuja">Abuja - FCT</option><option value="Rivers">Rivers</option><option value="Oyo">Oyo (Ibadan)</option><option value="Kano">Kano</option><option value="Kaduna">Kaduna</option><option value="Enugu">Enugu</option><option value="Delta">Delta</option><option value="Other">Other States</option>
-      </select>
+      <input class="ck-input" id="CK_state" list="CK_stateList" placeholder="Type State * e.g. Lagos" autocomplete="off" oninput="CK_onStateInput()" onchange="CK_onStateChange()">
+      <datalist id="CK_stateList"></datalist>
+      <div id="CK_stateError" class="ck-err">Sorry, Not Found. Please choose from the list</div>
+      <input class="ck-input" id="CK_lga" list="CK_lgaList" placeholder="Type LGA / Area * e.g. Ikeja" autocomplete="off" oninput="CK_onLGAInput()" onchange="CK_calc()">
+      <datalist id="CK_lgaList"></datalist>
+      <div id="CK_lgaError" class="ck-err">Sorry, Not Found. Please choose from the list</div>
       <input class="ck-input" id="CK_address" placeholder="Full Delivery Address * e.g. No. 12, Allen Avenue, Ikeja" value="{{ saved_address.address|default:'' }}">
       <input class="ck-input" id="CK_note" placeholder="Note for rider (optional) e.g. Call me when you arrive">
 
       <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0;cursor:pointer">
-        <input type="checkbox" id="CK_saveAddr" checked> <span>💾 Save this address for next time</span>
+        <input type="checkbox" id="CK_saveAddr" checked> <span style="display:inline-flex;align-items:center;gap:6px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save this address for next time</span>
       </label>
     </div>
 
-    <h3>2. Payment Method</h3>
+    <h3 class="section-title" style="margin-top:22px;"><span class="section-num">2</span> Payment Method</h3>
     <div id="CK_pays">
       <div class="ck-pay active" onclick="CK_pickPay('cod', this)">
         <img src="https://cdn-icons-png.flaticon.com/512/2331/2331942.png" alt="Cash">
@@ -44,7 +86,7 @@
       </div>
       <div class="ck-pay" id="CK_walletPay" onclick="CK_pickPay('wallet', this)" style="display:none">
         <img src="https://cdn-icons-png.flaticon.com/512/2830/2830284.png" alt="Wallet">
-        <div><b>Pay with Wallet</b><small>Balance: ₦<span id="CK_walletBal">0</span> • Pay fully from Wallet</small></div>
+        <div><b>Pay with Wallet</b><small>Balance: <span id="CK_walletBal">0</span> &bull; Pay fully from Wallet</small></div>
       </div>
       <div class="ck-pay" onclick="CK_pickPay('paystack', this)">
         <img src="https://assets.paystack.com/assets/img/logos/paystack-logo.png" alt="Paystack" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
@@ -59,44 +101,98 @@
       <div class="ck-pay" onclick="CK_pickPay('opay', this)">
         <img src="https://cdn.worldvectorlogo.com/logos/opay-1.svg" alt="OPay" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
         <div class="ck-pay-logo-text" style="background:#1DCF9F">OPay</div>
-        <div><b>Pay Now - OPay</b><small>Pay with OPay App, OPay Card, Transfer. Fast & Secure.</small></div>
+        <div><b>Pay Now - OPay</b><small>Pay with OPay App, OPay Card, Transfer. Fast &amp; Secure.</small></div>
       </div>
       <div class="ck-pay" onclick="CK_pickPay('transfer', this)">
         <img src="https://cdn-icons-png.flaticon.com/512/2830/2830284.png" alt="Bank">
         <div><b>Direct Bank Transfer</b><small>We will show the account number after you place your order.</small></div>
       </div>
     </div>
-    <p style="font-size:12px;color:#888">🛡️ Buyer protection: Get a full refund if the item is not as described or is not delivered.</p>
+    <p class="protect-note">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      <span>Buyer protection: Get a full refund if the item is not as described or is not delivered.</span>
+    </p>
   </div>
 
   <div class="ck-right">
     <h3 style="margin:0 0 10px">Order Summary (<span id="CK_count">0</span>)</h3>
     <div id="CK_items"></div>
-    <div class="ck-row"><span>Items total</span><span>₦<span id="CK_itemsTotal">0</span></span></div>
-    <div class="ck-row"><span>Items discount</span><span style="color:#E00">- ₦<span id="CK_discount">0</span></span></div>
-    <div class="ck-row"><span>Subtotal</span><b>₦<span id="CK_sub">0</span></b></div>
-    <div class="ck-row"><span>Shipping (<span id="CK_stateLabel">Lagos</span>)</span><span>₦<span id="CK_ship">0</span></span></div>
-    <div class="ck-row"><span>Extra discounts (1%)</span><span>- ₦<span id="CK_extra">0</span></span></div>
-    <div class="ck-row" id="CK_couponRow" style="display:none"><span>Coupon (<span id="CK_couponCode"></span>)</span><span style="color:#0A7A42">- ₦<span id="CK_couponDisc">0</span></span></div>
-    <div id="CK_freeMsg" style="font-size:12px;color:#0A7A42;margin:6px 0"></div>
-    <div class="ck-row total"><span>Total to Pay</span><span>₦<span id="CK_total">0</span></span></div>
+    <div class="ck-row"><span>Items total</span><span id="CK_itemsTotal">0</span></div>
+    <div class="ck-row"><span>Items discount</span><span style="color:#E00">- <span id="CK_discount">0</span></span></div>
+    <div class="ck-row"><span>Subtotal</span><b id="CK_sub">0</b></div>
+    <div class="ck-row"><span>Shipping (<span id="CK_stateLabel">Lagos</span>)</span><span id="CK_ship">0</span></div>
+    <div class="ck-row"><span>Extra discounts (1%)</span><span>- <span id="CK_extra">0</span></span></div>
+    <div class="ck-row" id="CK_couponRow" style="display:none"><span>Coupon (<span id="CK_couponCode"></span>)</span><span style="color:#0A7A42">- <span id="CK_couponDisc">0</span></span></div>
+    <div id="CK_freeMsg" style="font-size:12px;color:#0A7A42;margin:6px 0;display:flex;align-items:center;gap:6px;"></div>
+    <div class="ck-row total"><span>Total to Pay</span><span id="CK_total">0</span></div>
+    <div id="CK_nairaNote" style="font-size:12px;color:#666;margin:4px 0 0;text-align:right"></div>
     <div style="margin-top:12px">
-      <div style="font-size:13px;font-weight:700">🎟️ Coupon?</div>
+      <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6"/><path d="M2 7h20v5H2z"/><path d="M16 8h.01M12 11h4"/></svg>
+        Coupon?
+      </div>
       <div style="display:flex;gap:6px;margin-top:6px">
-        <input id="CK_couponInput" placeholder="CURE10" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px;text-transform:uppercase;min-width:0">
-        <button onclick="CK_applyCoupon()" style="background:#0A7A42;color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:800;cursor:pointer">Apply</button>
+        <input id="CK_couponInput" placeholder="CURE10" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:999px;text-transform:uppercase;min-width:0">
+        <button onclick="CK_applyCoupon()" style="background:#0A7A42;color:#fff;border:none;padding:10px 16px;border-radius:999px;font-weight:800;cursor:pointer">Apply</button>
       </div>
       <div id="CK_couponMsg" style="font-size:12px;margin-top:4px"></div>
     </div>
-    <button class="ck-btn" id="CK_placeBtn" onclick="CK_placeOrder()">Place Order →</button>
+    <button class="ck-btn" id="CK_placeBtn" onclick="CK_placeOrder()">Place Order
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
     <p style="font-size:12px;text-align:center;color:#888;margin-top:10px">By placing your order, you agree to our terms.</p>
-    <a href="/store/cart/" style="display:block;text-align:center;font-size:13px;color:#E00;margin-top:6px">← Back to Cart</a>
+    <a href="/store/cart/" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Back to Cart
+    </a>
   </div>
 </div>
 <div id="CK_toast"></div>
 <script>
+/* ===== CURRENCY - REFERENCE FROM BASE.HTML ONLY, NO NEW RATE HERE ===== */
+function CK_fmtMoney(ngn){ if(typeof NC_format === 'function') return NC_format(ngn); return '₦' + Number(ngn||0).toLocaleString(); }
+function CK_fmtNaira(ngn){ return '₦' + Number(ngn||0).toLocaleString(); }
 function CK_getCookie(name){ var v=document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)'); return v? v.pop(): ''; }
-var CK_SHIP = {"Lagos":1500,"Abuja":3500,"Rivers":4000,"Oyo":2500,"Kano":4500,"Kaduna":4000,"Enugu":4000,"Delta":3500,"Other":5000};
+/* ===== SHIPPING - SAME AS CART MASTER (AX_NG) + AUTOCOMPLETE ===== */
+var CK_NG = {
+"Kano":{base:2000,lgas:["Ajingi:2","Albasu:2","Bagwai:2","Bebeji:2","Bichi:2","Bunkure:2","Dala:0","Dambatta:2","Dawakin Kudu:1","Dawakin Tofa:1","Doguwa:2","Fagge:0","Gabasawa:2","Garko:2","Garun Mallam:1","Gaya:2","Gezawa:1","Gwale:0","Gwarzo:2","Kabo:2","Kano Municipal:0","Karaye:2","Kibiya:2","Kiru:2","Kumbotso:1","Kunchi:2","Kura:1","Madobi:1","Makoda:2","Minjibir:1","Nasarawa:0","Rano:2","Rimin Gado:1","Rogo:2","Shanono:2","Sumaila:2","Takai:2","Tarauni:0","Tofa:1","Tsanyawa:2","Tudun Wada:2","Ungogo:1","Warawa:2","Wudil:2"]},
+"Jigawa":{base:3000,lgas:["Auyo:2","Babura:1","Biriniwa:2","Birnin Kudu:0","Buji:1","Dutse:0","Gagarawa:2","Garki:1","Gumel:0","Guri:2","Gwaram:1","Gwiwa:2","Hadejia:0","Jahun:1","Kafin Hausa:1","Kaugama:2","Kazaure:0","Kiri Kasama:2","Kiyawa:1","Maigatari:2","Malam Madori:2","Miga:1","Ringim:1","Roni:2","Sule Tankarkar:2","Taura:1","Yankwashi:2"]},
+"Katsina":{base:3000,lgas:["Bakori:1","Batagarawa:1","Batsari:2","Baure:2","Bindawa:1","Charanchi:1","Dandume:2","Danja:2","Dan Musa:2","Daura:0","Dutsi:2","Dutsin-Ma:0","Faskari:2","Funtua:0","Ingawa:1","Jibia:1","Kafur:1","Kaita:1","Kankara:2","Kankia:1","Katsina:0","Kurfi:1","Kusada:1","Mai'Adua:2","Malumfashi:0","Mani:1","Mashi:1","Matazu:1","Musawa:1","Rimi:1","Sabuwa:2","Safana:1","Sandamu:2","Zango:2"]},
+"Kaduna":{base:3000,lgas:["Birnin Gwari:2","Chikun:1","Giwa:1","Igabi:1","Ikara:2","Jaba:2","Jema'a:0","Kachia:1","Kaduna North:0","Kaduna South:0","Kagarko:2","Kajuru:1","Kaura:2","Kauru:2","Kubau:2","Kudan:1","Lere:2","Makarfi:1","Sabon Gari:0","Sanga:2","Soba:1","Zangon Kataf:1","Zaria:0"]},
+"Bauchi":{base:3000,lgas:["Alkaleri:1","Bauchi:0","Bogoro:2","Damban:2","Darazo:1","Dass:2","Gamawa:2","Ganjuwa:1","Giade:2","Itas/Gadau:2","Jama'are:1","Katagum:0","Kirfi:1","Misau:0","Ningi:1","Shira:1","Tafawa Balewa:0","Toro:1","Warji:2","Zaki:2"]},
+"Sokoto":{base:4000,lgas:["Binji:1","Bodinga:1","Dange Shuni:1","Gada:2","Goronyo:1","Gudu:2","Gwadabawa:1","Illela:2","Isa:2","Kebbe:2","Kware:1","Rabah:2","Sabon Birni:2","Shagari:1","Silame:1","Sokoto North:0","Sokoto South:0","Tambuwal:0","Tangaza:2","Tureta:1","Wamako:0","Wurno:1","Yabo:1"]},
+"Zamfara":{base:4000,lgas:["Anka:1","Bakura:1","Birnin Magaji:1","Bukkuyum:2","Bungudu:0","Chafe:1","Gummi:1","Gusau:0","Kaura Namoda:0","Maradun:1","Maru:1","Shinkafi:2","Talata Mafara:0","Zurmi:2"]},
+"Kebbi":{base:4000,lgas:["Aleiro:1","Arewa Dandi:2","Argungu:0","Augie:1","Bagudo:2","Birnin Kebbi:0","Bunza:1","Dandi:2","Fakai:2","Gwandu:1","Jega:0","Kalgo:1","Koko/Besse:2","Maiyama:1","Ngaski:2","Sakaba:2","Shanga:2","Suru:1","Wasagu/Danko:2","Yauri:0","Zuru:1"]},
+"Borno":{base:4000,lgas:["Abadam:2","Askira/Uba:2","Bama:1","Bayo:2","Biu:0","Chibok:2","Damboa:1","Dikwa:1","Gubio:2","Guzamala:2","Gwoza:1","Hawul:2","Jere:0","Kaga:1","Kala/Balge:2","Konduga:1","Kukawa:2","Kwaya Kusar:2","Mafa:1","Magumeri:1","Maiduguri:0","Marte:2","Mobbar:2","Monguno:1","Ngala:2","Nganzai:2","Shani:2"]},
+"Yobe":{base:4000,lgas:["Bade:1","Bursari:2","Damaturu:0","Fika:1","Fune:1","Geidam:1","Gujba:1","Gulani:2","Jakusko:1","Karasuwa:2","Machina:2","Nangere:1","Nguru:0","Potiskum:0","Tarmuwa:2","Yunusari:2","Yusufari:2"]},
+"Gombe":{base:4000,lgas:["Akko:1","Balanga:1","Billiri:1","Dukku:1","Funakaye:1","Gombe:0","Kaltungo:1","Kwami:1","Nafada:2","Shongom:1","Yamaltu/Deba:0"]},
+"Adamawa":{base:4000,lgas:["Demsa:1","Fufore:1","Ganye:1","Girei:1","Gombi:1","Guyuk:2","Hong:1","Jada:2","Lamurde:2","Madagali:2","Maiha:2","Mayo Belwa:1","Michika:1","Mubi North:0","Mubi South:0","Numan:0","Shelleng:2","Song:1","Toungo:2","Yola North:0","Yola South:0"]},
+"Taraba":{base:4000,lgas:["Ardo Kola:1","Bali:1","Donga:2","Gashaka:2","Gassol:1","Ibi:2","Jalingo:0","Karim Lamido:1","Kurmi:2","Lau:1","Sardauna:1","Takum:1","Ussa:2","Wukari:0","Yorro:1","Zing:1"]},
+"Plateau":{base:4000,lgas:["Barkin Ladi:1","Bassa:1","Bokkos:1","Jos East:1","Jos North:0","Jos South:0","Kanam:2","Kanke:1","Langtang North:1","Langtang South:2","Mangu:0","Mikang:2","Pankshin:0","Qua'an Pan:2","Riyom:1","Shendam:0","Wase:1"]},
+"Nasarawa":{base:4000,lgas:["Akwanga:0","Awe:2","Doma:1","Karu:0","Keana:1","Keffi:0","Kokona:1","Lafia:0","Nasarawa:0","Nasarawa Eggon:1","Obi:1","Toto:2","Wamba:2"]},
+"Niger":{base:4000,lgas:["Agaie:1","Agwara:2","Bida:0","Borgu:2","Bosso:1","Chanchaga:0","Edati:2","Gbako:1","Gurara:1","Katcha:1","Kontagora:0","Lapai:0","Lavun:1","Magama:2","Mariga:2","Mashegu:2","Mokwa:1","Munya:2","Paikoro:1","Rafi:1","Rijau:2","Shiroro:1","Suleja:0","Tafa:1","Wushishi:1"]},
+"FCT - Abuja":{base:5000,lgas:["Abaji:2","Bwari:1","Gwagwalada:0","Kuje:1","Kwali:2","Municipal Area Council:0"]},
+"Kwara":{base:5000,lgas:["Asa:1","Baruten:2","Edu:2","Ekiti:2","Ifelodun:1","Ilorin East:0","Ilorin South:0","Ilorin West:0","Irepodun:1","Isin:2","Kaiama:2","Moro:1","Offa:0","Oke Ero:2","Oyun:1","Pategi:1"]},
+"Kogi":{base:5000,lgas:["Adavi:1","Ajaokuta:0","Ankpa:0","Bassa:2","Dekina:1","Ibaji:2","Idah:0","Igalamela-Odolu:2","Ijumu:1","Kabba/Bunu:0","Kogi:1","Lokoja:0","Mopa-Muro:1","Ofu:1","Ogori/Magongo:1","Okehi:1","Okene:0","Olamaboro:1","Omala:2","Yagba East:1","Yagba West:2"]},
+"Benue":{base:5000,lgas:["Ado:2","Agatu:2","Apa:2","Buruku:1","Gboko:0","Guma:1","Gwer East:1","Gwer West:1","Katsina-Ala:0","Konshisha:1","Kwande:1","Logo:2","Makurdi:0","Obi:2","Ogbadibo:2","Ohimini:2","Oju:1","Okpokwu:1","Otukpo:0","Tarka:1","Ukum:1","Ushongo:1","Vandeikya:1"]},
+"Lagos":{base:5000,lgas:["Agege:0","Ajeromi-Ifelodun:0","Alimosho:0","Amuwo-Odofin:0","Apapa:0","Badagry:1","Epe:2","Eti Osa:0","Ibeju-Lekki:1","Ifako-Ijaiye:0","Ikeja:0","Ikorodu:1","Kosofe:0","Lagos Island:0","Lagos Mainland:0","Mushin:0","Ojo:1","Oshodi-Isolo:0","Shomolu:0","Surulere:0"]},
+"Oyo":{base:5000,lgas:["Afijio:1","Akinyele:1","Atiba:0","Atisbo:2","Egbeda:1","Ibadan North:0","Ibadan North-East:0","Ibadan North-West:0","Ibadan South-East:0","Ibadan South-West:0","Ibarapa Central:1","Ibarapa East:1","Ibarapa North:2","Ido:1","Irepo:2","Iseyin:0","Itesiwaju:2","Iwajowa:2","Kajola:1","Lagelu:1","Ogbomosho North:0","Ogbomosho South:0","Ogo Oluwa:2","Olorunsogo:2","Ona Ara:1","Oorelope:2","Ori Ire:2","Oyo:0","Oyo East:1","Saki East:2","Saki West:1","Surulere:1"]},
+"Ogun":{base:5000,lgas:["Abeokuta North:0","Abeokuta South:0","Ado-Odo/Ota:0","Egbado North:1","Egbado South:1","Ewekoro:1","Ifo:0","Ijebu East:1","Ijebu North:0","Ijebu North East:1","Ijebu Ode:0","Ikenne:1","Imeko Afon:2","Ipokia:2","Obafemi Owode:1","Odeda:1","Odogbolu:1","Ogun Waterside:2","Remo North:1","Sagamu:0"]},
+"Osun":{base:5000,lgas:["Atakunmosa East:2","Atakunmosa West:1","Ayedaade:1","Ayedire:1","Boluwaduro:2","Boripe:1","Ede North:0","Ede South:1","Egbedore:1","Ejigbo:1","Ife Central:0","Ife East:1","Ife North:1","Ife South:2","Ifedayo:2","Ifelodun:1","Ila:1","Ilesa East:0","Ilesa West:0","Irepodun:1","Irewole:1","Isokan:1","Iwo:0","Obokun:1","Odo Otin:1","Ola Oluwa:2","Olorunda:0","Oriade:1","Orolu:1","Osogbo:0"]},
+"Ondo":{base:5000,lgas:["Akoko North-East:1","Akoko North-West:1","Akoko South-East:2","Akoko South-West:0","Akure North:1","Akure South:0","Ese Odo:2","Idanre:1","Ifedore:1","Ilaje:2","Ile Oluji/Okeigbo:1","Irele:2","Odigbo:1","Okitipupa:0","Ondo East:1","Ondo West:0","Ose:2","Owo:0"]},
+"Ekiti":{base:5000,lgas:["Ado Ekiti:0","Efon:1","Ekiti East:1","Ekiti South-West:1","Ekiti West:1","Emure:1","Gbonyin:1","Ido Osi:0","Ijero:0","Ikere:0","Ikole:0","Ilejemeje:2","Irepodun/Ifelodun:1","Ise/Orun:1","Moba:1","Oye:1"]},
+"Enugu":{base:5000,lgas:["Aninri:1","Awgu:1","Enugu East:0","Enugu North:0","Enugu South:0","Ezeagu:1","Igbo Etiti:1","Igbo Eze North:1","Igbo Eze South:2","Isi Uzo:2","Nkanu East:1","Nkanu West:1","Nsukka:0","Oji River:1","Udenu:1","Udi:0","Uzo-Uwani:2"]},
+"Anambra":{base:5000,lgas:["Aguata:0","Anambra East:1","Anambra West:2","Anaocha:1","Awka North:1","Awka South:0","Ayamelum:2","Dunukofia:1","Ekwusigo:1","Idemili North:0","Idemili South:1","Ihiala:1","Njikoka:1","Nnewi North:0","Nnewi South:1","Ogbaru:1","Onitsha North:0","Onitsha South:0","Orumba North:1","Orumba South:1","Oyi:1"]},
+"Imo":{base:5000,lgas:["Aboh Mbaise:1","Ahiazu Mbaise:1","Ehime Mbano:1","Ezinihitte:1","Ideato North:1","Ideato South:2","Ihitte/Uboma:2","Ikeduru:1","Isiala Mbano:1","Isu:2","Mbaitoli:1","Ngor Okpala:1","Njaba:1","Nkwerre:1","Nwangele:1","Obowo:1","Oguta:1","Ohaji/Egbema:2","Okigwe:0","Onuimo:2","Orlu:0","Orsu:2","Oru East:1","Oru West:1","Owerri Municipal:0","Owerri North:0","Owerri West:0"]},
+"Abia":{base:5000,lgas:["Aba North:0","Aba South:0","Arochukwu:2","Bende:1","Ikwuano:1","Isiala Ngwa North:1","Isiala Ngwa South:1","Isuikwuato:2","Obi Ngwa:1","Ohafia:1","Osisioma:0","Ugwunagbo:1","Ukwa East:2","Ukwa West:1","Umuahia North:0","Umuahia South:0","Umu Nneochi:2"]},
+"Ebonyi":{base:5000,lgas:["Abakaliki:0","Afikpo North:0","Afikpo South:1","Ebonyi:1","Ezza North:1","Ezza South:1","Ikwo:1","Ishielu:1","Ivo:2","Izzi:1","Ohaozara:1","Ohaukwu:1","Onicha:1"]},
+"Delta":{base:5000,lgas:["Aniocha North:1","Aniocha South:1","Bomadi:2","Burutu:2","Ethiope East:1","Ethiope West:1","Ika North East:1","Ika South:1","Isoko North:1","Isoko South:1","Ndokwa East:2","Ndokwa West:1","Okpe:1","Oshimili North:0","Oshimili South:0","Patani:2","Sapele:0","Udu:1","Ughelli North:0","Ughelli South:1","Ukwuani:1","Uvwie:0","Warri North:1","Warri South:0","Warri South West:2"]},
+"Edo":{base:5000,lgas:["Akoko-Edo:2","Egor:0","Esan Central:1","Esan North-East:1","Esan South-East:2","Esan West:1","Etsako Central:1","Etsako East:1","Etsako West:0","Igueben:1","Ikpoba Okha:0","Oredo:0","Orhionmwon:1","Ovia North-East:1","Ovia South-West:2","Owan East:2","Owan West:2","Uhunmwonde:1"]},
+"Rivers":{base:5000,lgas:["Abua/Odual:2","Ahoada East:1","Ahoada West:2","Akuku-Toru:2","Andoni:2","Asari-Toru:1","Bonny:2","Degema:2","Eleme:1","Emohua:1","Etche:1","Gokana:1","Ikwerre:1","Khana:1","Obio/Akpor:0","Ogba/Egbema/Ndoni:1","Ogu/Bolo:2","Okrika:1","Omuma:2","Opobo/Nkoro:2","Oyigbo:1","Port Harcourt:0","Tai:1"]},
+"Cross River":{base:5000,lgas:["Abi:2","Akamkpa:1","Akpabuyo:1","Bakassi:2","Bekwarra:2","Biase:2","Boki:2","Calabar Municipal:0","Calabar South:0","Etung:2","Ikom:1","Obanliku:2","Obubra:1","Obudu:1","Odukpani:1","Ogoja:0","Yakuur:1","Yala:1"]},
+"Akwa Ibom":{base:5000,lgas:["Abak:1","Eastern Obolo:2","Eket:0","Esit Eket:1","Essien Udim:1","Etim Ekpo:2","Etinan:1","Ibeno:2","Ibesikpo Asutan:1","Ibiono-Ibom:1","Ika:2","Ikono:1","Ikot Abasi:0","Ikot Ekpene:0","Ini:2","Itu:1","Mbo:2","Mkpat-Enin:1","Nsit Atai:1","Nsit Ibom:1","Nsit Ubium:1","Obot Akara:2","Okobo:1","Onna:1","Oron:0","Oruk Anam:1","Udung-Uko:2","Ukanafun:1","Uruan:1","Urue-Offong/Oruko:2","Uyo:0"]},
+"Bayelsa":{base:5000,lgas:["Brass:2","Ekeremor:2","Kolokuma/Opokuma:1","Nembe:1","Ogbia:1","Sagbama:1","Southern Ijaw:2","Yenagoa:0"]}
+};
 var CK_FREE_LIMIT = 50000;
 var CK_pay = 'cod';
 var CK_CART = [];
@@ -105,7 +201,6 @@ var CK_initialCoupon = "{{ checkout_coupon|default:'' }}";
 var CK_coupon = CK_initialCoupon ? {code: CK_initialCoupon, discount: 0} : null;
 var CK_walletBalance = Number("{{ wallet_balance|default:0 }}") || 0;
 var CK_isLoggedIn = "{{ user.is_authenticated }}" === "True";
-// === SAVED ADDRESS LOGIC ===
 var CK_savedFromServer = {
   name: "{{ saved_address.name|default:''|escapejs }}",
   phone: "{{ saved_address.phone|default:''|escapejs }}",
@@ -117,8 +212,56 @@ function CK_getSaved(){
   if(CK_savedFromServer.name && CK_savedFromServer.address) return CK_savedFromServer;
   try{ var s = JSON.parse(localStorage.getItem('NC_saved_address')||'null'); return s; }catch(e){ return null; }
 }
-function CK_saveLocal(d){
-  try{ localStorage.setItem('NC_saved_address', JSON.stringify(d)); }catch(e){}
+function CK_saveLocal(d){ try{ localStorage.setItem('NC_saved_address', JSON.stringify(d)); }catch(e){} }
+function CK_showErr(inputId, errId, show){
+  var inp=document.getElementById(inputId); var err=document.getElementById(errId);
+  if(inp) inp.classList.toggle('ck-notfound', !!show);
+  if(err) err.style.display = show ? 'block' : 'none';
+  return !show;
+}
+function CK_fillStates(){
+  var list=document.getElementById('CK_stateList'); if(!list) return;
+  list.innerHTML="";
+  Object.keys(CK_NG).forEach(function(s){ var o=document.createElement('option'); o.value=s; list.appendChild(o); });
+  var savedState=""; try{ savedState=localStorage.getItem('PD_ship_state')||""; }catch(e){}
+  var cur = savedState || CK_initialState || "Kano";
+  if(CK_savedFromServer.state && CK_NG[CK_savedFromServer.state]) cur=CK_savedFromServer.state;
+  var inp=document.getElementById('CK_state'); if(inp) inp.value=cur;
+  CK_fillLGAs();
+}
+function CK_fillLGAs(){
+  var list=document.getElementById('CK_lgaList'); if(!list) return;
+  var state=document.getElementById('CK_state').value.trim(); var st=CK_NG[state]; list.innerHTML='';
+  if(!st) return;
+  var savedLGA=""; try{ savedLGA=localStorage.getItem('PD_ship_lga')||""; }catch(e){}
+  var foundSaved=false;
+  st.lgas.forEach(function(item){ var p=item.split(':'); var o=document.createElement('option'); o.value=p[0]; o.setAttribute('data-tier',p[1]||0); o.setAttribute('label', p[0]+(p[1]==="0"?" - Near":p[1]==="1"?" - Middle":" - Far")); list.appendChild(o); if(p[0]===savedLGA) foundSaved=true; });
+  var inp=document.getElementById('CK_lga'); if(inp && foundSaved) inp.value=savedLGA; else if(inp && !inp.value) inp.value="";
+}
+function CK_onStateInput(){
+  var state=document.getElementById('CK_state').value.trim();
+  if(!state){ CK_showErr('CK_state','CK_stateError',false); return; }
+  var ok=!!CK_NG[state];
+  CK_showErr('CK_state','CK_stateError', !ok);
+  if(ok) CK_onStateChange();
+}
+function CK_onLGAInput(){
+  var state=document.getElementById('CK_state').value.trim();
+  var lga=document.getElementById('CK_lga').value.trim();
+  if(!lga){ CK_showErr('CK_lga','CK_lgaError',false); return; }
+  var names = CK_NG[state] ? CK_NG[state].lgas.map(function(x){ return x.split(':')[0]; }) : [];
+  var ok = names.indexOf(lga) !== -1;
+  CK_showErr('CK_lga','CK_lgaError', !ok);
+  if(ok) CK_calc();
+}
+function CK_onStateChange(){
+  var state=document.getElementById('CK_state').value.trim();
+  if(state && !CK_NG[state]){ CK_showErr('CK_state','CK_stateError',true); CK_calc(); return; }
+  CK_showErr('CK_state','CK_stateError',false);
+  document.getElementById('CK_lga').value="";
+  CK_fillLGAs();
+  try{ localStorage.setItem('PD_ship_state',state); }catch(e){}
+  CK_calc();
 }
 function CK_showSavedCard(){
   var s = CK_getSaved();
@@ -132,12 +275,14 @@ function CK_showSavedCard(){
     document.getElementById('CK_phone').value = s.phone;
     document.getElementById('CK_email').value = s.email||'';
     document.getElementById('CK_address').value = s.address;
-    if(s.state) document.getElementById('CK_state').value = s.state;
+    CK_fillStates();
+    if(s.state && CK_NG[s.state]) document.getElementById('CK_state').value = s.state;
+    CK_fillLGAs();
     CK_calc();
   } else {
     box.style.display='none';
     form.style.display='block';
-    if(CK_savedFromServer.state) document.getElementById('CK_state').value = CK_savedFromServer.state;
+    CK_fillStates();
   }
 }
 function CK_editSaved(){
@@ -150,7 +295,7 @@ function CK_useSaved(){
   document.getElementById('CK_formBox').style.display='block';
   document.getElementById('CK_formBox').style.opacity='0.6';
   setTimeout(function(){ document.getElementById('CK_formBox').style.opacity='1'; }, 600);
-  CK_toast('Saved address loaded ✓');
+  CK_toast('Saved address loaded');
 }
 function CK_clearSaved(){
   localStorage.removeItem('NC_saved_address');
@@ -167,12 +312,12 @@ function CK_showWallet(){
   if(!el) return;
   if(!CK_isLoggedIn || CK_walletBalance <= 0){ el.style.display='none'; return; }
   el.style.display='flex';
-  document.getElementById('CK_walletBal').innerText=CK_walletBalance.toLocaleString();
+  document.getElementById('CK_walletBal').innerText=CK_fmtMoney(CK_walletBalance);
 }
 function CK_toast(m){ var t=document.getElementById('CK_toast'); t.innerText=m; t.style.display='block'; setTimeout(function(){t.style.display='none'},3000); }
 function CK_getCart(){ return CK_CART; }
 function CK_pickPay(v, el){ CK_pay=v; document.querySelectorAll('.ck-pay').forEach(function(d){ d.classList.remove('active'); }); el.classList.add('active'); }
-(function(){ if(CK_initialState && !CK_getSaved()) document.getElementById('CK_state').value = CK_initialState; if(CK_coupon) document.getElementById('CK_couponInput').value = CK_coupon.code; CK_showSavedCard(); })();
+(function(){ if(CK_coupon) document.getElementById('CK_couponInput').value = CK_coupon.code; CK_showSavedCard(); })();
 function CK_applyCoupon(){
   var code=document.getElementById('CK_couponInput').value.trim().toUpperCase();
   if(!code){ document.getElementById('CK_couponMsg').innerHTML='<span style="color:#E00">Please enter a code</span>'; return; }
@@ -185,58 +330,78 @@ function CK_applyCoupon(){
   });
 }
 function CK_calc(){
-  var cart=CK_getCart(); var state=document.getElementById('CK_state').value; document.getElementById('CK_stateLabel').innerText=state;
+  var cart=CK_getCart(); var state=document.getElementById('CK_state').value.trim();
+  var lgaEl=document.getElementById('CK_lga');
+  var lgaVal = lgaEl ? lgaEl.value.trim() : "";
+  var tier = 0;
+  if(lgaEl && lgaVal && CK_NG[state]){
+    var found=null; CK_NG[state].lgas.forEach(function(it){ var p=it.split(':'); if(p[0]===lgaVal) found=Number(p[1]||0); });
+    if(found!==null){ tier=found; CK_showErr('CK_lga','CK_lgaError',false); } else { CK_showErr('CK_lga','CK_lgaError',true); }
+  }
+  document.getElementById('CK_stateLabel').innerText=state + (lgaVal ? " - "+lgaVal : "");
   var itemsTotal=0, discount=0, sub=0; var html='';
-  cart.forEach(function(it){ var pr=Number(String(it.price||0).replace(/,/g,''))||0; var bs=Number(String(it.basePrice||it.price||0).replace(/,/g,''))||pr; var q=Number(it.qty||1); itemsTotal+=bs*q; discount+=(bs-pr)*q; sub+=pr*q; html+='<div class="ck-item"><img src="'+(it.image||'')+'"><div style="flex:1"><div style="font-size:13px;font-weight:600">'+(it.name||'Product')+'</div><div style="font-size:12px;color:#666">Qty: '+q+' x ₦'+pr.toLocaleString()+'</div></div><b>₦'+(pr*q).toLocaleString()+'</b></div>'; });
+  cart.forEach(function(it){ var pr=Number(String(it.price||0).replace(/,/g,''))||0; var bs=Number(String(it.basePrice||it.price||0).replace(/,/g,''))||pr; var q=Number(it.qty||1); itemsTotal+=bs*q; discount+=(bs-pr)*q; sub+=pr*q; html+='<div class="ck-item"><img src="'+(it.image||'')+'"><div style="flex:1"><div style="font-size:13px;font-weight:600">'+(it.name||'Product')+'</div><div style="font-size:12px;color:#666">Qty: '+q+' x '+CK_fmtMoney(pr)+'</div></div><b>'+CK_fmtMoney(pr*q)+'</b></div>'; });
   document.getElementById('CK_items').innerHTML=html || '<p style="color:#888">Cart is empty</p>';
   document.getElementById('CK_count').innerText=cart.length;
-  var extra=Math.round(sub*0.01); var ship=(sub>=CK_FREE_LIMIT)?0:(sub>0?(CK_SHIP[state]||5000):0);
+  var extra=Math.round(sub*0.01);
+  var qtyTotal=0; cart.forEach(function(it){ qtyTotal+=Number(it.qty||1); });
+  var qtyExtra = qtyTotal>=21?2000:qtyTotal>=6?1000:0;
+  var base = (CK_NG[state] && CK_NG[state].base) ? CK_NG[state].base : 5000;
+  var ship=(sub>=CK_FREE_LIMIT)?0:(sub>0?(base + (tier*1000) + qtyExtra):0);
+  if(!state || !CK_NG[state]) ship=0;
   var couponDisc=CK_coupon?(Number(CK_coupon.discount)||0):0; if(couponDisc>sub) couponDisc=sub;
   var total=sub+ship-extra-couponDisc; if(total<0) total=0;
-  document.getElementById('CK_itemsTotal').innerText=itemsTotal.toLocaleString();
-  document.getElementById('CK_discount').innerText=discount.toLocaleString();
-  document.getElementById('CK_sub').innerText=sub.toLocaleString();
-  document.getElementById('CK_ship').innerText=ship.toLocaleString();
-  document.getElementById('CK_extra').innerText=extra.toLocaleString();
-  document.getElementById('CK_total').innerText=total.toLocaleString();
+  document.getElementById('CK_itemsTotal').innerText=CK_fmtMoney(itemsTotal);
+  document.getElementById('CK_discount').innerText=CK_fmtMoney(discount);
+  document.getElementById('CK_sub').innerText=CK_fmtMoney(sub);
+  document.getElementById('CK_ship').innerText=CK_fmtMoney(ship);
+  document.getElementById('CK_extra').innerText=CK_fmtMoney(extra);
+  document.getElementById('CK_total').innerText=CK_fmtMoney(total);
+  var nairaNote=document.getElementById('CK_nairaNote'); if(nairaNote) nairaNote.innerText='You will pay '+CK_fmtNaira(total)+' in Naira via Paystack';
   var cRow=document.getElementById('CK_couponRow');
-  if(couponDisc>0){ cRow.style.display='flex'; document.getElementById('CK_couponCode').innerText=CK_coupon.code; document.getElementById('CK_couponDisc').innerText=couponDisc.toLocaleString(); } else { cRow.style.display='none'; }
-  var fm=document.getElementById('CK_freeMsg'); if(sub>=CK_FREE_LIMIT) fm.innerHTML='🎉 You have unlocked FREE shipping! (Over ₦50,000)'; else if(sub>0) fm.innerHTML='Add ₦'+(CK_FREE_LIMIT-sub).toLocaleString()+' more for FREE shipping'; else fm.innerHTML='';
+  if(couponDisc>0){ cRow.style.display='flex'; document.getElementById('CK_couponCode').innerText=CK_coupon.code; document.getElementById('CK_couponDisc').innerText=CK_fmtMoney(couponDisc); } else { cRow.style.display='none'; }
+  var fm=document.getElementById('CK_freeMsg'); if(sub>=CK_FREE_LIMIT) fm.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0A7A42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="8 12.5 11 15.5 16 9.5"/></svg><span>You have unlocked FREE shipping! (Over '+CK_fmtMoney(CK_FREE_LIMIT)+')</span>'; else if(sub>0) fm.innerHTML='<span>Add '+CK_fmtMoney(CK_FREE_LIMIT-sub)+' more for FREE shipping</span>'; else fm.innerHTML='';
+  try{ if(state && CK_NG[state]){ localStorage.setItem('PD_ship_state',state); if(lgaVal){ localStorage.setItem('PD_ship_lga',lgaVal); localStorage.setItem('PD_ship_tier',String(tier)); } } }catch(e){}
   CK_showWallet();
-  return {sub:sub, ship:ship, extra:extra, couponDisc:couponDisc, total:total, state:state};
+  return {sub:sub, ship:ship, extra:extra, couponDisc:couponDisc, total:total, state:state, lga:lgaVal, tier:tier};
 }
 function CK_placeOrder(){
   var name=document.getElementById('CK_name').value.trim();
   var phone=document.getElementById('CK_phone').value.trim();
   var addr=document.getElementById('CK_address').value.trim();
+  var state=document.getElementById('CK_state').value.trim();
+  var lgaVal=document.getElementById('CK_lga') ? document.getElementById('CK_lga').value.trim() : "";
   if(!name){ CK_toast('Please enter your full name'); return; }
   if(!phone){ CK_toast('Please enter your phone number'); return; }
+  if(!state || !CK_NG[state]){ CK_showErr('CK_state','CK_stateError',true); CK_toast('Sorry, Not Found. Please choose from the list'); return; }
+  if(!lgaVal){ CK_showErr('CK_lga','CK_lgaError',true); CK_toast('Sorry, Not Found. Please choose from the list'); return; }
+  var names=CK_NG[state].lgas.map(function(x){ return x.split(':')[0]; });
+  if(names.indexOf(lgaVal)===-1){ CK_showErr('CK_lga','CK_lgaError',true); CK_toast('Sorry, Not Found. Please choose from the list'); return; }
   if(!addr){ CK_toast('Please enter your delivery address'); return; }
   var cart=CK_getCart(); if(!cart.length){ CK_toast('Cart is empty'); return; }
   var calc=CK_calc();
   if(CK_pay === 'wallet'){
     if(!CK_isLoggedIn){ CK_toast('Please log in to use Wallet'); return; }
-    if(CK_walletBalance < calc.total){ CK_toast('Wallet balance ₦' + CK_walletBalance.toLocaleString() + ' is not enough for ₦' + calc.total.toLocaleString()); return; }
+    if(CK_walletBalance < calc.total){ CK_toast('Wallet balance ' + CK_fmtNaira(CK_walletBalance) + ' is not enough for ' + CK_fmtNaira(calc.total)); return; }
   }
-  // SAVE ADDRESS before order
   if(document.getElementById('CK_saveAddr') && document.getElementById('CK_saveAddr').checked){
     CK_saveLocal({name:name, phone:phone, email:document.getElementById('CK_email').value.trim(), address:addr, state:calc.state});
   }
-  var btn=document.getElementById('CK_placeBtn'); btn.disabled=true; btn.innerText='Placing Order...';
+  var btn=document.getElementById('CK_placeBtn'); btn.disabled=true; btn.innerHTML='Placing Order...';
   fetch('/store/checkout/', {
     method:'POST',
     headers:{'Content-Type':'application/json','X-CSRFToken': CK_getCookie('csrftoken')},
-    body: JSON.stringify({name:name, phone:phone, email:document.getElementById('CK_email').value.trim(), address:addr, state:calc.state, note:document.getElementById('CK_note').value.trim(), pay:CK_pay, coupon:CK_coupon, save_address: true})
+    body: JSON.stringify({name:name, phone:phone, email:document.getElementById('CK_email').value.trim(), address:addr, state:calc.state, lga: lgaVal, note:document.getElementById('CK_note').value.trim(), pay:CK_pay, coupon:CK_coupon, save_address: true})
   }).then(function(r){ return r.json(); }).then(function(d){
-    if(!d.success){ btn.disabled=false; btn.innerText='Place Order →'; CK_toast(d.message || 'Order failed'); return; }
+    if(!d.success){ btn.disabled=false; btn.innerHTML='Place Order'; CK_toast(d.message || 'Order failed'); return; }
     if(CK_pay === 'paystack' || d.payment_method === 'paystack' || d.paystack_url){
-      btn.innerText='Redirecting to Paystack...';
+      btn.innerHTML='Redirecting to Paystack...';
       var payUrl = d.paystack_url || ('/store/paystack/pay/' + d.order_number + '/');
       window.location.href = payUrl;
       return;
     }
     window.location.href = '/store/order-success/' + d.order_number + '/';
-  }).catch(function(){ btn.disabled=false; btn.innerText='Place Order →'; CK_toast('Network error, try again'); });
+  }).catch(function(){ btn.disabled=false; btn.innerHTML='Place Order'; CK_toast('Network error, try again'); });
 }
 fetch('/store/api/get-cart/', {credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
   CK_CART = d.cart || [];

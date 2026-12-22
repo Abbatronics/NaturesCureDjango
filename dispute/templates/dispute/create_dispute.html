@@ -3,45 +3,58 @@
 <style>
 .dispute-wrap{max-width:1000px;margin:30px auto;padding:0 16px;font-family:Inter,system-ui,sans-serif}
 .dispute-card{background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.08);overflow:hidden}
-.dispute-head{background:linear-gradient(135deg,#0f7a3d,#16a34a);color:#fff;padding:24px}
-.dispute-head h1{margin:0;font-size:26px}
+.dispute-head{background:linear-gradient(135deg,#0f7a3d,#16a34a);color:#fff;padding:24px;display:flex;align-items:center;gap:14px;}
+.dispute-head h1{margin:0;font-size:26px;display:flex;align-items:center;gap:10px;}
 .dispute-head p{margin:6px 0 0;opacity:.9;font-size:14px}
+.head-icon{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .steps{display:flex;gap:8px;margin:16px 24px 0}
-.steps div{flex:1;text-align:center;font-size:12px;font-weight:600;padding:10px;border-radius:20px;background:#f0fdf4;color:#166534;border:1px solid #dcfce7;cursor:pointer}
+.steps div{flex:1;text-align:center;font-size:12px;font-weight:600;padding:10px;border-radius:999px;background:#f0fdf4;color:#166534;border:1px solid #dcfce7;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;}
 .steps div.active{background:#16a34a;color:#fff}
+.steps div.active .step-num{background:rgba(255,255,255,.25);color:#fff;}
+.step-num{width:20px;height:20px;border-radius:50%;background:#dcfce7;color:#166534;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;}
 .dispute-body{padding:24px}
 .field{margin-bottom:16px}
 .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#1f2937}
 .field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;outline:none;box-sizing:border-box}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:#16a34a;box-shadow:0 0 0 3px #dcfce7}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:600px){.two{grid-template-columns:1fr}}
+@media(max-width:600px){.two{grid-template-columns:1fr}.steps{flex-direction:column;}}
 .bank-box{background:#f9fafb;border:1px dashed #d1d5db;padding:16px;border-radius:12px}
-.submit-btn{width:100%;background:#16a34a;color:#fff;border:none;padding:15px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
+.submit-btn{width:100%;background:#16a34a;color:#fff;border:none;padding:15px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.btn-dark{width:100%;background:#111827;color:#fff;border:none;padding:14px;border-radius:999px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.btn-light{flex:1;padding:13px;border-radius:999px;border:1px solid #ddd;background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:700;}
+.btn-green{flex:1;padding:13px;border-radius:999px;border:none;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;}
 .note{font-size:12px;color:#6b7280;text-align:center;margin-top:12px}
 .tab-page{display:none}
 .tab-page.active{display:block}
 .review-box{background:#f9fafb;padding:16px;border-radius:12px;font-size:14px;line-height:1.8}
+.refund-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #e5e7eb;}
+.refund-item:last-child{border-bottom:none;}
+.refund-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 </style>
 
 <div class="dispute-wrap">
   <div class="dispute-card">
     <div class="dispute-head">
-      <h1>↩ Request Return / Refund</h1>
-      <p>NaturesCure Dispute Centre • We resolve within 24 - 48 hours</p>
+      <div class="head-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+      </div>
+      <div>
+        <h1>Request Return / Refund</h1>
+        <p>NaturesCure Dispute Centre &bull; We resolve within 24 - 48 hours</p>
+      </div>
     </div>
 
     <div class="steps">
-      <div class="active" id="tab-btn-1" onclick="showTab(1)">1. Details</div>
-      <div id="tab-btn-2" onclick="showTab(2)">2. Review</div>
-      <div id="tab-btn-3" onclick="showTab(3)">3. Refund</div>
+      <div class="active" id="tab-btn-1" onclick="showTab(1)"><span class="step-num">1</span> Details</div>
+      <div id="tab-btn-2" onclick="showTab(2)"><span class="step-num">2</span> Review</div>
+      <div id="tab-btn-3" onclick="showTab(3)"><span class="step-num">3</span> Refund</div>
     </div>
 
     <div class="dispute-body">
       <form method="POST" enctype="multipart/form-data" id="dispute-form">
         {% csrf_token %}
 
-        <!-- PAGE 1 : DETAILS - THE FORM -->
         <div id="tab-1" class="tab-page active">
           <div class="two">
             <div class="field"><label>Order Number *</label>{{ form.order_number }}</div>
@@ -63,10 +76,11 @@
           <br>
           <div class="field"><label>Photo Proof (optional)</label>{{ form.photo }}</div>
           <div class="field"><label>Tell us what happened</label>{{ form.comment }}</div>
-          <button type="button" onclick="showTab(2)" style="width:100%;background:#111827;color:#fff;border:none;padding:14px;border-radius:12px;font-weight:700;cursor:pointer;">Continue to Review →</button>
+          <button type="button" onclick="showTab(2)" class="btn-dark">Continue to Review
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
         </div>
 
-        <!-- PAGE 2 : REVIEW - NO FORM, ONLY PREVIEW -->
         <div id="tab-2" class="tab-page">
           <h3>2. Review Your Request</h3>
           <p style="color:#6b7280;font-size:13px;">Check what you filled in before submitting. If anything is wrong, go back to Details and fix it.</p>
@@ -75,25 +89,46 @@
           </div>
           <br>
           <div style="display:flex;gap:10px;">
-            <button type="button" onclick="showTab(1)" style="flex:1;padding:13px;border-radius:10px;border:1px solid #ddd;background:#fff;cursor:pointer;">← Back to Details</button>
-            <button type="button" onclick="showTab(3)" style="flex:1;padding:13px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;">Continue to Refund →</button>
+            <button type="button" onclick="showTab(1)" class="btn-light">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              Back to Details
+            </button>
+            <button type="button" onclick="showTab(3)" class="btn-green">Continue to Refund
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
           </div>
         </div>
 
-        <!-- PAGE 3 : REFUND - NO FORM, ONLY REFUND INFO -->
         <div id="tab-3" class="tab-page">
           <h3>3. Refund</h3>
           <p style="color:#6b7280;font-size:13px;">How you will get your money back:</p>
-          <div class="review-box">
-            <b>🏦 Bank Transfer:</b> 1-3 working days after approval. We verify your account name.<br><br>
-            <b>💰 NaturesCure Wallet:</b> Instant after approval. You can use it for your next order.<br><br>
-            <b>⏱ Timeline:</b> Review 24-48 hours → Approval → Refund<br><br>
-            <b>📦 Pickup:</b> For damaged/wrong items, our rider will contact you for pickup.
+          <div class="review-box" style="padding:4px 16px;">
+            <div class="refund-item">
+              <div class="refund-icon" style="background:#dbeafe;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></div>
+              <div><b>Bank Transfer:</b> 1-3 working days after approval. We verify your account name.</div>
+            </div>
+            <div class="refund-item">
+              <div class="refund-icon" style="background:#fef3c7;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></div>
+              <div><b>NaturesCure Wallet:</b> Instant after approval. You can use it for your next order.</div>
+            </div>
+            <div class="refund-item">
+              <div class="refund-icon" style="background:#dcfce7;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+              <div><b>Timeline:</b> Review 24-48 hours &rarr; Approval &rarr; Refund</div>
+            </div>
+            <div class="refund-item">
+              <div class="refund-icon" style="background:#f3e8ff;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9333ea" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+              <div><b>Pickup:</b> For damaged/wrong items, our rider will contact you for pickup.</div>
+            </div>
           </div>
           <br>
           <div style="display:flex;gap:10px;">
-            <button type="button" onclick="showTab(2)" style="flex:1;padding:13px;border-radius:10px;border:1px solid #ddd;background:#fff;cursor:pointer;">← Back to Review</button>
-            <button type="submit" class="submit-btn" style="flex:2;">Submit Dispute →</button>
+            <button type="button" onclick="showTab(2)" class="btn-light">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              Back to Review
+            </button>
+            <button type="submit" class="submit-btn" style="flex:2;">Submit Dispute
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
           </div>
         </div>
 
@@ -105,17 +140,14 @@
 
 <script>
 function showTab(n){
-  // Hide all pages
   document.getElementById('tab-1').classList.remove('active');
   document.getElementById('tab-2').classList.remove('active');
   document.getElementById('tab-3').classList.remove('active');
   document.getElementById('tab-btn-1').classList.remove('active');
   document.getElementById('tab-btn-2').classList.remove('active');
   document.getElementById('tab-btn-3').classList.remove('active');
-  // Show selected
   document.getElementById('tab-'+n).classList.add('active');
   document.getElementById('tab-btn-'+n).classList.add('active');
-  // If Review tab, fill preview from form
   if(n===2){
     var orderNo = document.getElementById('id_order_number').value || '—';
     var total = document.getElementById('id_order_total').value || '—';

@@ -4,56 +4,78 @@
 <style>
 *{color-scheme: light !important;}
 body, .card, .card *, h2, h3, th, td, p, div, span, label{color:#111827 !important;}
-.card{background:#ffffff !important; padding:18px; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.12); border:1px solid #e5e7eb;}
-.small-label{color:#6b7280 !important; font-size:12px; font-weight:700; letter-spacing:.5px; text-transform:uppercase;}
-.big-num{color:#111827 !important; font-size:30px; font-weight:900;}
-.filter-btn{padding:9px 16px; border:1px solid #d1d5db; background:white !important; color:#111827 !important; border-radius:20px; cursor:pointer; font-weight:700;}
+.card{background:#ffffff !important; padding:18px; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.06); border:1px solid #e5e7eb;}
+.small-label{color:#6b7280 !important; font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase;}
+.big-num{color:#111827 !important; font-size:30px; font-weight:900; line-height:1.1; margin-top:4px;}
+.filter-btn{padding:9px 16px; border:1px solid #d1d5db; background:white !important; color:#111827 !important; border-radius:999px; cursor:pointer; font-weight:700; font-size:13px;}
 .filter-btn.active{background:#16a34a !important; color:white !important; border-color:#16a34a;}
 table{width:100%; border-collapse:collapse; background:white !important;}
 thead, tbody, tr, th, td{background:white !important; color:#111827 !important;}
 tr:nth-child(even) td{background:#f8fafc !important;}
-th{background:#f8fafc !important; padding:10px; text-align:left; font-size:13px; color:#111827 !important;}
+th{background:#f8fafc !important; padding:10px; text-align:left; font-size:12px; color:#6b7280 !important; text-transform:uppercase; letter-spacing:.4px;}
 td{padding:10px; border-bottom:1px solid #f1f5f9; font-size:14px; color:#111827 !important;}
 input{color:#111827 !important; background:white !important; border:1px solid #d1d5db !important;}
 a.button, .top-btn{color:white !important;}
+.icon-box{width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.card-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+.card-title{display:flex; align-items:center; gap:10px; font-size:15px; font-weight:800; margin:0 0 12px 0;}
+.pill-btn{display:inline-flex; align-items:center; gap:7px; padding:9px 14px; border-radius:999px; text-decoration:none; font-weight:700; font-size:13px; color:white !important;}
 @media(max-width:700px){.grid{grid-template-columns:1fr !important}}
 </style>
 
 <div style="padding:16px; max-width:1200px; margin:auto; background:#f3f4f6; border-radius:12px;">
   <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; align-items:center;">
-    <h2 style="margin:0; color:#111827 !important;">📊 Analytics Dashboard</h2>
-    <div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div class="icon-box" style="background:#dcfce7;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+      </div>
+      <div>
+        <h2 style="margin:0; color:#111827 !important; font-size:22px;">Analytics Dashboard</h2>
+        <p style="margin:2px 0 0 0; color:#6b7280 !important; font-size:13px;">Sales, orders and customers at a glance</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button class="filter-btn active" onclick="loadData('all',this)">All Time</button>
       <button class="filter-btn" onclick="loadData('today',this)">Today</button>
       <button class="filter-btn" onclick="loadData('7',this)">Last 7 Days</button>
       <button class="filter-btn" onclick="loadData('30',this)">Last 30 Days</button>
     </div>
   </div>
-  <p style="margin:14px 0;"><a href="/admin/" class="button top-btn" style="background:#111827 !important;">← Admin</a> <a href="/admin/chatbot/livechatsession/live-visitors/" class="button top-btn" style="background:#2563eb !important;">👀 Live Visitors</a></p>
+
+  <p style="margin:16px 0; display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="/admin/" class="pill-btn" style="background:#111827 !important;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Admin
+    </a>
+    <a href="/admin/chatbot/livechatsession/live-visitors/" class="pill-btn" style="background:#2563eb !important;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Live Visitors
+    </a>
+  </p>
 
   <div class="grid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:14px 0;">
-    <div class="card" style="border-left:5px solid #16a34a;"><div class="small-label">TOTAL PRODUCTS</div><div id="total_products" class="big-num">-</div></div>
-    <div class="card" style="border-left:5px solid #2563eb;"><div class="small-label">TOTAL ORDERS</div><div id="total_orders" class="big-num">-</div><div style="font-size:13px; color:#ef4444 !important;">⏳ Pending: <span id="pending_orders" style="color:#ef4444 !important; font-weight:800;">-</span></div></div>
-    <div class="card" style="border-left:5px solid #f59e0b;"><div class="small-label">TOTAL CUSTOMERS</div><div id="total_customers" class="big-num">-</div></div>
-    <div class="card" style="border-left:5px solid #ef4444;"><div class="small-label">TOTAL REVENUE (Paid)</div><div id="total_revenue" class="big-num" style="font-size:26px;">-</div></div>
-    <div class="card" style="border-left:5px solid #a855f7;"><div class="small-label">AVG ORDER VALUE</div><div id="avg_order" class="big-num" style="font-size:26px;">-</div></div>
-    <div class="card" style="border-left:5px solid #06b6d4; background:#f0fdf4 !important;"><div class="small-label">🏆 MOST ORDERED</div><div id="most_ordered" style="font-size:18px; font-weight:900; color:#16a34a !important;">-</div><div style="color:#111827 !important;"><span id="most_ordered_qty">-</span> sold</div></div>
+    <div class="card"><div class="card-head"><div><div class="small-label">Total Products</div><div id="total_products" class="big-num">-</div></div><div class="icon-box" style="background:#dcfce7;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M7.5 4.5 16.5 9.5"/></svg></div></div></div>
+    <div class="card"><div class="card-head"><div><div class="small-label">Total Orders</div><div id="total_orders" class="big-num">-</div><div style="font-size:13px; color:#ef4444 !important; margin-top:4px;">Pending: <span id="pending_orders" style="color:#ef4444 !important; font-weight:800;">-</span></div></div><div class="icon-box" style="background:#dbeafe;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div></div></div>
+    <div class="card"><div class="card-head"><div><div class="small-label">Total Customers</div><div id="total_customers" class="big-num">-</div></div><div class="icon-box" style="background:#fef3c7;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div></div></div>
+    <div class="card"><div class="card-head"><div><div class="small-label">Total Revenue (Paid)</div><div id="total_revenue" class="big-num" style="font-size:26px;">-</div></div><div class="icon-box" style="background:#fee2e2;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></div></div></div>
+    <div class="card"><div class="card-head"><div><div class="small-label">Avg Order Value</div><div id="avg_order" class="big-num" style="font-size:26px;">-</div></div><div class="icon-box" style="background:#f3e8ff;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9333ea" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div></div>
+    <div class="card" style="background:#f0fdf4 !important;"><div class="card-head"><div><div class="small-label">Most Ordered</div><div id="most_ordered" style="font-size:18px; font-weight:900; color:#16a34a !important; margin-top:4px;">-</div><div style="color:#111827 !important; font-size:13px;"><span id="most_ordered_qty">-</span> sold</div></div><div class="icon-box" style="background:#dcfce7;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17h1a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h1"/></svg></div></div></div>
   </div>
 
   <div class="grid" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
-    <div class="card"><h3>💰 Revenue Trend</h3><canvas id="revChart"></canvas></div>
-    <div class="card"><h3>📈 Orders Trend</h3><canvas id="lineChart"></canvas></div>
-    <div class="card"><h3>📊 Top 5 Products</h3><canvas id="barChart"></canvas></div>
-    <div class="card"><h3>🥧 Orders by Status</h3><canvas id="pieChart"></canvas></div>
+    <div class="card"><h3 class="card-title">Revenue Trend</h3><canvas id="revChart"></canvas></div>
+    <div class="card"><h3 class="card-title">Orders Trend</h3><canvas id="lineChart"></canvas></div>
+    <div class="card"><h3 class="card-title">Top 5 Products</h3><canvas id="barChart"></canvas></div>
+    <div class="card"><h3 class="card-title">Orders by Status</h3><canvas id="pieChart"></canvas></div>
   </div>
 
   <div class="grid" style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
-    <div class="card"><h3>👥 Top Customers</h3><table><thead><tr><th>Name</th><th>Orders</th><th>Spent</th></tr></thead><tbody id="cust_table"></tbody></table></div>
-    <div class="card"><h3>⚠️ Low Stock (≤5)</h3><table><thead><tr><th>Product</th><th>Stock</th></tr></thead><tbody id="stock_table"></tbody></table></div>
+    <div class="card"><h3 class="card-title">Top Customers</h3><table><thead><tr><th>Name</th><th>Orders</th><th>Spent</th></tr></thead><tbody id="cust_table"></tbody></table></div>
+    <div class="card"><h3 class="card-title">Low Stock (5 or less)</h3><table><thead><tr><th>Product</th><th>Stock</th></tr></thead><tbody id="stock_table"></tbody></table></div>
   </div>
 
-  <div class="card" style="margin-top:14px;"><h3>🧾 Recent Orders</h3>
-  <input id="search" onkeyup="filterTable()" placeholder="🔍 Search customer..." style="width:100%; padding:10px; border-radius:8px; margin-bottom:10px;">
+  <div class="card" style="margin-top:14px;"><h3 class="card-title">Recent Orders</h3>
+  <input id="search" onkeyup="filterTable()" placeholder="Search customer..." style="width:100%; padding:11px 12px; border-radius:10px; margin-bottom:10px; font-size:14px;">
   <table><thead><tr><th>ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Payment</th><th>Date</th></tr></thead><tbody id="order_table"></tbody></table>
   </div>
 </div>
@@ -103,7 +125,7 @@ function loadData(period, btn) {
       draw('barChart', 'bar', d.bar_labels, d.bar_data, '#16a34a', false);
       draw('pieChart', 'pie', d.pie_labels, d.pie_data, ['#16a34a','#2563eb','#f59e0b','#ef4444','#a855f7'], false);
       document.getElementById('cust_table').innerHTML = d.top_customers.map(function(c){ return '<tr><td>' + (c.customer_name || c.email) + '</td><td>' + c.total_orders + '</td><td>₦' + Number(c.total_spent).toLocaleString() + '</td></tr>'; }).join('') || '<tr><td colspan="3">No data</td></tr>';
-      document.getElementById('stock_table').innerHTML = d.low_stock.map(function(s){ return '<tr><td>' + s.name + '</td><td style="color:#ef4444 !important;font-weight:800;">' + s.stock + '</td></tr>'; }).join('') || '<tr><td colspan="2">✅ All stock OK</td></tr>';
+      document.getElementById('stock_table').innerHTML = d.low_stock.map(function(s){ return '<tr><td>' + s.name + '</td><td style="color:#ef4444 !important;font-weight:800;">' + s.stock + '</td></tr>'; }).join('') || '<tr><td colspan="2">All stock OK</td></tr>';
       document.getElementById('order_table').innerHTML = d.recent_orders.map(function(o){ return '<tr><td>#' + o.id + '</td><td>' + o.customer_name + '</td><td>₦' + Number(o.total).toLocaleString() + '</td><td>' + o.status + '</td><td>' + o.payment_status + '</td><td>' + o.created_at + '</td></tr>'; }).join('') || '<tr><td colspan="6">No orders</td></tr>';
     })
     .catch(function(e){ console.log('Analytics error:', e); });

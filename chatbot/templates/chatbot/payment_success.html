@@ -1,25 +1,66 @@
 <!DOCTYPE html>
 <html>
-<head><title>Payment - NaturesCure</title>
-<style>body{font-family:Arial;text-align:center;padding:40px} .box{max-width:450px;margin:auto;border:1px solid #eee;padding:30px;border-radius:16px} .ok{color:#16a34a;font-size:48px} .btn{background:#16a34a;color:white;padding:12px 24px;border-radius:25px;text-decoration:none;display:inline-block;margin-top:20px}</style>
+<head><title>Payment - NaturesCure</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box;}
+body{font-family:Arial,sans-serif;text-align:center;padding:24px 16px;margin:0;background:#f3f4f6;color:#111827;}
+.box{max-width:460px;margin:24px auto;background:#fff;border:1px solid #e5e7eb;padding:32px 28px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.07);}
+.icon-circle{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
+.icon-success{background:#dcfce7;}
+.icon-failed{background:#fee2e2;}
+h2{margin:0 0 8px 0;font-size:22px;color:#111827 !important;}
+.sub{color:#6b7280 !important;font-size:14px;line-height:1.6;margin:0 0 18px 0;}
+.details{background:#f9fafb;border:1px solid #f1f5f9;border-radius:12px;padding:14px 16px;text-align:left;margin:0 0 20px 0;}
+.detail-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:14px;}
+.detail-row:last-child{border-bottom:none;}
+.detail-label{color:#6b7280 !important;}
+.detail-value{font-weight:700;color:#111827 !important;text-align:right;word-break:break-all;}
+.btn{background:#16a34a !important;color:white !important;padding:13px 28px;border-radius:999px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;margin-top:4px;font-weight:800;font-size:14px;}
+.btn:hover{background:#15803d !important;}
+.btn-red{background:#dc2626 !important;}
+.btn-red:hover{background:#b91c1c !important;}
+.note{font-size:12px;color:#9ca3af !important;margin-top:16px;}
+@media(max-width:500px){.box{padding:24px 18px;}}
+</style>
 </head>
 <body>
 <div class="box">
 {% if success %}
-  <div class="ok">✅</div>
+  <div class="icon-circle icon-success">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12.5 11 15.5 16 9.5"/></svg>
+  </div>
   <h2>Payment Successful!</h2>
-  <p>Thank you for your order.</p>
-  <p><b>Product:</b> {{ product }}</p>
-  <p><b>Amount:</b> N{{ amount }}</p>
-  <p><b>Email:</b> {{ email }}</p>
-  <p><b>Reference:</b> {{ reference }}</p>
-  <p>We will contact you shortly for delivery.</p>
-  <a class="btn" href="/">Continue Shopping</a>
+  <p class="sub">Thank you for your order. We will contact you shortly for delivery.</p>
+  <div class="details">
+    <div class="detail-row"><span class="detail-label">Product</span><span class="detail-value">{{ product }}</span></div>
+    <div class="detail-row"><span class="detail-label">Amount</span><span class="detail-value" data-ngn="{{ amount }}">{{ amount }}</span></div>
+    <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value">{{ email }}</span></div>
+    <div class="detail-row"><span class="detail-label">Reference</span><span class="detail-value">{{ reference }}</span></div>
+  </div>
+  <a class="btn" href="/">Continue Shopping
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+  </a>
+  <p class="note">NaturesCure Pharmaceutical &bull; Secure Payment</p>
 {% else %}
+  <div class="icon-circle icon-failed">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+  </div>
   <h2>Payment Failed</h2>
-  <p>{{ message }}</p>
-  <a class="btn" href="/">Try Again</a>
+  <p class="sub">{{ message }}</p>
+  <a class="btn btn-red" href="/">Try Again</a>
+  <p class="note">If money was deducted, it will be refunded automatically. Contact us if you need help.</p>
 {% endif %}
 </div>
+<script>
+/* ===== CURRENCY - REFERENCE FROM BASE.HTML ONLY, NO NEW RATE HERE ===== */
+/* This page does NOT extend base.html, so NC_format() is only available if base script is included. Fallback is Naira. */
+if(typeof NC_applyCurrency === 'function'){ NC_applyCurrency(); }
+else {
+  document.querySelectorAll('[data-ngn]').forEach(function(el){
+    var v = Number(el.getAttribute('data-ngn')||0);
+    el.textContent = '₦' + v.toLocaleString();
+  });
+}
+</script>
 </body>
 </html>

@@ -108,6 +108,19 @@ def get_active_flash_sale():
     now = timezone.now()
     return FlashSale.objects.filter(is_active=True, start_at__lte=now, end_at__gte=now).first()
 
+def _get_flash_sale_price(product):
+    """If product is in active Flash Sale, return FlashSaleItem.sale_price, else None"""
+    if not product:
+        return None
+    now = timezone.now()
+    item = FlashSaleItem.objects.filter(
+        product_id=product.pk,
+        flash_sale__is_active=True,
+        flash_sale__start_at__lte=now,
+        flash_sale__end_at__gte=now
+    ).first()
+    return item.sale_price if item else None
+
 def _attach_ratings_to_product(product):
     if hasattr(product, '_avg_rating'):
         product.avg_rating = round(product._avg_rating or 0, 1)
@@ -472,16 +485,35 @@ def add_to_cart(request):
         return JsonResponse({"ok": False, "message": "Sorry, this product is OUT OF STOCK."}, status=400)
     if qty > available:
         return JsonResponse({"ok": False, "message": f"Sorry, only {available} available. You cannot add {qty}."}, status=400)
+
+    # FIX: Flash Sale promo_stock limit - if in active Flash Sale, do not allow more than remaining promo stock
+    now = timezone.now()
+    flash_item = FlashSaleItem.objects.filter(
+        product=product,
+        flash_sale__is_active=True,
+        flash_sale__start_at__lte=now,
+        flash_sale__end_at__gte=now
+    ).first()
+    if flash_item:
+        if flash_item.remaining <= 0:
+            return JsonResponse({"ok": False, "message": "Sorry, this Flash Sale item is sold out."}, status=400)
+        if qty > flash_item.remaining:
+            return JsonResponse({"ok": False, "message": f"Sorry, only {flash_item.remaining} left in Flash Sale."}, status=400)
+
     cart = _get_db_cart(request)
     item, _ = CartItem.objects.get_or_create(cart=cart, product=product, wholesale_product=None, size=size, color=color, weight=weight, defaults={'quantity': 0})
     new_total = item.quantity + qty
     if new_total > available:
         return JsonResponse({"ok": False, "message": f"Sorry, only {available} available. You already have {item.quantity} in cart."}, status=400)
+    # FIX: Also check cart total against promo_stock
+    if flash_item and new_total > flash_item.remaining:
+        return JsonResponse({"ok": False, "message": f"Sorry, only {flash_item.remaining} left in Flash Sale. You already have {item.quantity} in cart."}, status=400)
     item.quantity = min(999, new_total)
     item.save()
     lst = _db_cart_to_list(cart)
     total_qty, count = _db_cart_totals(cart)
     return JsonResponse({"ok": True, "message": "Added to Cart", "qty": qty, "cart": lst, "cart_total": total_qty, "cart_count": total_qty, "count": total_qty, "created": True})
+
 
 @require_GET
 def get_cart_api(request):
@@ -1206,3 +1238,9 @@ def remove_from_wishlist(request):
     if str(slug).isdigit():
         Wishlist.objects.filter(user=request.user, product_id=int(slug)).delete()
     return JsonResponse({"ok": True, "message": "Removed", "count": Wishlist.objects.filter(user=request.user).count()})
+
+def privacy_policy_view(request):
+    return render(request, "store/privacy_policy.html")
+
+def terms_view(request):
+    return render(request, "store/terms.html")

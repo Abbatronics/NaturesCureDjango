@@ -1,10 +1,12 @@
-{% extends "base.html" %}
+{% extends "base_auth.html" %}
 {% load i18n %}
 
 {% block content %}
 <div style="max-width: 420px; margin: 60px auto; padding: 32px; background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center; font-family: sans-serif;">
 
-  <div style="font-size: 40px;">🌿</div>
+  <div style="width:56px;height:56px;border-radius:50%;background:#E6F7ED;display:flex;align-items:center;justify-content:center;margin:0 auto;">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0A7A42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+  </div>
   <h1 style="font-size: 24px; margin: 10px 0 8px;">Continue with Google</h1>
   <p style="color: #666; font-size: 14px; line-height: 1.5;">
     You are about to sign in to <b>NaturesCure</b> using your Google account.
@@ -13,13 +15,16 @@
 
   <form method="post" style="margin-top: 24px;">
     {% csrf_token %}
-    <button type="submit" style="width: 100%; padding: 14px; background: #1a7f4b; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer;">
-      Continue with Google →
+    <button type="submit" style="width: 100%; padding: 14px; background: #1a7f4b; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; display:flex;align-items:center;justify-content:center;gap:9px;">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/></svg>
+      Continue with Google
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
     </button>
   </form>
 
-  <a href="{% url 'account_login' %}" style="display: block; margin-top: 16px; color: #888; font-size: 13px; text-decoration: none;">
-    ← Back to Log In
+  <a href="{% url 'account_login' %}" style="display: inline-flex; align-items:center; gap:6px; margin-top: 16px; color: #888; font-size: 13px; text-decoration: none;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    Back to Log In
   </a>
 </div>
 {% endblock %}

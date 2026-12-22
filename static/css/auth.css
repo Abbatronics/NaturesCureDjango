@@ -122,3 +122,49 @@
 .error-box{background:#FFE6E6;color:#CC0000;border:1px solid #FF9999;padding:12px;border-radius:12px;margin-bottom:12px;font-weight:700;font-size:14px;text-align:center}
 .field-error{color:#CC0000;font-size:13px;margin:-2px 0 8px;font-weight:600;text-align:left}
 .login-wrap input.input-error{border-color:#CC0000;background:#FFF5F5}
+
+/* ===== RESPONSIVE - ADDED ONLY, DESKTOP UNCHANGED ===== */
+/* Tablet + small laptop */
+@media(max-width:768px){
+  .login-wrap{margin:24px 16px;padding:24px 20px}
+  .login-wrap h2{font-size:22px}
+  .auth-box{padding:24px 20px !important}
+}
+/* Mobile - main fix */
+@media(max-width:600px){
+  body{overflow-y:auto !important; overflow-x:hidden !important}
+  .auth-page{
+    width:100% !important; min-height:100dvh !important; height:auto !important;
+    padding:12px !important; overflow-y:auto !important; align-items:flex-start !important;
+  }
+  .auth-box{
+    min-width:0 !important; max-width:100% !important; width:100% !important;
+    padding:20px 16px !important; border-radius:16px !important;
+    max-height:none !important; margin:12px auto !important;
+  }
+  .auth-logo img{height:44px}
+  .auth-logo b{font-size:17px}
+  .signup-in-auth h2{font-size:21px}
+  .auth-box input,
+  .signup-in-auth input[type="text"],
+  .signup-in-auth input[type="email"],
+  .signup-in-auth input[type="tel"],
+  .signup-in-auth input[type="password"],
+  .signup-in-auth select,
+  .login-wrap input{font-size:16px !important}
+  .auth-box button[type="submit"], .google-btn, .exists-login-btn{font-size:15px; padding:13px 12px}
+  .pass-checklist div{font-size:12px}
+  .login-wrap{margin:16px 12px !important; padding:22px 16px !important; border-radius:16px !important}
+  .login-wrap h2{font-size:22px}
+}
+/* Very small phones - 320px */
+@media(max-width:380px){
+  .auth-page{padding:8px !important}
+  .auth-box{padding:18px 12px !important; border-radius:14px !important}
+  .signup-in-auth .phone-row{gap:6px !important}
+  .signup-in-auth #phonePrefix{width:68px !important; min-width:68px !important; font-size:14px}
+  .auth-logo b{font-size:16px}
+  .google-btn{font-size:13px; gap:8px}
+  .auth-link{font-size:13px}
+  .login-wrap{margin:12px 8px !important; padding:20px 12px !important}
+}

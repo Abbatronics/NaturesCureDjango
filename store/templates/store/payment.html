@@ -3,7 +3,6 @@
 {% block title %}Payment | Natures Cure{% endblock %}
 {% block content %}
 <div class="ax-wrap">
-  <!-- SIDEBAR -->
   <div class="ax-side">
     <h3>Account</h3>
     <a href="{% url 'dashboard' %}">Overview</a>
@@ -33,63 +32,80 @@
     <div class="ax-card">
       <h3 style="margin:0 0 20px">Payment</h3>
 
-      <!-- BONUS - FROM DB -->
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <b style="font-size:16px">Bonus <span style="color:#999;font-weight:400;font-size:13px">ⓘ Payment information is encrypted</span></b>
+        <b style="font-size:16px;display:flex;align-items:center;gap:8px;">Bonus
+          <span style="color:#999;font-weight:400;font-size:13px;display:inline-flex;align-items:center;gap:5px;">
+            <span style="width:16px;height:16px;border-radius:50%;background:#f3f4f6;color:#6b7280 !important;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;">i</span>
+            Payment information is encrypted
+          </span>
+        </b>
       </div>
       <div style="margin-top:14px">
         <div style="font-size:13px;color:#888">Bonus balance</div>
-        <div style="background:#F8F8F8;border-radius:8px;padding:20px;margin-top:10px;max-width:480px">
+        <div style="background:#F8F8F8;border-radius:12px;padding:20px;margin-top:10px;max-width:480px">
           <div style="display:flex;align-items:center;gap:8px">
-            <span style="width:28px;height:28px;background:#FFE27A;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">🪙</span>
+            <span style="width:30px;height:30px;background:#FFE27A;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="M16.71 13.55l2.66.68"/><path d="M16.71 16.46l2.66-.68"/></svg>
+            </span>
             <b>Bonus</b>
           </div>
           <div style="text-align:center;margin:18px 0 6px;color:#888;font-size:13px">Total</div>
-          <div style="text-align:center;font-size:28px;font-weight:800;color:#E62E04">₦{{ bonus_balance|default:"0.00" }}</div>
+          <div style="text-align:center;font-size:28px;font-weight:800;color:#E62E04" data-ngn="{{ bonus_balance|default:'0.00' }}">{{ bonus_balance|default:"0.00" }}</div>
           <div style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:12px;color:#666;line-height:1.5">
             <p style="margin:0;flex:1">Bonus consists of reward amounts provided to Natures Cure buyers. You can use your Bonus balance to pay partially or in full for orders on Natures Cure.</p>
-            <a href="#" style="background:#111;color:#fff;padding:8px 14px;border-radius:20px;text-decoration:none;white-space:nowrap;font-weight:700">Learn more</a>
+            <a href="#" style="background:#111;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;white-space:nowrap;font-weight:700">Learn more</a>
           </div>
         </div>
       </div>
 
-      <!-- PAYMENT - FROM DB -->
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:28px">
         <b style="font-size:16px">Payment</b>
-        <a href="#" style="color:#333;text-decoration:none;font-size:13px;border:1px solid #DDD;padding:6px 10px;border-radius:6px">▦ Card transaction ></a>
+        <a href="#" style="color:#333;text-decoration:none;font-size:13px;border:1px solid #DDD;padding:7px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:7px;font-weight:700;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Card transaction
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
       </div>
 
       {% for card in cards %}
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid #EEE">
-        <div>
-          <b style="font-size:15px">{{ card.brand }}</b>
-          <div style="font-size:12px;color:#999;margin-top:4px">Expires in {{ card.expiry }}. Updates when you pay.</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid #EEE;gap:12px;">
+        <div style="display:flex;gap:12px;align-items:center;">
+          <span style="width:42px;height:30px;border-radius:6px;background:#111827;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </span>
+          <div>
+            <b style="font-size:15px">{{ card.brand }}</b>
+            <div style="font-size:12px;color:#999;margin-top:4px">Expires in {{ card.expiry }}. Updates when you pay.</div>
+          </div>
         </div>
-        <b style="font-size:15px">****{{ card.last4 }}</b>
+        <b style="font-size:15px;white-space:nowrap;">&bull;&bull;&bull;&bull; {{ card.last4 }}</b>
       </div>
       {% empty %}
       <div style="padding:20px 0;text-align:center;color:#888">
-        <p>No saved card yet.</p>
-        <p style="font-size:13px">Your real card will appear here after your first Paystack payment.</p>
-        <a href="/store/shop/" style="background:#E62E04;color:#fff;padding:10px 20px;border-radius:20px;text-decoration:none;display:inline-block;margin-top:8px;font-weight:700">Shop Now</a>
+        <div style="width:56px;height:56px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <p style="margin:0;font-weight:700;color:#111827 !important;">No saved card yet</p>
+        <p style="font-size:13px;margin:6px 0 0;">Your real card will appear here after your first Paystack payment.</p>
+        <a href="/store/shop/" style="background:#E62E04;color:#fff;padding:11px 22px;border-radius:999px;text-decoration:none;display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-weight:700">Shop Now
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
       </div>
       {% endfor %}
 
-      <!-- CARD TRANSACTIONS - FROM DB -->
       <h3 style="margin:24px 0 10px;font-size:16px">Card transactions</h3>
       {% for t in transactions %}
-      <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #EEE;font-size:14px">
-        <span>{{ t.order_number }} • {{ t.payment_method|upper }} • {{ t.created_at|date:"d M Y" }}</span>
-        <b>₦{{ t.total }}</b>
+      <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #EEE;font-size:14px;gap:10px;">
+        <span>{{ t.order_number }} &bull; {{ t.payment_method|upper }} &bull; {{ t.created_at|date:"d M Y" }}</span>
+        <b data-ngn="{{ t.total }}" style="white-space:nowrap;">{{ t.total }}</b>
       </div>
       {% empty %}
       <p style="color:#888;font-size:13px">No transactions yet.</p>
       {% endfor %}
 
-      <a href="/store/shop/" style="display:flex;justify-content:space-between;padding:14px 0;color:#333;text-decoration:none;font-size:14px"><span>Add new payment method</span><span>></span></a>
+      <a href="/store/shop/" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;color:#333;text-decoration:none;font-size:14px;font-weight:600;"><span>Add new payment method</span><span style="display:inline-flex;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></a>
     </div>
 
-    <!-- MORE TO LOVE - FROM DB -->
     <div class="ax-card">
       <h3 style="margin:0;font-size:20px">More to love</h3>
       <div class="love-grid">
@@ -104,7 +120,7 @@
               {% if p.is_best_seller %}<span style="background:#FFE27A;font-size:11px;font-weight:800;padding:2px 4px;border-radius:3px">Choice</span>{% endif %}
               {{ p.name }}
             </div>
-            <div style="margin-top:6px"><b style="font-size:18px">₦{{ p.price }}</b>{% if p.old_price %}<span style="font-size:13px;color:#999;text-decoration:line-through;margin-left:4px">₦{{ p.old_price }}</span>{% endif %}</div>
+            <div style="margin-top:6px"><b style="font-size:18px" data-ngn="{{ p.price }}">{{ p.price }}</b>{% if p.old_price %}<span style="font-size:13px;color:#999;text-decoration:line-through;margin-left:4px" data-ngn="{{ p.old_price }}">{{ p.old_price }}</span>{% endif %}</div>
           </div>
         </a>
         {% empty %}
@@ -114,4 +130,8 @@
     </div>
   </div>
 </div>
+<script>
+/* ===== CURRENCY - REFERENCE FROM BASE.HTML ONLY, NO NEW RATE HERE ===== */
+if(typeof NC_applyCurrency === 'function'){ NC_applyCurrency(); }
+</script>
 {% endblock %}

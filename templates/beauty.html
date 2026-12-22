@@ -1,294 +1,89 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}Beauty & Personal Care | Natures Cure{% endblock %}
-
 {% block content %}
 <style>
-.nc-green-page{ max-width:1200px !important; margin:0 auto !important; padding:0 16px !important; box-sizing:border-box !important; }
-.nc-sec{ background:#0E2E1F !important; border-radius:20px !important; padding:20px !important; margin:0 0 24px !important; box-sizing:border-box !important; }
-.product-grid{ display:grid !important; grid-template-columns:repeat(4,1fr) !important; gap:16px !important; }
-@media(max-width:900px){ .product-grid{ grid-template-columns:repeat(2,1fr) !important; } }
-@media(max-width:480px){ .product-grid{ grid-template-columns:repeat(2,1fr) !important; gap:10px !important; } }
-.product-card{ border-radius:14px !important; overflow:hidden !important; position:relative !important; width:100% !important; }
-.product-img-wrap{ position:relative !important; width:100% !important; height:210px !important; overflow:hidden !important; }
-.product-img-wrap img{ width:100% !important; height:100% !important; object-fit:cover !important; display:block !important; }
-.product-card-link{ text-decoration:none !important; color:#111 !important; display:block !important; }
-.wish-btn{ width:30px !important; height:30px !important; border-radius:50% !important; background:#fff !important; color:#111 !important; border:none !important; display:flex !important; align-items:center !important; justify-content:center !important; font-size:16px !important; cursor:pointer !important; }
-.wish-btn.active{ background:#E62E04 !important; color:#fff !important; }
-.add-plus-btn{ width:30px !important; height:30px !important; border-radius:50% !important; background:#0A7A42 !important; color:#fff !important; border:none !important; display:flex !important; align-items:center !important; justify-content:center !important; font-size:20px !important; cursor:pointer !important; }
+.nc-green-page{max-width:1200px!important;margin:0 auto!important;padding:0 16px!important;box-sizing:border-box!important}
+.nc-sec{background:#0E2E1F!important;border-radius:20px!important;padding:20px!important;margin:0 0 24px!important;box-sizing:border-box!important}
+.product-grid{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:16px!important}
+@media(max-width:900px){.product-grid{grid-template-columns:repeat(2,1fr)!important}}
+@media(max-width:480px){.product-grid{grid-template-columns:repeat(2,1fr)!important;gap:10px!important}}
+.product-card{border-radius:14px!important;overflow:hidden!important;position:relative!important;width:100%!important}
+.product-img-wrap{position:relative!important;width:100%!important;height:210px!important;overflow:hidden!important}
+.product-img-wrap img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+.product-card-link{text-decoration:none!important;color:#111!important;display:block!important}
+.wish-btn{width:30px!important;height:30px!important;border-radius:50%!important;background:#fff!important;border:none!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
+.wish-btn svg{width:16px!important;height:16px!important}
+.wish-btn.active{background:#E62E04!important}
+.add-plus-btn{width:30px!important;height:30px!important;border-radius:50%!important;background:#0A7A42!important;border:none!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
+.add-plus-btn svg{width:15px!important;height:15px!important}
+.view-more-link{background:#fff;color:#111;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.rating-row{font-size:12px;display:flex;align-items:center;gap:4px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sec-head h2{color:#fff;font-size:20px;margin:0}
+.sec-head p{color:#C9D6CC;font-size:13px;margin:4px 0 0}
+.card-body{padding:10px 12px 12px}
+.card-body h3{font-size:13px;font-weight:600;color:#111;margin:0 0 4px}
+.card-price-row{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin-top:6px}
+.badge-tag{position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px}
 </style>
-
 <div class="nc-green-page">
-
-  <!-- HERO -->
   <div class="nc-hero" id="ncHero" style="position:relative;overflow:hidden;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:50px 20px;border-radius:20px;margin:20px 0 24px;background:#0E2E1F">
     <img src="https://images.pexels.com/photos/3762879/pexels-photo-3762879.jpeg?auto=compress&cs=tinysrgb&w=1200" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;transition:opacity 1.2s ease" class="nc-hero-img" fetchpriority="high">
     <img src="https://images.pexels.com/photos/3997981/pexels-photo-3997981.jpeg?auto=compress&cs=tinysrgb&w=1200" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease" class="nc-hero-img" loading="lazy" decoding="async">
     <img src="https://images.pexels.com/photos/4041392/pexels-photo-4041392.jpeg?auto=compress&cs=tinysrgb&w=1200" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease" class="nc-hero-img" loading="lazy" decoding="async">
     <div style="position:absolute;inset:0;background:linear-gradient(rgba(6,30,18,.45),rgba(6,30,18,.7));z-index:1"></div>
     <h1 style="position:relative;z-index:2;color:#fff;font-size:42px;margin:0 0 10px">Glow Naturally</h1>
-    <p style="position:relative;z-index:2;color:#E8F5E9;max-width:600px">Shop Natures Cure beauty essentials — whitening, body care, shape, hair care, and gummies. Formulated for radiant, healthy skin.</p>
+    <p style="position:relative;z-index:2;color:#E8F5E9;max-width:600px">Shop Natures Cure beauty essentials - whitening, body care, shape, hair care, and gummies. Formulated for radiant, healthy skin.</p>
     <a href="#body-care" class="nc-hero-btn" style="position:relative;z-index:2">Shop Best Sellers</a>
   </div>
+  <script>(function(){var imgs=document.querySelectorAll('#ncHero .nc-hero-img');if(!imgs.length)return;var i=0;setInterval(function(){imgs[i].style.opacity=0;i=(i+1)%imgs.length;imgs[i].style.opacity=1;},4000);})();</script>
 
-  <script>
-  (function(){
-    var imgs = document.querySelectorAll('#ncHero .nc-hero-img');
-    if(!imgs.length) return;
-    var i = 0;
-    setInterval(function(){
-      imgs[i].style.opacity = 0;
-      i = (i + 1) % imgs.length;
-      imgs[i].style.opacity = 1;
-    }, 4000);
-  })();
-  </script>
-
-  <!-- BEAUTY - UNASSIGNED ONLY -->
   {% if beauty_unassigned %}
-  <div class="nc-sec">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-      <div><h2 style="color:#fff;font-size:20px;margin:0">Beauty - Handpicked For You</h2><p style="color:#C9D6CC;font-size:13px;margin:4px 0 0">Products you ticked in Admin as Show in Beauty Page.</p></div>
-      <a href="/store/shop/" style="background:#fff;color:#111;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">View More →</a>
-    </div>
-    <div class="product-grid">
-      {% for p in beauty_unassigned %}
-      {% cycle '#FFF8E1' '#E8F5E9' '#FCE4EC' '#E3F2FD' '#F3E5F5' '#FFF3E0' as cardbg silent %}
-      <div class="product-card" style="background:{{ cardbg }}">
-        <a href="{% url 'product_detail' p.slug %}" class="product-card-link">
-          <div class="product-img-wrap" style="background:{{ cardbg }}">
-            <img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">
-            {% if p.is_best_seller %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">BEST SELLER</span>
-            {% elif p.is_new %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">NEW</span>
-            {% elif p.is_flash %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">FLASH SALE</span>{% endif %}
-          </div>
-          <div style="padding:10px 12px 12px;background:{{ cardbg }}">
-            <h3 style="font-size:13px;font-weight:600;color:#111;margin:0 0 4px">{{ p.name }}</h3>
-            {% if p.review_count > 0 %}<div style="font-size:12px">★ {{ p.avg_rating }} <span style="color:#888">({{ p.review_count }})</span></div>
-            {% else %}<div><span style="font-size:12px;color:#888">No ratings yet</span></div>{% endif %}
-            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin-top:6px">
-              <div>
-                <div style="font-size:15px;font-weight:800;color:#111">₦{{ p.price }}</div>
-                <div style="display:flex;gap:8px;margin-top:2px">{% if p.old_price %}<s style="font-size:11px;color:#999">₦{{ p.old_price }}</s>{% endif %}{% if p.discount_percent > 0 %}<span style="font-size:11px;font-weight:700;color:#0A7A42">-{{ p.discount_percent }}%</span>{% endif %}</div>
-              </div>
-              <div style="display:flex;gap:6px;flex-shrink:0">
-                <button class="wish-btn" onclick="event.preventDefault();event.stopPropagation();toggleWish('{{ p.slug }}', this)">♡</button>
-                <button class="add-plus-btn" onclick="event.preventDefault();window.location.href='{% url 'product_detail' p.slug %}'">+</button>
-              </div>
-            </div>
-          </div>
-        </a>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
+  <div class="nc-sec"><div class="sec-head"><div><h2>Beauty - Handpicked For You</h2><p>Products you ticked in Admin as Show in Beauty Page.</p></div><a href="/store/shop/" class="view-more-link">View More <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+    <div class="product-grid">{% for p in beauty_unassigned %}{% cycle '#FFF8E1' '#E8F5E9' '#FCE4EC' '#E3F2FD' '#F3E5F5' '#FFF3E0' as cardbg silent %}
+      <div class="product-card" style="background:{{ cardbg }}"><a href="{% url 'product_detail' p.slug %}" class="product-card-link"><div class="product-img-wrap" style="background:{{ cardbg }}"><img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">{% if p.is_best_seller %}<span class="badge-tag">BEST SELLER</span>{% elif p.is_new %}<span class="badge-tag">NEW</span>{% elif p.is_flash %}<span class="badge-tag">FLASH SALE</span>{% endif %}</div><div class="card-body" style="background:{{ cardbg }}"><h3>{{ p.name }}</h3>{% if p.review_count > 0 %}<div class="rating-row"><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> {{ p.avg_rating }} <span style="color:#888">({{ p.review_count }})</span></div>{% else %}<div><span style="font-size:12px;color:#888">No ratings yet</span></div>{% endif %}<div class="card-price-row"><div><div style="font-size:15px;font-weight:800;color:#111"><span data-ngn="{{ p.price }}">{{ p.price }}</span></div><div style="display:flex;gap:8px;margin-top:2px">{% if p.old_price %}<s style="font-size:11px;color:#999" data-ngn="{{ p.old_price }}">{{ p.old_price }}</s>{% endif %}{% if p.discount_percent > 0 %}<span style="font-size:11px;font-weight:700;color:#0A7A42">-{{ p.discount_percent }}%</span>{% endif %}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button class="wish-btn {% if p.is_wishlisted %}active{% endif %}" onclick="event.preventDefault();event.stopPropagation();toggleWish('{{ p.slug }}', this)" aria-label="Add to wishlist"><svg viewBox="0 0 24 24" fill="{% if p.is_wishlisted %}#fff{% else %}none{% endif %}" stroke="{% if p.is_wishlisted %}#fff{% else %}#111{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button class="add-plus-btn" onclick="event.preventDefault();window.location.href='{% url 'product_detail' p.slug %}'" aria-label="View product"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div></div></a></div>
+      {% endfor %}</div></div>
   {% endif %}
 
-  <!-- WHITENING & GLOW -->
-  <div class="nc-sec">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-      <div><h2 style="color:#fff;font-size:20px;margin:0">Whitening &amp; Glow</h2><p style="color:#C9D6CC;font-size:13px;margin:4px 0 0">Brightening supplements, creams, and soaps for a radiant, even skin tone.</p></div>
-      <a href="/store/shop/" style="background:#fff;color:#111;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">View More →</a>
-    </div>
-    <div class="product-grid">
-      {% for p in whitening %}
-      {% cycle '#FFF8E1' '#E8F5E9' '#FCE4EC' '#E3F2FD' '#F3E5F5' '#FFF3E0' as cardbg silent %}
-      <div class="product-card" style="background:{{ cardbg }}">
-        <a href="{% url 'product_detail' p.slug %}" class="product-card-link">
-          <div class="product-img-wrap" style="background:{{ cardbg }}">
-            <img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">
-            {% if p.is_best_seller %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">BEST SELLER</span>
-            {% elif p.is_new %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">NEW</span>
-            {% elif p.is_flash %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">FLASH SALE</span>{% endif %}
-          </div>
-          <div style="padding:10px 12px 12px;background:{{ cardbg }}">
-            <h3 style="font-size:13px;font-weight:600;color:#111;margin:0 0 4px">{{ p.name }}</h3>
-            {% if p.review_count > 0 %}<div style="font-size:12px">★ {{ p.avg_rating }} <span style="color:#888">({{ p.review_count }})</span></div>
-            {% else %}<div><span style="font-size:12px;color:#888">No ratings yet</span></div>{% endif %}
-            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin-top:6px">
-              <div>
-                <div style="font-size:15px;font-weight:800;color:#111">₦{{ p.price }}</div>
-                <div style="display:flex;gap:8px;margin-top:2px">{% if p.old_price %}<s style="font-size:11px;color:#999">₦{{ p.old_price }}</s>{% endif %}{% if p.discount_percent > 0 %}<span style="font-size:11px;font-weight:700;color:#0A7A42">-{{ p.discount_percent }}%</span>{% endif %}</div>
-              </div>
-              <div style="display:flex;gap:6px;flex-shrink:0">
-                <button class="wish-btn" onclick="event.preventDefault();event.stopPropagation();toggleWish('{{ p.slug }}', this)">♡</button>
-                <button class="add-plus-btn" onclick="event.preventDefault();window.location.href='{% url 'product_detail' p.slug %}'">+</button>
-              </div>
-            </div>
-          </div>
-        </a>
-      </div>
-      {% empty %}<p style="color:#fff">No products in this category yet.</p>{% endfor %}
-    </div>
-  </div>
+  <div class="nc-sec"><div class="sec-head"><div><h2>Whitening &amp; Glow</h2><p>Brightening supplements, creams, and soaps for a radiant, even skin tone.</p></div><a href="/store/shop/" class="view-more-link">View More <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+    <div class="product-grid">{% for p in whitening %}{% cycle '#FFF8E1' '#E8F5E9' '#FCE4EC' '#E3F2FD' '#F3E5F5' '#FFF3E0' as cardbg silent %}
+      <div class="product-card" style="background:{{ cardbg }}"><a href="{% url 'product_detail' p.slug %}" class="product-card-link"><div class="product-img-wrap" style="background:{{ cardbg }}"><img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">{% if p.is_best_seller %}<span class="badge-tag">BEST SELLER</span>{% elif p.is_new %}<span class="badge-tag">NEW</span>{% elif p.is_flash %}<span class="badge-tag">FLASH SALE</span>{% endif %}</div><div class="card-body" style="background:{{ cardbg }}"><h3>{{ p.name }}</h3>{% if p.review_count > 0 %}<div class="rating-row"><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> {{ p.avg_rating }} <span style="color:#888">({{ p.review_count }})</span></div>{% else %}<div><span style="font-size:12px;color:#888">No ratings yet</span></div>{% endif %}<div class="card-price-row"><div><div style="font-size:15px;font-weight:800;color:#111"><span data-ngn="{{ p.price }}">{{ p.price }}</span></div><div style="display:flex;gap:8px;margin-top:2px">{% if p.old_price %}<s style="font-size:11px;color:#999" data-ngn="{{ p.old_price }}">{{ p.old_price }}</s>{% endif %}{% if p.discount_percent > 0 %}<span style="font-size:11px;font-weight:700;color:#0A7A42">-{{ p.discount_percent }}%</span>{% endif %}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button class="wish-btn {% if p.is_wishlisted %}active{% endif %}" onclick="event.preventDefault();event.stopPropagation();toggleWish('{{ p.slug }}', this)" aria-label="Add to wishlist"><svg viewBox="0 0 24 24" fill="{% if p.is_wishlisted %}#fff{% else %}none{% endif %}" stroke="{% if p.is_wishlisted %}#fff{% else %}#111{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button class="add-plus-btn" onclick="event.preventDefault();window.location.href='{% url 'product_detail' p.slug %}'" aria-label="View product"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div></div></a></div>
+      {% empty %}<p style="color:#fff">No products in this category yet.</p>{% endfor %}</div></div>
 
-  <!-- BODY CARE -->
-  <div class="nc-sec" id="body-care">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-      <div><h2 style="color:#fff;font-size:20px;margin:0">Body Care</h2><p style="color:#C9D6CC;font-size:13px;margin:4px 0 0">Exfoliating scrubs, shower gels, and body oils for soft, smooth skin.</p></div>
-      <a href="/store/shop/" style="background:#fff;color:#111;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">View More →</a>
-    </div>
-    <div class="product-grid">
-      {% for p in body_care %}
-      {% cycle '#E0F2F1' '#FFF3E0' '#FCE4EC' '#E8F5E9' '#EDE7F6' '#FFFDE7' as cardbg silent %}
-      <div class="product-card" style="background:{{ cardbg }}">
-        <a href="{% url 'product_detail' p.slug %}" class="product-card-link">
-          <div class="product-img-wrap" style="background:{{ cardbg }}">
-            <img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">
-            {% if p.is_best_seller %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">BEST SELLER</span>
-            {% elif p.is_new %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">NEW</span>
-            {% elif p.is_flash %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">FLASH SALE</span>{% endif %}
-          </div>
-          <div style="padding:10px 12px 12px;background:{{ cardbg }}">
-            <h3 style="font-size:13px;font-weight:600;color:#111;margin:0 0 4px">{{ p.name }}</h3>
-            {% if p.review_count > 0 %}<div style="font-size:12px">★ {{ p.avg_rating }} <span style="color:#888">({{ p.review_count }})</span></div>
-            {% else %}<div><span style="font-size:12px;color:#888">No ratings yet</span></div>{% endif %}
-            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin-top:6px">
-              <div>
-                <div style="font-size:15px;font-weight:800;color:#111">₦{{ p.price }}</div>
-                <div style="display:flex;gap:8px;margin-top:2px">{% if p.old_price %}<s style="font-size:11px;color:#999">₦{{ p.old_price }}</s>{% endif %}{% if p.discount_percent > 0 %}<span style="font-size:11px;font-weight:700;color:#0A7A42">-{{ p.discount_percent }}%</span>{% endif %}</div>
-              </div>
-              <div style="display:flex;gap:6px;flex-shrink:0">
-                <button class="wish-btn" onclick="event.preventDefault();event.stopPropagation();toggleWish('{{ p.slug }}', this)">♡</button>
-                <button class="add-plus-btn" onclick="event.preventDefault();window.location.href='{% url 'product_detail' p.slug %}'">+</button>
-              </div>
-            </div>
-          </div>
-        </a>
-      </div>
-      {% empty %}<p style="color:#fff">No products in this category yet.</p>{% endfor %}
-    </div>
-  </div>
+  <div class="nc-sec" id="body-care"><div class="sec-head"><div><h2>Body Care</h2><p>Exfoliating scrubs, shower gels, and body oils for soft, smooth skin.</p></div><a href="/store/shop/" class="view-more-link">View More <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+    <div class="product-grid">{% for p in body_care %}{% cycle '#E0F2F1' '#FFF3E0' '#FCE4EC' '#E8F5E9' '#EDE7F6' '#FFFDE7' as cardbg silent %}
+      <div class="product-card" style="background:{{ cardbg }}"><a href="{% url 'product_detail' p.slug %}" class="product-card-link"><div class="product-img-wrap" style="background:{{ cardbg }}"><img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">{% if p.is_best_seller %}<span class="badge-tag">BEST SELLER</span>{% elif p.is_new %}<span class="badge-tag">NEW</span>{% elif p.is_flash %}<span class="badge-tag">FLASH SALE</span>{% endif %}</div><div class="card-body" style="background:{{ cardbg }}"><h3>{{ p.name }}</h3>{% if p.review_count > 0 %}<div class="rating-row"><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> {{ p.avg_rating }} <span style="color:#888">({{ p.review_count }})</span></div>{% else %}<div><span style="font-size:12px;color:#888">No ratings yet</span></div>{% endif %}<div class="card-price-row"><div><div style="font-size:15px;font-weight:800;color:#111"><span data-ngn="{{ p.price }}">{{ p.price }}</span></div><div style="display:flex;gap:8px;margin-top:2px">{% if p.old_price %}<s style="font-size:11px;color:#999" data-ngn="{{ p.old_price }}">{{ p.old_price }}</s>{% endif %}{% if p.discount_percent > 0 %}<span style="font-size:11px;font-weight:700;color:#0A7A42">-{{ p.discount_percent }}%</span>{% endif %}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button class="wish-btn {% if p.is_wishlisted %}active{% endif %}" onclick="event.preventDefault();event.stopPropagation();toggleWish('{{ p.slug }}', this)" aria-label="Add to wishlist"><svg viewBox="0 0 24 24" fill="{% if p.is_wishlisted %}#fff{% else %}none{% endif %}" stroke="{% if p.is_wishlisted %}#fff{% else %}#111{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button class="add-plus-btn" onclick="event.preventDefault();window.location.href='{% url 'product_detail' p.slug %}'" aria-label="View product"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div></div></a></div>
+      {% empty %}<p style="color:#fff">No products in this category yet.</p>{% endfor %}</div></div>
 
-  <!-- SHAPE & CURVES -->
-  <div class="nc-sec">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-      <div><h2 style="color:#fff;font-size:20px;margin:0">Shape &amp; Curves</h2><p style="color:#C9D6CC;font-size:13px;margin:4px 0 0">Hip enhancement, slimming, and shaping essentials for your body goals.</p></div>
-      <a href="/store/shop/" style="background:#fff;color:#111;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">View More →</a>
-    </div>
-    <div class="product-grid">
-      {% for p in shape %}
-      {% cycle '#FCE4EC' '#E3F2FD' '#FFF8E1' '#E8F5E9' '#FFF3E0' '#F3E5F5' as cardbg silent %}
-      <div class="product-card" style="background:{{ cardbg }}">
-        <a href="{% url 'product_detail' p.slug %}" class="product-card-link">
-          <div class="product-img-wrap" style="background:{{ cardbg }}">
-            <img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">
-            {% if p.is_best_seller %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">BEST SELLER</span>
-            {% elif p.is_new %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">NEW</span>
-            {% elif p.is_flash %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">FLASH SALE</span>{% endif %}
-          </div>
-          <div style="padding:10px 12px 12px;background:{{ cardbg }}">
-            <h3 style="font-size:13px;font-weight:600;color:#111;margin:0 0 4px">{{ p.name }}</h3>
-            {% if p.review_count > 0 %}<div style="font-size:12px">★ {{ p.avg_rating }} <span style="color:#888">({{ p.review_count }})</span></div>
-            {% else %}<div><span style="font-size:12px;color:#888">No ratings yet</span></div>{% endif %}
-            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin-top:6px">
-              <div>
-                <div style="font-size:15px;font-weight:800;color:#111">₦{{ p.price }}</div>
-                <div style="display:flex;gap:8px;margin-top:2px">{% if p.old_price %}<s style="font-size:11px;color:#999">₦{{ p.old_price }}</s>{% endif %}{% if p.discount_percent > 0 %}<span style="font-size:11px;font-weight:700;color:#0A7A42">-{{ p.discount_percent }}%</span>{% endif %}</div>
-              </div>
-              <div style="display:flex;gap:6px;flex-shrink:0">
-                <button class="wish-btn" onclick="event.preventDefault();event.stopPropagation();toggleWish('{{ p.slug }}', this)">♡</button>
-                <button class="add-plus-btn" onclick="event.preventDefault();window.location.href='{% url 'product_detail' p.slug %}'">+</button>
-              </div>
-            </div>
-          </div>
-        </a>
-      </div>
-      {% empty %}<p style="color:#fff">No products in this category yet.</p>{% endfor %}
-    </div>
-  </div>
+  <div class="nc-sec"><div class="sec-head"><div><h2>Shape &amp; Curves</h2><p>Hip enhancement, slimming, and shaping essentials for your body goals.</p></div><a href="/store/shop/" class="view-more-link">View More <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+    <div class="product-grid">{% for p in shape %}{% cycle '#FCE4EC' '#E3F2FD' '#FFF8E1' '#E8F5E9' '#FFF3E0' '#F3E5F5' as cardbg silent %}
+      <div class="product-card" style="background:{{ cardbg }}"><a href="{% url 'product_detail' p.slug %}" class="product-card-link"><div class="product-img-wrap" style="background:{{ cardbg }}"><img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">{% if p.is_best_seller %}<span class="badge-tag">BEST SELLER</span>{% elif p.is_new %}<span class="badge-tag">NEW</span>{% elif p.is_flash %}<span class="badge-tag">FLASH SALE</span>{% endif %}</div><div class="card-body" style="background:{{ cardbg }}"><h3>{{ p.name }}</h3>{% if p.review_count > 0 %}<div class="rating-row"><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> {{ p.avg_rating }} <span style="color:#888">({{ p.review_count }})</span></div>{% else %}<div><span style="font-size:12px;color:#888">No ratings yet</span></div>{% endif %}<div class="card-price-row"><div><div style="font-size:15px;font-weight:800;color:#111"><span data-ngn="{{ p.price }}">{{ p.price }}</span></div><div style="display:flex;gap:8px;margin-top:2px">{% if p.old_price %}<s style="font-size:11px;color:#999" data-ngn="{{ p.old_price }}">{{ p.old_price }}</s>{% endif %}{% if p.discount_percent > 0 %}<span style="font-size:11px;font-weight:700;color:#0A7A42">-{{ p.discount_percent }}%</span>{% endif %}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button class="wish-btn {% if p.is_wishlisted %}active{% endif %}" onclick="event.preventDefault();event.stopPropagation();toggleWish('{{ p.slug }}', this)" aria-label="Add to wishlist"><svg viewBox="0 0 24 24" fill="{% if p.is_wishlisted %}#fff{% else %}none{% endif %}" stroke="{% if p.is_wishlisted %}#fff{% else %}#111{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button class="add-plus-btn" onclick="event.preventDefault();window.location.href='{% url 'product_detail' p.slug %}'" aria-label="View product"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div></div></a></div>
+      {% empty %}<p style="color:#fff">No products in this category yet.</p>{% endfor %}</div></div>
 
-  <!-- HAIR CARE -->
-  <div class="nc-sec">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-      <div><h2 style="color:#fff;font-size:20px;margin:0">Hair Care</h2><p style="color:#C9D6CC;font-size:13px;margin:4px 0 0">Shampoos, oils, and gummies for stronger, healthier hair.</p></div>
-      <a href="/store/shop/" style="background:#fff;color:#111;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">View More →</a>
-    </div>
-    <div class="product-grid">
-      {% for p in hair %}
-      {% cycle '#E3F2FD' '#FFFDE7' '#FCE4EC' '#E8F5E9' '#F3E5F5' '#FFF3E0' as cardbg silent %}
-      <div class="product-card" style="background:{{ cardbg }}">
-        <a href="{% url 'product_detail' p.slug %}" class="product-card-link">
-          <div class="product-img-wrap" style="background:{{ cardbg }}">
-            <img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">
-            {% if p.is_best_seller %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">BEST SELLER</span>
-            {% elif p.is_new %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">NEW</span>
-            {% elif p.is_flash %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">FLASH SALE</span>{% endif %}
-          </div>
-          <div style="padding:10px 12px 12px;background:{{ cardbg }}">
-            <h3 style="font-size:13px;font-weight:600;color:#111;margin:0 0 4px">{{ p.name }}</h3>
-            {% if p.review_count > 0 %}<div style="font-size:12px">★ {{ p.avg_rating }} <span style="color:#888">({{ p.review_count }})</span></div>
-            {% else %}<div><span style="font-size:12px;color:#888">No ratings yet</span></div>{% endif %}
-            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin-top:6px">
-              <div>
-                <div style="font-size:15px;font-weight:800;color:#111">₦{{ p.price }}</div>
-                <div style="display:flex;gap:8px;margin-top:2px">{% if p.old_price %}<s style="font-size:11px;color:#999">₦{{ p.old_price }}</s>{% endif %}{% if p.discount_percent > 0 %}<span style="font-size:11px;font-weight:700;color:#0A7A42">-{{ p.discount_percent }}%</span>{% endif %}</div>
-              </div>
-              <div style="display:flex;gap:6px;flex-shrink:0">
-                <button class="wish-btn" onclick="event.preventDefault();event.stopPropagation();toggleWish('{{ p.slug }}', this)">♡</button>
-                <button class="add-plus-btn" onclick="event.preventDefault();window.location.href='{% url 'product_detail' p.slug %}'">+</button>
-              </div>
-            </div>
-          </div>
-        </a>
-      </div>
-      {% empty %}<p style="color:#fff">No products in this category yet.</p>{% endfor %}
-    </div>
-  </div>
+  <div class="nc-sec"><div class="sec-head"><div><h2>Hair Care</h2><p>Shampoos, oils, and gummies for stronger, healthier hair.</p></div><a href="/store/shop/" class="view-more-link">View More <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+    <div class="product-grid">{% for p in hair %}{% cycle '#E3F2FD' '#FFFDE7' '#FCE4EC' '#E8F5E9' '#F3E5F5' '#FFF3E0' as cardbg silent %}
+      <div class="product-card" style="background:{{ cardbg }}"><a href="{% url 'product_detail' p.slug %}" class="product-card-link"><div class="product-img-wrap" style="background:{{ cardbg }}"><img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">{% if p.is_best_seller %}<span class="badge-tag">BEST SELLER</span>{% elif p.is_new %}<span class="badge-tag">NEW</span>{% elif p.is_flash %}<span class="badge-tag">FLASH SALE</span>{% endif %}</div><div class="card-body" style="background:{{ cardbg }}"><h3>{{ p.name }}</h3>{% if p.review_count > 0 %}<div class="rating-row"><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> {{ p.avg_rating }} <span style="color:#888">({{ p.review_count }})</span></div>{% else %}<div><span style="font-size:12px;color:#888">No ratings yet</span></div>{% endif %}<div class="card-price-row"><div><div style="font-size:15px;font-weight:800;color:#111"><span data-ngn="{{ p.price }}">{{ p.price }}</span></div><div style="display:flex;gap:8px;margin-top:2px">{% if p.old_price %}<s style="font-size:11px;color:#999" data-ngn="{{ p.old_price }}">{{ p.old_price }}</s>{% endif %}{% if p.discount_percent > 0 %}<span style="font-size:11px;font-weight:700;color:#0A7A42">-{{ p.discount_percent }}%</span>{% endif %}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button class="wish-btn {% if p.is_wishlisted %}active{% endif %}" onclick="event.preventDefault();event.stopPropagation();toggleWish('{{ p.slug }}', this)" aria-label="Add to wishlist"><svg viewBox="0 0 24 24" fill="{% if p.is_wishlisted %}#fff{% else %}none{% endif %}" stroke="{% if p.is_wishlisted %}#fff{% else %}#111{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button class="add-plus-btn" onclick="event.preventDefault();window.location.href='{% url 'product_detail' p.slug %}'" aria-label="View product"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div></div></a></div>
+      {% empty %}<p style="color:#fff">No products in this category yet.</p>{% endfor %}</div></div>
 
-  <!-- GUMMIES -->
-  <div class="nc-sec">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-      <div><h2 style="color:#fff;font-size:20px;margin:0">Gummies &amp; Wellness</h2><p style="color:#C9D6CC;font-size:13px;margin:4px 0 0">Delicious daily gummies for skin, hair, and overall wellness.</p></div>
-      <a href="/store/shop/" style="background:#fff;color:#111;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">View More →</a>
-    </div>
-    <div class="product-grid">
-      {% for p in gummies %}
-      {% cycle '#FFF3E0' '#FCE4EC' '#E8F5E9' '#E3F2FD' '#FFF8E1' '#F3E5F5' as cardbg silent %}
-      <div class="product-card" style="background:{{ cardbg }}">
-        <a href="{% url 'product_detail' p.slug %}" class="product-card-link">
-          <div class="product-img-wrap" style="background:{{ cardbg }}">
-            <img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">
-            {% if p.is_best_seller %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">BEST SELLER</span>
-            {% elif p.is_new %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">NEW</span>
-            {% elif p.is_flash %}<span style="position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;color:#111;background:#fff;padding:4px 8px;border-radius:20px">FLASH SALE</span>{% endif %}
-          </div>
-          <div style="padding:10px 12px 12px;background:{{ cardbg }}">
-            <h3 style="font-size:13px;font-weight:600;color:#111;margin:0 0 4px">{{ p.name }}</h3>
-            {% if p.review_count > 0 %}<div style="font-size:12px">★ {{ p.avg_rating }} <span style="color:#888">({{ p.review_count }})</span></div>
-            {% else %}<div><span style="font-size:12px;color:#888">No ratings yet</span></div>{% endif %}
-            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin-top:6px">
-              <div>
-                <div style="font-size:15px;font-weight:800;color:#111">₦{{ p.price }}</div>
-                <div style="display:flex;gap:8px;margin-top:2px">{% if p.old_price %}<s style="font-size:11px;color:#999">₦{{ p.old_price }}</s>{% endif %}{% if p.discount_percent > 0 %}<span style="font-size:11px;font-weight:700;color:#0A7A42">-{{ p.discount_percent }}%</span>{% endif %}</div>
-              </div>
-              <div style="display:flex;gap:6px;flex-shrink:0">
-                <button class="wish-btn" onclick="event.preventDefault();event.stopPropagation();toggleWish('{{ p.slug }}', this)">♡</button>
-                <button class="add-plus-btn" onclick="event.preventDefault();window.location.href='{% url 'product_detail' p.slug %}'">+</button>
-              </div>
-            </div>
-          </div>
-        </a>
-      </div>
-      {% empty %}<p style="color:#fff">No products in this category yet.</p>{% endfor %}
-    </div>
-  </div>
-
+  <div class="nc-sec"><div class="sec-head"><div><h2>Gummies &amp; Wellness</h2><p>Delicious daily gummies for skin, hair, and overall wellness.</p></div><a href="/store/shop/" class="view-more-link">View More <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+    <div class="product-grid">{% for p in gummies %}{% cycle '#FFF3E0' '#FCE4EC' '#E8F5E9' '#E3F2FD' '#FFF8E1' '#F3E5F5' as cardbg silent %}
+      <div class="product-card" style="background:{{ cardbg }}"><a href="{% url 'product_detail' p.slug %}" class="product-card-link"><div class="product-img-wrap" style="background:{{ cardbg }}"><img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">{% if p.is_best_seller %}<span class="badge-tag">BEST SELLER</span>{% elif p.is_new %}<span class="badge-tag">NEW</span>{% elif p.is_flash %}<span class="badge-tag">FLASH SALE</span>{% endif %}</div><div class="card-body" style="background:{{ cardbg }}"><h3>{{ p.name }}</h3>{% if p.review_count > 0 %}<div class="rating-row"><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> {{ p.avg_rating }} <span style="color:#888">({{ p.review_count }})</span></div>{% else %}<div><span style="font-size:12px;color:#888">No ratings yet</span></div>{% endif %}<div class="card-price-row"><div><div style="font-size:15px;font-weight:800;color:#111"><span data-ngn="{{ p.price }}">{{ p.price }}</span></div><div style="display:flex;gap:8px;margin-top:2px">{% if p.old_price %}<s style="font-size:11px;color:#999" data-ngn="{{ p.old_price }}">{{ p.old_price }}</s>{% endif %}{% if p.discount_percent > 0 %}<span style="font-size:11px;font-weight:700;color:#0A7A42">-{{ p.discount_percent }}%</span>{% endif %}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button class="wish-btn {% if p.is_wishlisted %}active{% endif %}" onclick="event.preventDefault();event.stopPropagation();toggleWish('{{ p.slug }}', this)" aria-label="Add to wishlist"><svg viewBox="0 0 24 24" fill="{% if p.is_wishlisted %}#fff{% else %}none{% endif %}" stroke="{% if p.is_wishlisted %}#fff{% else %}#111{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button class="add-plus-btn" onclick="event.preventDefault();window.location.href='{% url 'product_detail' p.slug %}'" aria-label="View product"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div></div></a></div>
+      {% empty %}<p style="color:#fff">No products in this category yet.</p>{% endfor %}</div></div>
 </div>
-
 <script>
+if(typeof NC_applyCurrency === 'function'){ NC_applyCurrency(); }
 function getCSRF(){ return document.cookie.split('; ').find(r=>r.startsWith('csrftoken='))?.split('=')[1] || ''; }
+function setWishIcon(btn, wishlisted){ var svg = btn.querySelector('svg'); if(!svg) return; svg.setAttribute('fill', wishlisted ? '#fff' : 'none'); svg.setAttribute('stroke', wishlisted ? '#fff' : '#111'); }
 async function toggleWish(slug, btn){
   const r = await fetch('/store/wishlist/toggle/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRF()}, body: JSON.stringify({slug: slug})});
   if(r.status===302 || r.redirected){ window.location.href='/accounts/login/'; return; }
   const d = await r.json().catch(()=>({}));
   if(d.ok){
-    btn.textContent = d.wishlisted ? '♥' : '♡';
     btn.style.background = d.wishlisted ? '#E62E04' : '#fff';
-    btn.style.color = d.wishlisted ? '#fff' : '#111';
+    setWishIcon(btn, d.wishlisted);
     if(d.wishlisted){ btn.classList.add('active'); } else { btn.classList.remove('active'); }
-  }
-  else { window.location.href='/accounts/login/'; }
+  } else { window.location.href='/accounts/login/'; }
 }
 </script>
 {% endblock %}

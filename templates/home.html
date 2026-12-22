@@ -12,7 +12,6 @@
 
 <link rel="stylesheet" href="{% static 'css/hero.css' %}">
 <style>
-/* ===== HOME = SHOP STYLE ===== */
 .discover-card{position:relative}
 .discover-card .shop-bottom-row{display:flex !important;justify-content:space-between !important;align-items:center !important;gap:8px !important;padding:0 12px 12px !important}
 .discover-card .product-price-group{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
@@ -20,10 +19,12 @@
 .discover-card .product-old{font-size:12px;color:#888}
 .discover-card .product-off{font-size:11px;color:#E62E04;font-weight:700}
 .discover-card .wish-plus-row{display:flex !important;gap:8px !important;align-items:center !important}
-.discover-card .wish-btn,.discover-card .add-plus-btn{width:32px !important;height:32px !important;min-width:32px !important;border-radius:50% !important;background:#0A7A42 !important;color:#fff !important;border:none !important;font-size:20px !important;display:flex !important;align-items:center !important;justify-content:center !important;cursor:pointer}
-.discover-card .add-plus-btn{font-size:22px !important}
+.discover-card .wish-btn,.discover-card .add-plus-btn{width:32px !important;height:32px !important;min-width:32px !important;border-radius:50% !important;background:#0A7A42 !important;color:#fff !important;border:none !important;display:flex !important;align-items:center !important;justify-content:center !important;cursor:pointer}
+.discover-card .wish-btn svg{width:16px !important;height:16px !important}
+.discover-card .add-plus-btn svg{width:16px !important;height:16px !important}
 .discover-card .wish-btn.active{background:#E62E04 !important}
 .discover-card .shop-badge{background:#FF3B30 !important;color:#fff !important;font-size:10px !important;font-weight:800 !important;padding:3px 8px !important;border-radius:20px !important;position:absolute !important;top:8px !important;left:8px !important;z-index:2}
+.hero-arrow svg{width:18px;height:18px}
 </style>
 
 <section class="hero-carousel" id="heroCarousel">
@@ -47,15 +48,14 @@
     </div>
     {% endfor %}
   </div>
-
-  <button class="hero-arrow prev" id="prevBtn">‹</button>
-  <button class="hero-arrow next" id="nextBtn">›</button>
+  <button class="hero-arrow prev" id="prevBtn" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+  <button class="hero-arrow next" id="nextBtn" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
   <div class="hero-dots" id="heroDots"></div>
 </section>
 
 <div class="ax-anim"><div class="ax-home-row">
 <div class="brand-marquee-section">
-  <div class="brand-title">Trusted Brands We Stock • 100% Original</div>
+  <div class="brand-title">Trusted Brands We Stock - 100% Original</div>
   <div class="brand-marquee">
     <div class="brand-track-1">
       <span class="brand-item"><i class="fa-solid fa-leaf"></i> NATURES CURE</span>
@@ -79,19 +79,15 @@
 </div>
 
 <div class="brand-marquee-section-card">
-  <div class="brand-title-card">More Brands • From Our Store</div>
+  <div class="brand-title-card">More Brands - From Our Store</div>
   <div class="brand-marquee">
     <div class="brand-track-2">
       {% if db_brands %}
         {% for b in db_brands %}
-        <span class="brand-img-card">
-          {% if b.logo %}<img src="{{ b.logo.url }}" alt="{{ b.name }}" loading="lazy" decoding="async">{% else %}<span style="font-weight:800;color:#111">{{ b.name }}</span>{% endif %}
-        </span>
+        <span class="brand-img-card">{% if b.logo %}<img src="{{ b.logo.url }}" alt="{{ b.name }}" loading="lazy" decoding="async">{% else %}<span style="font-weight:800;color:#111">{{ b.name }}</span>{% endif %}</span>
         {% endfor %}
         {% for b in db_brands %}
-        <span class="brand-img-card" aria-hidden="true">
-          {% if b.logo %}<img src="{{ b.logo.url }}" alt="{{ b.name }}" loading="lazy" decoding="async">{% else %}<span style="font-weight:800;color:#111">{{ b.name }}</span>{% endif %}
-        </span>
+        <span class="brand-img-card" aria-hidden="true">{% if b.logo %}<img src="{{ b.logo.url }}" alt="{{ b.name }}" loading="lazy" decoding="async">{% else %}<span style="font-weight:800;color:#111">{{ b.name }}</span>{% endif %}</span>
         {% endfor %}
       {% else %}
         <span class="brand-img-card"><img src="{% static 'images/brands/biyode.png' %}" alt="BIYODE" loading="lazy" decoding="async"></span>
@@ -111,15 +107,15 @@
 <section class="flash-sale-banner" {% if flash_sale.image %}style="background-image:url('{{ flash_sale.image.url }}');"{% endif %}>
   <div class="flash-sale-overlay"></div>
   <div class="flash-sale-content">
-    <span class="flash-sale-badge">🎄 {{ flash_sale.title }}</span>
+    <span class="flash-sale-badge" style="display:inline-flex;align-items:center;gap:7px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="#FFC107"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> {{ flash_sale.title }}</span>
     <h2 class="flash-sale-title">{{ flash_sale.title }}</h2>
-    <p class="flash-sale-subtitle">{{ flash_sale.subtitle }} — Code: <b class="flash-sale-code">{{ flash_sale.code }}</b></p>
+    <p class="flash-sale-subtitle">{{ flash_sale.subtitle }} - Code: <b class="flash-sale-code">{{ flash_sale.code }}</b></p>
     <div class="flash-sale-countdown">
       <div class="flash-sale-time"><div id="cd-hours" class="flash-sale-time-num">00</div><small>Hours</small></div>
       <div class="flash-sale-time"><div id="cd-mins" class="flash-sale-time-num">00</div><small>Mins</small></div>
       <div class="flash-sale-time"><div id="cd-secs" class="flash-sale-time-num">00</div><small>Secs</small></div>
     </div>
-    <a href="{% url 'flash_sale' %}" class="flash-sale-btn">{{ flash_sale.button_text }} →</a>
+    <a href="{% url 'flash_sale' %}" class="flash-sale-btn" style="display:inline-flex;align-items:center;gap:8px;">{{ flash_sale.button_text }} <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
   </div>
 </section>
 <script>
@@ -166,8 +162,8 @@
           </div>
           <div class="discover-body">
             <span class="discover-name">{{ p.name }}</span>
-            <div class="stars">
-              {% if p.average_rating %}<i class="fa-solid fa-star"></i> {{ p.average_rating }} <span>({{ p.review_count }})</span>
+            <div class="stars" style="display:flex;align-items:center;gap:4px;">
+              {% if p.average_rating %}<svg width="14" height="14" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> {{ p.average_rating }} <span>({{ p.review_count }})</span>
               {% else %}<span class="no-rate">No ratings yet</span>{% endif %}
             </div>
           </div>
@@ -179,8 +175,8 @@
             {% if p.discount_percent %}<span class="product-off">-{{ p.discount_percent }}%</span>{% endif %}
           </div>
           <div class="wish-plus-row">
-            <button class="wish-btn" onclick="event.stopPropagation(); toggleWish('{{ p.slug }}', this)">♡</button>
-            <button class="add-plus-btn" onclick="event.stopPropagation(); window.location.href='{% url 'product_detail' p.slug %}'">+</button>
+            <button class="wish-btn {% if p.is_wishlisted %}active{% endif %}" onclick="event.stopPropagation(); toggleWish('{{ p.slug }}', this)" aria-label="Add to wishlist"><svg viewBox="0 0 24 24" fill="{% if p.is_wishlisted %}#fff{% else %}none{% endif %}" stroke="{% if p.is_wishlisted %}#fff{% else %}#fff{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+            <button class="add-plus-btn" onclick="event.stopPropagation(); window.location.href='{% url 'product_detail' p.slug %}'" aria-label="View product"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
           </div>
         </div>
       </div>
@@ -202,8 +198,8 @@
           </div>
           <div class="discover-body">
             <span class="discover-name">{{ p.name }}</span>
-            <div class="stars">
-              {% if p.average_rating %}<i class="fa-solid fa-star"></i> {{ p.average_rating }} <span>({{ p.review_count }})</span>
+            <div class="stars" style="display:flex;align-items:center;gap:4px;">
+              {% if p.average_rating %}<svg width="14" height="14" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> {{ p.average_rating }} <span>({{ p.review_count }})</span>
               {% else %}<span class="no-rate">No ratings yet</span>{% endif %}
             </div>
           </div>
@@ -215,8 +211,8 @@
             {% if p.discount_percent %}<span class="product-off">-{{ p.discount_percent }}%</span>{% endif %}
           </div>
           <div class="wish-plus-row">
-            <button class="wish-btn" onclick="event.stopPropagation(); toggleWish('{{ p.slug }}', this)">♡</button>
-            <button class="add-plus-btn" onclick="event.stopPropagation(); window.location.href='{% url 'product_detail' p.slug %}'">+</button>
+            <button class="wish-btn {% if p.is_wishlisted %}active{% endif %}" onclick="event.stopPropagation(); toggleWish('{{ p.slug }}', this)" aria-label="Add to wishlist"><svg viewBox="0 0 24 24" fill="{% if p.is_wishlisted %}#fff{% else %}none{% endif %}" stroke="{% if p.is_wishlisted %}#fff{% else %}#fff{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+            <button class="add-plus-btn" onclick="event.stopPropagation(); window.location.href='{% url 'product_detail' p.slug %}'" aria-label="View product"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
           </div>
         </div>
       </div>
@@ -230,7 +226,7 @@
   <div class="steps-head">
     <small class="steps-pill">HOW IT WORKS</small>
     <h2 class="steps-title">Order in 4 Easy Steps</h2>
-    <p class="steps-sub">From learning to feeling better — we will guide you through every step.</p>
+    <p class="steps-sub">From learning to feeling better - we will guide you through every step.</p>
   </div>
   <div class="steps-grid-new">
     <div class="step-card-new">
@@ -276,22 +272,10 @@
       </div>
     </div>
     <div class="why-stats" id="why-stats">
-      <div class="why-stat">
-        <b class="why-num-green"><span class="count-up" data-target="100" data-suffix="%">0%</span></b>
-        <p>Original Products</p>
-      </div>
-      <div class="why-stat">
-        <b class="why-num-red"><span class="count-up" data-target="50" data-suffix="k+">0</span></b>
-        <p>Happy Customers</p>
-      </div>
-      <div class="why-stat">
-        <b class="why-num-black"><span class="count-up" data-target="24" data-suffix="h">0h</span></b>
-        <p>Fast Delivery</p>
-      </div>
-      <div class="why-stat">
-        <b class="why-num-green"><span class="count-up" data-target="4.9" data-decimals="1" data-suffix="">0</span> <i class="fa-solid fa-star"></i></b>
-        <p>Customer Rating</p>
-      </div>
+      <div class="why-stat"><b class="why-num-green"><span class="count-up" data-target="100" data-suffix="%">0%</span></b><p>Original Products</p></div>
+      <div class="why-stat"><b class="why-num-red"><span class="count-up" data-target="50" data-suffix="k+">0</span></b><p>Happy Customers</p></div>
+      <div class="why-stat"><b class="why-num-black"><span class="count-up" data-target="24" data-suffix="h">0h</span></b><p>Fast Delivery</p></div>
+      <div class="why-stat"><b class="why-num-green"><span class="count-up" data-target="4.9" data-decimals="1" data-suffix="">0</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="#f59e0b" style="vertical-align:middle;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></b><p>Customer Rating</p></div>
     </div>
   </div>
 </div>
@@ -321,11 +305,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
   var observer = new IntersectionObserver(function(entries){
     entries.forEach(function(entry){
-      if(entry.isIntersecting){
-        document.querySelectorAll('#why-stats .count-up').forEach(animate);
-      } else {
-        document.querySelectorAll('#why-stats .count-up').forEach(reset);
-      }
+      if(entry.isIntersecting){ document.querySelectorAll('#why-stats .count-up').forEach(animate); } else { document.querySelectorAll('#why-stats .count-up').forEach(reset); }
     });
   }, {threshold: 0.3});
   observer.observe(stats);
@@ -341,14 +321,15 @@ document.addEventListener('DOMContentLoaded', function(){
       <img src="{% if p.image %}{{ p.image.url }}{% else %}{% static 'Natures-cure-logo.jpg' %}{% endif %}" style="width:52px;height:52px;object-fit:cover;border-radius:10px" loading="lazy" decoding="async">
       <div style="flex:1">
         <b style="display:block;font-size:13px;color:#111">{{ p.name|truncatechars:22 }}</b>
-        <span style="font-size:12px;color:#0A7A42;font-weight:700"><span data-ngn="{{ p.price }}">₦{{ p.price }}</span> • Shop Now →</span>
+        <span style="font-size:12px;color:#0A7A42;font-weight:700;display:inline-flex;align-items:center;gap:5px;"><span data-ngn="{{ p.price }}">₦{{ p.price }}</span> - Shop Now <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0A7A42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
       </div>
-      <span onclick="closePopup(event)" style="cursor:pointer;font-size:14px;color:#333;padding:4px">✕</span>
+      <span onclick="closePopup(event)" style="cursor:pointer;color:#333;padding:4px;display:inline-flex;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
     </a>
     {% endfor %}
   </div>
   <a href="/store/shop/" style="background:#FFC107;color:#000;padding:14px 20px;border-radius:30px;font-weight:900;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.2);display:flex;align-items:center;gap:6px;position:relative;z-index:2">
-    🛒 START SHOPPING
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+    START SHOPPING
   </a>
 </div>
 
@@ -364,8 +345,8 @@ function waOrder(name){window.open('https://wa.me/2348000000000?text='+encodeURI
 function subscribePlan(plan){window.open('https://wa.me/2348000000000?text='+encodeURIComponent('Hello, I want '+plan+' plan'),'_blank');}
 function setGlow(p){document.getElementById('glowAfter').style.clipPath='inset(0 0 0 '+p+'%)';document.getElementById('glowHandle').style.left=p+'%';document.getElementById('glowKnob').style.left=p+'%';}
 let quizStep=1;let quizAnswers=[];
-function nextQuiz(a){quizAnswers.push(a);if(quizStep===1){quizStep=2;document.getElementById('quizBox').innerHTML='<p style="font-weight:600">2. How does your skin look these days?</p><button class="quiz-opt" onclick="nextQuiz(\'skin\')">Dull, no glow</button><button class="quiz-opt" onclick="nextQuiz(\'energy\')">My skin is fine, but my body feels weak</button><button class="quiz-opt" onclick="nextQuiz(\'immunity\')">My skin is fine, but I fall sick often</button>';}else if(quizStep===2){quizStep=3;document.getElementById('quizBox').innerHTML='<p style="font-weight:600">3. Last question — do you sleep well?</p><button class="quiz-opt" onclick="finishQuiz(\'energy\')">No, I do not sleep well</button><button class="quiz-opt" onclick="finishQuiz(\'skin\')">Yes, I sleep well</button><button class="quiz-opt" onclick="finishQuiz(\'immunity\')">I sleep, but I still feel sick</button>';}}
-function finishQuiz(last){quizAnswers.push(last);let counts={};quizAnswers.forEach(a=>counts[a]=(counts[a]||0)+1);let winner=Object.keys(counts).reduce((a,b)=>counts[a]>counts[b]?a:b);let result={energy:{title:'Your Body Needs Energy!',text:'Your body needs Vitamin D3 + Vitamin B.',product:'Vitamin D3 5000IU',price:15000},skin:{title:'Your Body Needs Glow!',text:'Collagen + Vitamin C will make your skin shine like glass.',product:'Collagen Powder',price:25000},immunity:{title:'Your Body Needs Immunity!',text:'Vitamin C 1000mg + Zinc will protect you.',product:'Vitamin C 1000mg',price:12000}}[winner];document.getElementById('quizBox').style.display='none';let r=document.getElementById('quizResult');r.style.display='block';let priceText = (typeof NC_format==='function' ? NC_format(result.price) : '₦'+result.price.toLocaleString());r.innerHTML='<h3>'+result.title+'</h3><p style="margin:8px 0;color:#555">'+result.text+'</p><b>'+result.product+' — '+priceText+'</b><br><button class="btn-green" style="margin-top:10px" onclick="waOrder(\''+result.product+'\')">Order This on WhatsApp</button>';}
+function nextQuiz(a){quizAnswers.push(a);if(quizStep===1){quizStep=2;document.getElementById('quizBox').innerHTML='<p style="font-weight:600">2. How does your skin look these days?</p><button class="quiz-opt" onclick="nextQuiz(\'skin\')">Dull, no glow</button><button class="quiz-opt" onclick="nextQuiz(\'energy\')">My skin is fine, but my body feels weak</button><button class="quiz-opt" onclick="nextQuiz(\'immunity\')">My skin is fine, but I fall sick often</button>';}else if(quizStep===2){quizStep=3;document.getElementById('quizBox').innerHTML='<p style="font-weight:600">3. Last question - do you sleep well?</p><button class="quiz-opt" onclick="finishQuiz(\'energy\')">No, I do not sleep well</button><button class="quiz-opt" onclick="finishQuiz(\'skin\')">Yes, I sleep well</button><button class="quiz-opt" onclick="finishQuiz(\'immunity\')">I sleep, but I still feel sick</button>';}}
+function finishQuiz(last){quizAnswers.push(last);let counts={};quizAnswers.forEach(a=>counts[a]=(counts[a]||0)+1);let winner=Object.keys(counts).reduce((a,b)=>counts[a]>counts[b]?a:b);let result={energy:{title:'Your Body Needs Energy!',text:'Your body needs Vitamin D3 + Vitamin B.',product:'Vitamin D3 5000IU',price:15000},skin:{title:'Your Body Needs Glow!',text:'Collagen + Vitamin C will make your skin shine like glass.',product:'Collagen Powder',price:25000},immunity:{title:'Your Body Needs Immunity!',text:'Vitamin C 1000mg + Zinc will protect you.',product:'Vitamin C 1000mg',price:12000}}[winner];document.getElementById('quizBox').style.display='none';let r=document.getElementById('quizResult');r.style.display='block';let priceText = (typeof NC_format==='function' ? NC_format(result.price) : '₦'+result.price.toLocaleString());r.innerHTML='<h3>'+result.title+'</h3><p style="margin:8px 0;color:#555">'+result.text+'</p><b>'+result.product+' - '+priceText+'</b><br><button class="btn-green" style="margin-top:10px" onclick="waOrder(\''+result.product+'\')">Order This on WhatsApp</button>';}
 let glowDragging=false;let glowWrap=document.getElementById('glowWrap');
 function moveGlow(e){let r=glowWrap.getBoundingClientRect();let x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;let p=Math.max(5,Math.min(95,(x/r.width)*100));setGlow(p);}
 if(glowWrap){glowWrap.addEventListener('mousedown',e=>{glowDragging=true;moveGlow(e);});window.addEventListener('mousemove',e=>{if(glowDragging)moveGlow(e);});window.addEventListener('mouseup',()=>{glowDragging=false;});glowWrap.addEventListener('touchstart',e=>{glowDragging=true;moveGlow(e);},{passive:true});glowWrap.addEventListener('touchmove',e=>{if(glowDragging)moveGlow(e);},{passive:true});}
@@ -397,21 +378,18 @@ function toggleDiscover2(el){var box=document.getElementById('discoverGrid2');bo
 </script>
 <script>
 function getCSRF(){ return document.cookie.split('; ').find(r=>r.startsWith('csrftoken='))?.split('=')[1] || ''; }
+function setWishIcon(btn, wishlisted){ var svg = btn.querySelector('svg'); if(!svg) return; svg.setAttribute('fill', wishlisted ? '#fff' : 'none'); svg.setAttribute('stroke', wishlisted ? '#fff' : '#fff'); }
 async function toggleWish(slug, btn){
   const r = await fetch('/store/wishlist/toggle/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRF()}, body: JSON.stringify({slug: slug})});
   if(r.status===302 || r.redirected){ window.location.href='/accounts/login/'; return; }
   const d = await r.json().catch(()=>({}));
   if(d.ok){
-    btn.textContent = d.wishlisted ? '♥' : '♡';
     btn.style.background = d.wishlisted ? '#E62E04' : '#0A7A42';
-    btn.style.color = '#fff';
-    btn.style.border = 'none';
-    btn.style.width = '32px';
-    btn.style.height = '32px';
-    btn.style.fontSize = '20px';
+    setWishIcon(btn, d.wishlisted);
     if(d.wishlisted){ btn.classList.add('active'); } else { btn.classList.remove('active'); }
   }
   else { window.location.href='/accounts/login/'; }
 }
+if(typeof NC_applyCurrency === 'function'){ NC_applyCurrency(); }
 </script>
 {% endblock %}

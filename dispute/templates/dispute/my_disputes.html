@@ -2,24 +2,67 @@
 {% block content %}
 <style>
 .wrap{max-width:1200px;margin:30px auto;padding:0 16px;font-family:Inter,system-ui,sans-serif}
-.wallet{background:linear-gradient(135deg,#0f7a3d,#16a34a);color:#fff;padding:20px;border-radius:16px;display:flex;justify-content:space-between;align-items:center}
+.wallet{background:linear-gradient(135deg,#0f7a3d,#16a34a);color:#fff;padding:20px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;}
 .wallet b{font-size:28px}
 .card{background:#fff;border-radius:14px;padding:18px;margin-top:14px;box-shadow:0 4px 20px rgba(0,0,0,.06);border:1px solid #f3f4f6}
-.badge{padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.badge{padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;display:inline-flex;align-items:center;gap:5px;}
 .pending{background:#fef9c3;color:#854d0e}.approved{background:#dcfce7;color:#166534}.refunded{background:#dbeafe;color:#1e40af}.rejected{background:#fee2e2;color:#991b1b}
-.btn{background:#16a34a;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:700;display:inline-block}
+.btn{background:#16a34a;color:#fff;padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:7px;}
+.wallet-btn{background:#fff !important;color:#16a34a !important;padding:11px 18px;border-radius:999px;text-decoration:none;font-weight:800;display:inline-flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap;}
+.meta{color:#6b7280;font-size:13px;margin:8px 0;}
+.admin-note{background:#f9fafb;padding:12px 14px;border-radius:10px;font-size:13px;display:flex;gap:10px;align-items:flex-start;line-height:1.6;}
+.admin-note b{color:#111827 !important;}
+.empty-card{text-align:center;padding:44px 20px;background:#fff;border-radius:14px;border:1px solid #f3f4f6;}
+.empty-icon{width:56px;height:56px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+@media(max-width:600px){.card-head{flex-direction:column;align-items:flex-start !important;gap:8px;}}
 </style>
 <div class="wrap">
-  <h2 style="font-size:26px;">My Disputes & Returns</h2>
-  <div class="wallet"><div><div style="opacity:.9;font-size:13px;">💰 NaturesCure Wallet Balance</div><b>₦{{ wallet.balance }}</b><div style="font-size:12px;opacity:.9;">Wallet refunds can be used for your next order</div></div><a href="{% url 'create_dispute' %}" style="background:#fff;color:#16a34a;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:800;">+ New Dispute</a></div>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+    <div style="width:44px;height:44px;border-radius:12px;background:#dcfce7;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+    </div>
+    <h2 style="font-size:26px;margin:0;">My Disputes &amp; Returns</h2>
+  </div>
+
+  <div class="wallet">
+    <div style="display:flex;gap:14px;align-items:flex-start;">
+      <div style="width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+      </div>
+      <div>
+        <div style="opacity:.9;font-size:13px;">NaturesCure Wallet Balance</div>
+        <b>₦{{ wallet.balance }}</b>
+        <div style="font-size:12px;opacity:.9;">Wallet refunds can be used for your next order</div>
+      </div>
+    </div>
+    <a href="{% url 'create_dispute' %}" class="wallet-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Dispute
+    </a>
+  </div>
+
   {% for d in disputes %}
   <div class="card">
-    <div style="display:flex;justify-content:space-between;"><b>{{ d.product_name }}</b><span class="badge {{ d.status }}">{{ d.get_status_display }}</span></div>
-    <p style="color:#6b7280;font-size:13px;margin:8px 0;">Order #{{ d.order_number }} • {{ d.get_reason_display }} • Want: {{ d.get_want_display }} • {{ d.get_refund_method_display }}</p>
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><b style="font-size:15px;">{{ d.product_name }}</b><span class="badge {{ d.status }}"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></span>{{ d.get_status_display }}</span></div>
+    <p class="meta">Order #{{ d.order_number }} &bull; {{ d.get_reason_display }} &bull; Want: {{ d.get_want_display }} &bull; {{ d.get_refund_method_display }}</p>
     <b>Amount: ₦{{ d.order_total }}</b>
-    {% if d.admin_note %}<p style="background:#f9fafb;padding:10px;border-radius:8px;font-size:13px;">📝 Admin: {{ d.admin_note }}</p>{% endif %}
+    {% if d.admin_note %}
+    <p class="admin-note" style="margin:12px 0 8px 0;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <span><b>Admin:</b> {{ d.admin_note }}</span>
+    </p>
+    {% endif %}
     <small style="color:#9ca3af;">{{ d.created_at }}</small>
   </div>
-  {% empty %}<p style="text-align:center;padding:40px;background:#fff;border-radius:14px;">No disputes yet. <a href="{% url 'create_dispute' %}">Create one</a></p>{% endfor %}
+  {% empty %}
+  <div class="empty-card" style="margin-top:14px;">
+    <div class="empty-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </div>
+    <b style="font-size:15px;">No disputes yet</b>
+    <p style="color:#6b7280 !important;font-size:14px;margin:6px 0 16px 0;">If you have an issue with an order, you can open a dispute here.</p>
+    <a href="{% url 'create_dispute' %}" class="btn">Create a Dispute</a>
+  </div>
+  {% endfor %}
 </div>
 {% endblock %}
