@@ -67,7 +67,7 @@ def send_otp_view(request):
         html_content = render_to_string("emails/otp_email.html", {
             "name": name,
             "otp": code,
-            "site_url": "http://127.0.0.1:8000",
+            "site_url": request.build_absolute_uri("/").rstrip("/"),
         })
         text_content = f"Hello {name},\n\nYour verification code is: {code}\n\nIt expires in 5 minutes. Do not share it with anyone.\n\n- NaturesCure Supplements Support Team"
         msg = EmailMultiAlternatives(
@@ -155,7 +155,7 @@ def resend_otp_view(request):
         html_content = render_to_string("emails/otp_email.html", {
             "name": name,
             "otp": code,
-            "site_url": "http://127.0.0.1:8000",
+            "site_url": request.build_absolute_uri("/").rstrip("/"),
         })
         text_content = f"Hello {name},\n\nYour new verification code is: {code}\n\nIt expires in 5 minutes. Do not share it with anyone.\n\n- NaturesCure Supplements Support Team"
         msg = EmailMultiAlternatives(
