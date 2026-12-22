@@ -10,7 +10,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-change-me')
 DEBUG = os.getenv('DEBUG', 'True').strip().lower() in ('true', '1', 'yes')
 ALLOWED_HOSTS = [host.strip() for host in os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',') if host.strip()]
-CSRF_TRUSTED_ORIGINS = ['https://naturesecurehealth.com', 'https://www.naturesecurehealth.com']
+CSRF_TRUSTED_ORIGINS = ['https://naturescurehealth.com', 'https://www.naturescurehealth.com']
 
 INSTALLED_APPS = [
     'chatbot',
