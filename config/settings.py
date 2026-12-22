@@ -194,13 +194,21 @@ CELERY_TIMEZONE = 'Africa/Lagos'
 
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
+<<<<<<< HEAD
 # Cloudinary - from .env / Render Environment
+=======
+
+# DELETE this - no put secret for code again
+>>>>>>> 437e5fbdc6c7e8c2e161589b122e9c9fba5496ef
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': os.environ.get('CLOUDINARY_CLOUD_NAME'),
     'API_KEY': os.environ.get('CLOUDINARY_API_KEY'),
     'API_SECRET': os.environ.get('CLOUDINARY_API_SECRET'),
 }
+<<<<<<< HEAD
 
+=======
+>>>>>>> 437e5fbdc6c7e8c2e161589b122e9c9fba5496ef
 STORAGES = {
     "default": {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
@@ -208,4 +216,9 @@ STORAGES = {
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
+<<<<<<< HEAD
 }
+=======
+}
+
+>>>>>>> 437e5fbdc6c7e8c2e161589b122e9c9fba5496ef
