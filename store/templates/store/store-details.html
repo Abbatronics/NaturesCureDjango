@@ -1,10 +1,8 @@
 {% extends "base.html" %}
-
 {% block seo_title %}{{ product.name }} - {{ product.price }} | Buy in Nigeria - Nature's Cure{% endblock %}
 {% block seo_desc %}Buy original {{ product.name }} in Nigeria. {{ product.price }}, fast delivery Lagos & Abuja. {{ product.description|truncatechars:140 }}{% endblock %}
-
 {% block content %}
-
+<form style="display:none">{% csrf_token %}</form>
 <style>
 .pd-oos-img{ filter: grayscale(100%) !important; opacity:.55; }
 .pd-oos-badge{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:#111; color:#fff; padding:10px 22px; border-radius:30px; font-weight:800; letter-spacing:1px; font-size:14px; white-space:nowrap; z-index:5; }
@@ -18,557 +16,130 @@
 .pd-star-pick span[data-v]{display:inline-flex;cursor:pointer;}
 .pd-star-pick span[data-v] svg{width:30px;height:30px;}
 .pd-play-btn{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pd-collapse{border-top:1px solid #eee;margin-top:14px}
+.pd-collapse details{border-bottom:1px solid #eee}
+.pd-collapse summary{list-style:none;cursor:pointer;padding:13px 2px;font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.pd-collapse summary::-webkit-details-marker{display:none}
+.pd-collapse summary::after{content:"+";font-size:22px;font-weight:300;color:#111;line-height:1}
+.pd-collapse details[open] summary::after{content:"-"}
+.pd-collapse .pd-body{padding:0 2px 14px;font-size:13.5px;line-height:1.7;color:#444;white-space:pre-line}
+.pd-ship-select{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;font-size:14px;background:#fff;margin-bottom:8px}
 </style>
-
 <div class="pd-wrap">
   <div class="pd-left">
     <div class="pd-thumbs">
       {% if p.image %}<img src="{{ p.image.url }}" class="active {% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
-      {% if p.image2 %}<img src="{{ p.image2.url }}" class="{% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
-      {% if p.image3 %}<img src="{{ p.image3.url }}" class="{% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
-      {% if p.image4 %}<img src="{{ p.image4.url }}" class="{% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
-      {% if p.video %}
-      <div class="pd-thumb-video" onclick="PD_showVideo(this)">
-        {% if p.image %}<img src="{{ p.image.url }}">{% endif %}<span class="pd-play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><polygon points="6 3 20 12 6 21 6 3"/></svg></span>
-      </div>
-      {% endif %}
+      {% if p.image2 %}<img src="{{ p.image2.url }}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
+      {% if p.image3 %}<img src="{{ p.image3.url }}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
+      {% if p.image4 %}<img src="{{ p.image4.url }}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
+      {% if p.video %}<div class="pd-thumb-video" onclick="PD_showVideo(this)">{% if p.image %}<img src="{{ p.image.url }}">{% endif %}<span class="pd-play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><polygon points="6 3 20 12 6 21 6 3"/></svg></span></div>{% endif %}
     </div>
     <div class="pd-main" style="position:relative;">
       {% if p.image %}<img id="PD_mainImg" src="{{ p.image.url }}" alt="{{ p.name }}" class="{% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}">{% endif %}
-      {% if p.stock <= 0 and not p.variants.all %}
-      <div id="PD_oosBadge" class="pd-oos-badge">OUT OF STOCK</div>
-      {% else %}
-      <div id="PD_oosBadge" class="pd-oos-badge" style="display:none;">OUT OF STOCK</div>
-      {% endif %}
-      {% if p.video %}
-      <video id="PD_mainVideo" controls playsinline preload="none"><source src="{{ p.video.url }}" type="video/mp4"></video>
-      {% endif %}
+      <div id="PD_oosBadge" class="pd-oos-badge" {% if not p.stock <= 0 or p.variants.all %}style="display:none;"{% endif %}>OUT OF STOCK</div>
+      {% if p.video %}<video id="PD_mainVideo" controls playsinline preload="none"><source src="{{ p.video.url }}" type="video/mp4"></video>{% endif %}
     </div>
   </div>
-
   <div class="pd-mid">
-    <h1 style="font-size:22px; line-height:1.35; margin:0 0 8px;">{{ p.name }}</h1>
-    {% if p.review_count > 0 %}
-    <div class="pd-stars"><span class="pd-star-row">
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 1 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 2 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 3 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 4 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 5 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-    </span> <span>{{ p.avg_rating }} &nbsp; {{ p.review_count }} Review{% if p.review_count != 1 %}s{% endif %} &nbsp; | &nbsp; <span id="PD_stockTop">{{ p.stock }} in stock</span></span></div>
-    {% else %}
-    <div class="pd-stars"><span class="pd-star-row">
-      <svg viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-    </span> <span>No reviews yet - Be the first to review</span></div>
-    {% endif %}
+    <h1 style="font-size:22px;line-height:1.35;margin:0 0 8px;">{{ p.name }}</h1>
     <div class="pd-welcome">Welcome deal</div>
     <div class="pd-price"><span id="PD_showPrice" data-ngn="{{ p.price }}">{{ p.price }}</span> {% if p.old_price %}<s data-ngn="{{ p.old_price }}">{{ p.old_price }}</s>{% endif %}</div>
-    <p style="font-size:13px;color:#E00">New shoppers save <span data-ngn="10644">10644</span> &nbsp; Tax excluded, added at checkout if applicable</p>
-    <div id="PD_saveLine" class="save-line" style="display:none"></div>
     <p id="PD_stockMsg" style="font-size:13px;font-weight:700;color:#0a7a2f;display:none;"></p>
-
     {% if p.variants.all %}
       <div class="pd-label">Form: <span id="PD_selForm">{{ p.variants.all.0.form }}</span></div>
-      <div class="opt-row">
-        {% for v in p.variants.all %}{% if v.form %}<button type="button" class="opt-btn {% if forloop.first %}active{% endif %}" data-price="{{ v.display_price }}" data-stock="{{ v.stock }}" onclick="PD_pickVariant(this,'form','{{ v.form }}','{{ v.display_price }}','{{ v.stock }}')">{{ v.form }}</button>{% endif %}{% endfor %}
-      </div>
+      <div class="opt-row">{% for v in p.variants.all %}{% if v.form %}<button type="button" class="opt-btn {% if forloop.first %}active{% endif %}" onclick="PD_pickVariant(this,'form','{{ v.form }}','{{ v.display_price }}','{{ v.stock }}')">{{ v.form }}</button>{% endif %}{% endfor %}</div>
       <div class="pd-label">Flavor: <span id="PD_selFlavor">{{ p.variants.all.0.flavor }}</span></div>
-      <div class="opt-row">
-        {% for v in p.variants.all %}{% if v.flavor %}<button type="button" class="opt-btn {% if forloop.first %}active{% endif %}" onclick="PD_pickOpt(this,'flavor','{{ v.flavor }}')">{{ v.flavor }}</button>{% endif %}{% endfor %}
-      </div>
+      <div class="opt-row">{% for v in p.variants.all %}{% if v.flavor %}<button type="button" class="opt-btn {% if forloop.first %}active{% endif %}" onclick="PD_pickOpt(this,'flavor','{{ v.flavor }}')">{{ v.flavor }}</button>{% endif %}{% endfor %}</div>
       <div class="pd-label">Strength: <span id="PD_selStrength">{{ p.variants.all.0.strength }}</span></div>
-      <div class="opt-row">
-        {% for v in p.variants.all %}{% if v.strength %}<button type="button" class="opt-btn {% if forloop.first %}active{% endif %}" onclick="PD_pickOpt(this,'strength','{{ v.strength }}')">{{ v.strength }}</button>{% endif %}{% endfor %}
-      </div>
+      <div class="opt-row">{% for v in p.variants.all %}{% if v.strength %}<button type="button" class="opt-btn {% if forloop.first %}active{% endif %}" onclick="PD_pickOpt(this,'strength','{{ v.strength }}')">{{ v.strength }}</button>{% endif %}{% endfor %}</div>
       <div class="pd-label">Pack Size: <span id="PD_selPack">{{ p.variants.all.0.pack_size }}</span></div>
-      <div class="opt-row">
-        {% for v in p.variants.all %}{% if v.pack_size %}<button type="button" class="opt-btn {% if forloop.first %}active{% endif %}" data-price="{{ v.display_price }}" onclick="PD_pickVariant(this,'pack','{{ v.pack_size }}','{{ v.display_price }}','{{ v.stock }}')">{{ v.pack_size }}</button>{% endif %}{% endfor %}
-      </div>
+      <div class="opt-row">{% for v in p.variants.all %}{% if v.pack_size %}<button type="button" class="opt-btn {% if forloop.first %}active{% endif %}" onclick="PD_pickVariant(this,'pack','{{ v.pack_size }}','{{ v.display_price }}','{{ v.stock }}')">{{ v.pack_size }}</button>{% endif %}{% endfor %}</div>
     {% else %}
-      {% if p.form and p.form != "None" and p.form != "none" %}
-      <div class="pd-label">Form: <span id="PD_selForm">{{ p.form }}</span></div>
-      <div class="opt-row"><button type="button" class="opt-btn active">{{ p.form }}</button></div>
-      {% endif %}
-      {% if p.flavor and p.flavor != "None" and p.flavor != "none" %}
-      <div class="pd-label">Flavor: <span id="PD_selFlavor">{{ p.flavor }}</span></div>
-      <div class="opt-row"><button type="button" class="opt-btn active" onclick="PD_pickOpt(this,'flavor','{{ p.flavor }}')">{{ p.flavor }}</button></div>
-      {% endif %}
-      {% if p.strength and p.strength != "None" and p.strength != "none" %}
-      <div class="pd-label">Strength: <span id="PD_selStrength">{{ p.strength }}</span></div>
-      <div class="opt-row"><button type="button" class="opt-btn active">{{ p.strength }}</button></div>
-      {% endif %}
-      {% if p.pack_size and p.pack_size != "None" and p.pack_size != "none" %}
-      <div class="pd-label">Pack Size: <span id="PD_selPack">{{ p.pack_size }}</span></div>
-      <div class="opt-row"><button type="button" class="opt-btn active">{{ p.pack_size }}</button></div>
-      {% endif %}
+      {% if p.form and p.form != "None" %}<div class="pd-label">Form: <span id="PD_selForm">{{ p.form }}</span></div><div class="opt-row"><button type="button" class="opt-btn active">{{ p.form }}</button></div>{% endif %}
+      {% if p.flavor and p.flavor != "None" %}<div class="pd-label">Flavor: <span id="PD_selFlavor">{{ p.flavor }}</span></div><div class="opt-row"><button type="button" class="opt-btn active" onclick="PD_pickOpt(this,'flavor','{{ p.flavor }}')">{{ p.flavor }}</button></div>{% endif %}
+      {% if p.strength and p.strength != "None" %}<div class="pd-label">Strength: <span id="PD_selStrength">{{ p.strength }}</span></div><div class="opt-row"><button type="button" class="opt-btn active">{{ p.strength }}</button></div>{% endif %}
+      {% if p.pack_size and p.pack_size != "None" %}<div class="pd-label">Pack Size: <span id="PD_selPack">{{ p.pack_size }}</span></div><div class="opt-row"><button type="button" class="opt-btn active">{{ p.pack_size }}</button></div>{% endif %}
     {% endif %}
-
-    <style>
-    .pd-collapse{border-top:1px solid #eee;margin-top:14px}
-    .pd-collapse details{border-bottom:1px solid #eee}
-    .pd-collapse summary{list-style:none;cursor:pointer;padding:13px 2px;font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:center}
-    .pd-collapse summary::-webkit-details-marker{display:none}
-    .pd-collapse summary::after{content:"+";font-size:22px;font-weight:300;color:#111;line-height:1}
-    .pd-collapse details[open] summary::after{content:"-"}
-    .pd-collapse .pd-body{padding:0 2px 14px;font-size:13.5px;line-height:1.7;color:#444;white-space:pre-line}
-    .pd-ship-select{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;font-size:14px;background:#fff;margin-bottom:8px}
-    </style>
     <div class="pd-collapse">
-      <details>
-        <summary>Product Description</summary>
-        <div class="pd-body">{{ p.description|linebreaksbr }}</div>
-      </details>
-      <details>
-        <summary>Nutrition Information</summary>
-        <div class="pd-body">
-          {% if p.nutrition_information %}
-            {{ p.nutrition_information|linebreaksbr }}
-          {% else %}
-            <span style="color:#999">Nutrition information not provided for this product yet.</span>
-          {% endif %}
-        </div>
-      </details>
+      <details><summary>Product Description</summary><div class="pd-body">{{ p.description|linebreaksbr }}</div></details>
+      <details><summary>Nutrition Information</summary><div class="pd-body">{% if p.nutrition_information %}{{ p.nutrition_information|linebreaksbr }}{% else %}<span style="color:#999">Nutrition information not provided for this product yet.</span>{% endif %}</div></details>
     </div>
   </div>
-
   <div class="pd-right">
-    <h4>Sold By</h4>
-    <p><b>Nature's Cure Store</b></p>
-    <p style="display:flex;align-items:center;gap:7px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0A7A42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> Message</p><hr>
+    <h4>Sold By</h4><p><b>Nature's Cure Store</b></p><hr>
     <p><b>Delivery Location:</b></p>
-    <input id="PD_state" class="pd-ship-select" list="PD_stateList" placeholder="-- Type State --" autocomplete="off" oninput="PD_onStateInput()" onchange="PD_onStateChange()">
-    <datalist id="PD_stateList"></datalist>
-    <div id="PD_stateError" class="pd-err">Sorry, Not Found. Please choose from the list</div>
-    <input id="PD_lga" class="pd-ship-select" list="PD_lgaList" placeholder="-- Type Area / LGA --" autocomplete="off" oninput="PD_onLGAInput()" onchange="PD_updateTotal()">
-    <datalist id="PD_lgaList"></datalist>
-    <div id="PD_lgaError" class="pd-err">Sorry, Not Found. Please choose from the list</div>
+    <input id="PD_state" class="pd-ship-select" list="PD_stateList" placeholder="-- Type State --" autocomplete="off" oninput="PD_onStateInput()" onchange="PD_onStateChange()"><datalist id="PD_stateList"></datalist><div id="PD_stateError" class="pd-err">Sorry, Not Found. Please choose from the list</div>
+    <input id="PD_lga" class="pd-ship-select" list="PD_lgaList" placeholder="-- Type Area / LGA --" autocomplete="off" oninput="PD_onLGAInput()" onchange="PD_updateTotal()"><datalist id="PD_lgaList"></datalist><div id="PD_lgaError" class="pd-err">Sorry, Not Found. Please choose from the list</div>
     <p><b>Shipping:</b> <span id="PD_shipLabel">{{ p.price }}</span> <span id="PD_shipDetail" style="font-size:12px;color:#666"></span></p>
     <p><b>Delivery:</b> <span id="PD_deliveryDate">Select state to see delivery date</span></p>
     <p><b>Return policy:</b> Free return within 7 days</p>
-    <p><b>Security &amp; Privacy:</b> Secure payments, we do not share your personal details.</p>
     <div class="pd-label">Buy Bulk &amp; Save</div>
     <div class="bulk-box">
       <div class="bulk-row active" id="PD_bulk1" onclick="PD_pickBulk(this,1)"><span>1 piece</span><b><span data-ngn="{{ p.price }}">{{ p.price }}</span> each</b></div>
       <div class="bulk-row" id="PD_bulk10" onclick="PD_pickBulk(this,10)"><span>10 pieces <small>- Save 1.5%</small></span><b><span id="PD_bulk10Price" data-ngn="{{ p.price }}">{{ p.price }}</span> each</b><span class="PD_bulkNote" style="font-size:11px;color:#E00;display:none;"></span></div>
-      <div class="bulk-row" id="PD_bulk50" onclick="PD_pickBulk(this,50)"><span>50 pieces <small>- Save 2%</small></span><b><span id="PD_bulk50Price" data-ngn="{{ p.price }}">{{ p.price }}</span> each</b><span class="PD_bulkNote" style="font-size:11px;color:#E00;display:none;"></span></span></div>
+      <div class="bulk-row" id="PD_bulk50" onclick="PD_pickBulk(this,50)"><span>50 pieces <small>- Save 2%</small></span><b><span id="PD_bulk50Price" data-ngn="{{ p.price }}">{{ p.price }}</span> each</b><span class="PD_bulkNote" style="font-size:11px;color:#E00;display:none;"></span></div>
     </div>
     <div class="pd-label">Quantity</div>
-    <div class="pd-qty">
-      <button type="button" onclick="PD_changeQty(-1); return false;">-</button>
-      <b id="PD_qty">1</b>
-      <button type="button" onclick="PD_changeQty(1); return false;">+</button>
-    </div>
+    <div class="pd-qty"><button type="button" onclick="PD_changeQty(-1);return false;">-</button><b id="PD_qty">1</b><button type="button" onclick="PD_changeQty(1);return false;">+</button></div>
     <p style="font-size:12px">Stock: <span id="PD_stockText">{{ p.stock }}</span> pieces available</p>
     <p style="font-size:14px"><b>Total: <span id="PD_totalPrice">{{ p.price }}</span></b></p>
     <p style="font-size:14px"><b>Grand Total (incl. shipping): <span id="PD_grandTotal">{{ p.price }}</span></b></p>
-    <p id="PD_totalSave" class="save-line" style="display:none"></p>
     <button type="button" class="buy-btn" id="PD_buyBtn" onclick="PD_buyNow('{{ p.slug }}')">Buy Now</button>
     <button type="button" class="cart-btn" id="PD_cartBtn" onclick="PD_addToCart('{{ p.slug }}')">Add to Cart</button>
-    <a class="wa-btn" id="PD_waLink" href="https://wa.me/2348000000000?text=Hello, I want {{ p.name }}" target="_blank">Ask on WhatsApp</a>
+    <a class="wa-btn" href="https://wa.me/2348000000000?text=Hello, I want {{ p.name }}" target="_blank">Ask on WhatsApp</a>
   </div>
 </div>
-
 <div style="max-width:1200px;margin:24px auto 0;background:#fff;border:1px solid #eee;border-radius:12px;padding:20px">
-  <h2 style="margin:0 0 4px">Customer Reviews</h2>
-  {% if p.review_count > 0 %}
-  <p style="color:#666;font-size:13px;margin:0 0 16px;display:flex;align-items:center;gap:6px;"><span class="pd-star-row">
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 1 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 2 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 3 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 4 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 5 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-    </span> <b>{{ p.avg_rating }} / 5</b> &bull; Based on {{ p.review_count }} review{% if p.review_count != 1 %}s{% endif %}</p>
-  {% endif %}
-  {% if messages %}
-    {% for m in messages %}<p style="background:#E8F5E9;color:#2E7D32;padding:10px;border-radius:8px;font-size:13px">{{ m }}</p>{% endfor %}
-  {% endif %}
-  {% for r in reviews %}
-    <div style="border-top:1px solid #f0f0f0;padding:14px 0">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <b style="font-size:14px">{{ r.name|default:"Customer" }}</b>
-        <span style="font-size:12px;color:#999">{{ r.created_at|date:"M d, Y" }}</span>
-      </div>
-      <div style="color:#F68B1E;font-size:13px;margin:4px 0;display:flex;align-items:center;gap:2px;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="{% if r.rating >= 1 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="{% if r.rating >= 2 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="{% if r.rating >= 3 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="{% if r.rating >= 4 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="{% if r.rating >= 5 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <span style="color:#111;font-weight:700;margin-left:4px">{{ r.rating }}/5</span>
-      </div>
-      {% if r.title %}<div style="font-weight:700;font-size:13px">{{ r.title }}</div>{% endif %}
-      {% if r.comment %}<p style="margin:6px 0 0;color:#555;font-size:14px;line-height:1.6">{{ r.comment }}</p>{% endif %}
-    </div>
-  {% empty %}
-  <p style="color:#999">No reviews yet - Be the first to review this product.</p>
-  {% endfor %}
+  <h2>Customer Reviews</h2>
+  {% for r in reviews %}<div style="border-top:1px solid #f0f0f0;padding:14px 0"><b>{{ r.name|default:"Customer" }}</b> <span style="color:#999">{{ r.created_at|date:"M d, Y" }}</span><div>{{ r.rating }}/5</div>{% if r.title %}<div><b>{{ r.title }}</b></div>{% endif %}{% if r.comment %}<p>{{ r.comment }}</p>{% endif %}</div>{% empty %}<p style="color:#999">No reviews yet - Be the first to review this product.</p>{% endfor %}
 </div>
-
 <div style="max-width:1200px;margin:16px auto 0;background:#fff;border:1px solid #eee;border-radius:12px;padding:20px">
-  <h2 style="margin:0 0 6px">Write a Review</h2>
+  <h2>Write a Review</h2>
   {% if can_review %}
-    <p style="color:#666;font-size:13px;margin:0 0 16px">Thanks for buying {{ p.name }} - share your experience. It will appear on this page after you submit.</p>
-    <form method="POST" action="{% url 'submit_review' p.slug %}">
-      {% csrf_token %}
-      <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px">Your Name *</label>
-      <input type="text" name="name" required value="{{ request.user.username }}" placeholder="e.g. Abba" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;margin-bottom:14px">
-      <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px">Your Rating *</label>
-      <div id="PD_starPick" class="pd-star-pick">
-        <span data-v="1" onclick="PD_pickStar(1)"><svg viewBox="0 0 24 24" fill="#F68B1E"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
-        <span data-v="2" onclick="PD_pickStar(2)"><svg viewBox="0 0 24 24" fill="#F68B1E"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
-        <span data-v="3" onclick="PD_pickStar(3)"><svg viewBox="0 0 24 24" fill="#F68B1E"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
-        <span data-v="4" onclick="PD_pickStar(4)"><svg viewBox="0 0 24 24" fill="#F68B1E"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
-        <span data-v="5" onclick="PD_pickStar(5)"><svg viewBox="0 0 24 24" fill="#F68B1E"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
-        <span id="PD_starLabel" style="font-size:13px;color:#666;margin-left:8px">Tap a star</span>
-      </div>
-      <input type="hidden" name="rating" id="PD_ratingInput" value="5" required>
-      <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px">Title (optional)</label>
-      <input type="text" name="title" placeholder="e.g. I love this honey" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;margin-bottom:14px">
-      <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px">Your Review *</label>
-      <textarea name="comment" required rows="4" placeholder="Tell others what you liked..." style="width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;resize:vertical"></textarea>
-      <button type="submit" style="margin-top:14px;background:#00A651;color:#fff;border:none;padding:13px 24px;border-radius:999px;font-weight:800;font-size:14px;cursor:pointer;width:100%">Submit Review</button>
-    </form>
-  {% else %}
-    {% if not request.user.is_authenticated %}
-      <p style="color:#666;font-size:14px;line-height:1.6">Only customers with a completed order can review this product.<br><a href="/accounts/login/?next=/store/product/{{ p.slug }}/" style="color:#00A651;font-weight:800;display:inline-flex;align-items:center;gap:6px;">Log in to check if you can review <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00A651" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></p>
-    {% else %}
-      <p style="color:#666;font-size:14px;line-height:1.6">Only customers with a <b>completed / delivered</b> order for this product can review.<br>You have not bought this product yet, or your order has not been delivered yet.</p>
-      <a href="{% url 'my_orders' %}" style="display:inline-block;margin-top:10px;background:#111;color:#fff;padding:11px 20px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none">View My Orders</a>
-    {% endif %}
-  {% endif %}
+  <form method="POST" action="{% url 'submit_review' p.slug %}">{% csrf_token %}
+    <input type="text" name="name" required value="{{ request.user.username }}" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;margin-bottom:14px">
+    <div id="PD_starPick" class="pd-star-pick">{% for i in "12345" %}<span data-v="{{ i }}" onclick="PD_pickStar({{ i }})"><svg viewBox="0 0 24 24" fill="#F68B1E"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>{% endfor %}<span id="PD_starLabel">Tap a star</span></div>
+    <input type="hidden" name="rating" id="PD_ratingInput" value="5">
+    <input type="text" name="title" placeholder="Title (optional)" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;margin-bottom:14px">
+    <textarea name="comment" required rows="4" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:8px"></textarea>
+    <button type="submit" style="margin-top:14px;background:#00A651;color:#fff;border:none;padding:13px 24px;border-radius:999px;font-weight:800;width:100%">Submit Review</button>
+  </form>
+  {% else %}<p style="color:#666">Only customers with a completed order can review this product.</p>{% endif %}
 </div>
-
-<div class="related-wrap">
-  <h2>Related items</h2>
-  <div class="related-grid">
-    {% for r in related %}
-    <a href="/store/product/{{ r.slug }}/" class="related-card">
-      {% if r.image %}<img src="{{ r.image.url }}" alt="{{ r.name }}">{% endif %}
-      <h4>{{ r.name }}</h4>
-      <div class="r-price"><span data-ngn="{{ r.price }}">{{ r.price }}</span> {% if r.old_price %}<s data-ngn="{{ r.old_price }}">{{ r.old_price }}</s>{% endif %}</div>
-      {% if r.review_count > 0 %}
-      <div class="r-sold"><span class="pd-star-row" style="gap:1px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="{% if r.avg_rating >= 1 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="{% if r.avg_rating >= 2 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="{% if r.avg_rating >= 3 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="{% if r.avg_rating >= 4 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="{% if r.avg_rating >= 5 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> {{ r.avg_rating }} &bull; {{ r.review_count }} review{% if r.review_count != 1 %}s{% endif %}</div>
-      {% else %}
-      <div class="r-sold" style="color:#999;display:flex;align-items:center;gap:4px;"><span class="pd-star-row" style="gap:1px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> No reviews yet</div>
-      {% endif %}
-    </a>
-    {% empty %}<p>No related items yet.</p>{% endfor %}
-  </div>
-</div>
-
+<div class="related-wrap"><h2>Related items</h2><div class="related-grid">
+{% for r in related %}<a href="/store/product/{{ r.slug }}/" class="related-card">{% if r.image %}<img src="{{ r.image.url }}" alt="{{ r.name }}">{% endif %}<h4>{{ r.name }}</h4><div class="r-price"><span data-ngn="{{ r.price }}">{{ r.price }}</span></div></a>{% empty %}<p>No related items yet.</p>{% endfor %}
+</div></div>
 <div id="PD_toast"></div>
-
 <script>
-function PD_fmtMoney(ngn){ if(typeof NC_format === 'function') return NC_format(ngn); return '₦' + Number(ngn||0).toLocaleString(); }
-function PD_applyCurrency(){ if(typeof NC_applyCurrency === 'function') NC_applyCurrency(); }
-function PD_pickStar(n){
-  var inp = document.getElementById('PD_ratingInput');
-  if(!inp) return;
-  inp.value = n;
-  var labels = ['','Poor','Fair','Good','Very Good','Excellent'];
-  var lab = document.getElementById('PD_starLabel');
-  if(lab) lab.innerText = labels[n] + ' (' + n + '/5)';
-  document.querySelectorAll('#PD_starPick span[data-v]').forEach(function(s){
-    var v = Number(s.getAttribute('data-v'));
-    var svg = s.querySelector('svg');
-    if(svg) svg.setAttribute('fill', v <= n ? '#F68B1E' : '#e5e7eb');
-  });
-}
-if(document.getElementById('PD_starPick')){ PD_pickStar(5); }
-function PD_getCookie(name){ var v=document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)'); return v?v.pop():''; }
-var PD_basePrice = Number("{{ p.price }}");
-var PD_QTY = 1;
-var PD_UNIT = PD_basePrice;
-var PD_selFlavor = "{{ p.flavor|default:'' }}";
-var PD_selForm = "{{ p.form|default:'' }}";
-var PD_selStrength = "{{ p.strength|default:'' }}";
-var PD_selPack = "{{ p.pack_size|default:'' }}";
-var PD_bulk10 = Math.round(PD_basePrice * 0.985);
-var PD_bulk50 = Math.round(PD_basePrice * 0.98);
-{% if p.variants.all %}var PD_MAX_STOCK = Number("{{ p.variants.all.0.stock }}");
-{% else %}var PD_MAX_STOCK = Number("{{ p.stock }}");
-{% endif %}
-function PD_getBulkUnit(qty){ if(qty >= 50) return PD_bulk50; if(qty >= 10) return PD_bulk10; return PD_basePrice; }
-function PD_toast(html){
-  var t = document.getElementById('PD_toast');
-  t.innerHTML = html;
-  t.style.display = 'flex';
-  setTimeout(function(){ t.style.display = 'none'; }, 2500);
-}
-function PD_updateCartBadge(){
-  fetch('/store/api/get-cart/').then(function(r){ return r.json(); }).then(function(d){
-    var cart = d.cart || [];
-    var total = 0; cart.forEach(function(i){ total += Number(i.qty||0); });
-    var badge = document.getElementById('cartCount');
-    if(badge){ badge.innerText = total; badge.style.display = total > 0 ? 'inline-block' : 'none'; }
-    document.querySelectorAll('#cart-count, .cart-count').forEach(function(b){ b.innerText = total; });
-  }).catch(function(){});
-}
-function PD_refreshStockUI(){
-  var mainImg = document.getElementById('PD_mainImg');
-  var badge = document.getElementById('PD_oosBadge');
-  var buyBtn = document.getElementById('PD_buyBtn');
-  var cartBtn = document.getElementById('PD_cartBtn');
-  var stockMsg = document.getElementById('PD_stockMsg');
-  var stockTop = document.getElementById('PD_stockTop');
-  var stockText = document.getElementById('PD_stockText');
-  if(stockTop) stockTop.innerText = PD_MAX_STOCK + ' in stock';
-  if(stockText) stockText.innerText = PD_MAX_STOCK;
-  var isOOS = PD_MAX_STOCK <= 0;
-  if(mainImg) mainImg.classList.toggle('pd-oos-img', isOOS);
-  document.querySelectorAll('.pd-thumbs img').forEach(function(im){ im.classList.toggle('pd-oos-img', isOOS); });
-  if(badge) badge.style.display = isOOS ? 'block' : 'none';
-  if(stockMsg){
-    if(isOOS){ stockMsg.style.display='block'; stockMsg.style.color='#E00'; stockMsg.innerText='This product is OUT OF STOCK'; }
-    else { stockMsg.style.display='block'; stockMsg.style.color='#0a7a2f'; stockMsg.innerText='Only ' + PD_MAX_STOCK + ' available'; }
-  }
-  var b10 = document.getElementById('PD_bulk10');
-  var b50 = document.getElementById('PD_bulk50');
-  var b1 = document.getElementById('PD_bulk1');
-  if(b1) b1.classList.toggle('pd-disabled', isOOS);
-  if(b10){
-    var dis10 = PD_MAX_STOCK < 10;
-    b10.classList.toggle('pd-disabled', dis10);
-    var n10 = b10.querySelector('.PD_bulkNote');
-    if(n10){ n10.style.display = dis10 ? 'inline' : 'none'; n10.innerText = dis10 ? ' (Only ' + PD_MAX_STOCK + ' left)' : ''; }
-  }
-  if(b50){
-    var dis50 = PD_MAX_STOCK < 50;
-    b50.classList.toggle('pd-disabled', dis50);
-    var n50 = b50.querySelector('.PD_bulkNote');
-    if(n50){ n50.style.display = dis50 ? 'inline' : 'none'; n50.innerText = dis50 ? ' (Only ' + PD_MAX_STOCK + ' left)' : ''; }
-  }
-  [buyBtn, cartBtn].forEach(function(btn){
-    if(!btn) return;
-    if(isOOS){ btn.classList.add('pd-oos-btn'); btn.innerText = 'Out of Stock'; btn.disabled = true; }
-    else { btn.classList.remove('pd-oos-btn'); btn.disabled = false; if(btn.id==='PD_buyBtn') btn.innerText='Buy Now'; if(btn.id==='PD_cartBtn') btn.innerText='Add to Cart'; }
-  });
-  if(PD_QTY > PD_MAX_STOCK && PD_MAX_STOCK > 0){ PD_QTY = PD_MAX_STOCK; }
-}
-function PD_checkQtyOk(){
-  if(PD_MAX_STOCK <= 0){ PD_toast('Sorry, this product is OUT OF STOCK'); return false; }
-  if(PD_QTY > PD_MAX_STOCK){ PD_toast('Sorry, only ' + PD_MAX_STOCK + ' available.'); PD_QTY = PD_MAX_STOCK; PD_updateTotal(); return false; }
-  return true;
-}
-var PD_SHIPPING = {
-"Kano":{base:2000,lgas:["Ajingi:2","Albasu:2","Bagwai:2","Bebeji:2","Bichi:2","Bunkure:2","Dala:0","Dambatta:2","Dawakin Kudu:1","Dawakin Tofa:1","Doguwa:2","Fagge:0","Gabasawa:2","Garko:2","Garun Mallam:1","Gaya:2","Gezawa:1","Gwale:0","Gwarzo:2","Kabo:2","Kano Municipal:0","Karaye:2","Kibiya:2","Kiru:2","Kumbotso:1","Kunchi:2","Kura:1","Madobi:1","Makoda:2","Minjibir:1","Nasarawa:0","Rano:2","Rimin Gado:1","Rogo:2","Shanono:2","Sumaila:2","Takai:2","Tarauni:0","Tofa:1","Tsanyawa:2","Tudun Wada:2","Ungogo:1","Warawa:2","Wudil:2"]},
-"Jigawa":{base:3000,lgas:["Auyo:2","Babura:1","Biriniwa:2","Birnin Kudu:0","Buji:1","Dutse:0","Gagarawa:2","Garki:1","Gumel:0","Guri:2","Gwaram:1","Gwiwa:2","Hadejia:0","Jahun:1","Kafin Hausa:1","Kaugama:2","Kazaure:0","Kiri Kasama:2","Kiyawa:1","Maigatari:2","Malam Madori:2","Miga:1","Ringim:1","Roni:2","Sule Tankarkar:2","Taura:1","Yankwashi:2"]},
-"Katsina":{base:3000,lgas:["Bakori:1","Batagarawa:1","Batsari:2","Baure:2","Bindawa:1","Charanchi:1","Dandume:2","Danja:2","Dan Musa:2","Daura:0","Dutsi:2","Dutsin-Ma:0","Faskari:2","Funtua:0","Ingawa:1","Jibia:1","Kafur:1","Kaita:1","Kankara:2","Kankia:1","Katsina:0","Kurfi:1","Kusada:1","Mai'Adua:2","Malumfashi:0","Mani:1","Mashi:1","Matazu:1","Musawa:1","Rimi:1","Sabuwa:2","Safana:1","Sandamu:2","Zango:2"]},
-"Kaduna":{base:3000,lgas:["Birnin Gwari:2","Chikun:1","Giwa:1","Igabi:1","Ikara:2","Jaba:2","Jema'a:0","Kachia:1","Kaduna North:0","Kaduna South:0","Kagarko:2","Kajuru:1","Kaura:2","Kauru:2","Kubau:2","Kudan:1","Lere:2","Makarfi:1","Sabon Gari:0","Sanga:2","Soba:1","Zangon Kataf:1","Zaria:0"]},
-"Bauchi":{base:3000,lgas:["Alkaleri:1","Bauchi:0","Bogoro:2","Damban:2","Darazo:1","Dass:2","Gamawa:2","Ganjuwa:1","Giade:2","Itas/Gadau:2","Jama'are:1","Katagum:0","Kirfi:1","Misau:0","Ningi:1","Shira:1","Tafawa Balewa:0","Toro:1","Warji:2","Zaki:2"]},
-"Sokoto":{base:4000,lgas:["Binji:1","Bodinga:1","Dange Shuni:1","Gada:2","Goronyo:1","Gudu:2","Gwadabawa:1","Illela:2","Isa:2","Kebbe:2","Kware:1","Rabah:2","Sabon Birni:2","Shagari:1","Silame:1","Sokoto North:0","Sokoto South:0","Tambuwal:0","Tangaza:2","Tureta:1","Wamako:0","Wurno:1","Yabo:1"]},
-"Zamfara":{base:4000,lgas:["Anka:1","Bakura:1","Birnin Magaji:1","Bukkuyum:2","Bungudu:0","Chafe:1","Gummi:1","Gusau:0","Kaura Namoda:0","Maradun:1","Maru:1","Shinkafi:2","Talata Mafara:0","Zurmi:2"]},
-"Kebbi":{base:4000,lgas:["Aleiro:1","Arewa Dandi:2","Argungu:0","Augie:1","Bagudo:2","Birnin Kebbi:0","Bunza:1","Dandi:2","Fakai:2","Gwandu:1","Jega:0","Kalgo:1","Koko/Besse:2","Maiyama:1","Ngaski:2","Sakaba:2","Shanga:2","Suru:1","Wasagu/Danko:2","Yauri:0","Zuru:1"]},
-"Borno":{base:4000,lgas:["Abadam:2","Askira/Uba:2","Bama:1","Bayo:2","Biu:0","Chibok:2","Damboa:1","Dikwa:1","Gubio:2","Guzamala:2","Gwoza:1","Hawul:2","Jere:0","Kaga:1","Kala/Balge:2","Konduga:1","Kukawa:2","Kwaya Kusar:2","Mafa:1","Magumeri:1","Maiduguri:0","Marte:2","Mobbar:2","Monguno:1","Ngala:2","Nganzai:2","Shani:2"]},
-"Yobe":{base:4000,lgas:["Bade:1","Bursari:2","Damaturu:0","Fika:1","Fune:1","Geidam:1","Gujba:1","Gulani:2","Jakusko:1","Karasuwa:2","Machina:2","Nangere:1","Nguru:0","Potiskum:0","Tarmuwa:2","Yunusari:2","Yusufari:2"]},
-"Gombe":{base:4000,lgas:["Akko:1","Balanga:1","Billiri:1","Dukku:1","Funakaye:1","Gombe:0","Kaltungo:1","Kwami:1","Nafada:2","Shongom:1","Yamaltu/Deba:0"]},
-"Adamawa":{base:4000,lgas:["Demsa:1","Fufore:1","Ganye:1","Girei:1","Gombi:1","Guyuk:2","Hong:1","Jada:2","Lamurde:2","Madagali:2","Maiha:2","Mayo Belwa:1","Michika:1","Mubi North:0","Mubi South:0","Numan:0","Shelleng:2","Song:1","Toungo:2","Yola North:0","Yola South:0"]},
-"Taraba":{base:4000,lgas:["Ardo Kola:1","Bali:1","Donga:2","Gashaka:2","Gassol:1","Ibi:2","Jalingo:0","Karim Lamido:1","Kurmi:2","Lau:1","Sardauna:1","Takum:1","Ussa:2","Wukari:0","Yorro:1","Zing:1"]},
-"Plateau":{base:4000,lgas:["Barkin Ladi:1","Bassa:1","Bokkos:1","Jos East:1","Jos North:0","Jos South:0","Kanam:2","Kanke:1","Langtang North:1","Langtang South:2","Mangu:0","Mikang:2","Pankshin:0","Qua'an Pan:2","Riyom:1","Shendam:0","Wase:1"]},
-"Nasarawa":{base:4000,lgas:["Akwanga:0","Awe:2","Doma:1","Karu:0","Keana:1","Keffi:0","Kokona:1","Lafia:0","Nasarawa:0","Nasarawa Eggon:1","Obi:1","Toto:2","Wamba:2"]},
-"Niger":{base:4000,lgas:["Agaie:1","Agwara:2","Bida:0","Borgu:2","Bosso:1","Chanchaga:0","Edati:2","Gbako:1","Gurara:1","Katcha:1","Kontagora:0","Lapai:0","Lavun:1","Magama:2","Mariga:2","Mashegu:2","Mokwa:1","Munya:2","Paikoro:1","Rafi:1","Rijau:2","Shiroro:1","Suleja:0","Tafa:1","Wushishi:1"]},
-"FCT - Abuja":{base:5000,lgas:["Abaji:2","Bwari:1","Gwagwalada:0","Kuje:1","Kwali:2","Municipal Area Council:0"]},
-"Kwara":{base:5000,lgas:["Asa:1","Baruten:2","Edu:2","Ekiti:2","Ifelodun:1","Ilorin East:0","Ilorin South:0","Ilorin West:0","Irepodun:1","Isin:2","Kaiama:2","Moro:1","Offa:0","Oke Ero:2","Oyun:1","Pategi:1"]},
-"Kogi":{base:5000,lgas:["Adavi:1","Ajaokuta:0","Ankpa:0","Bassa:2","Dekina:1","Ibaji:2","Idah:0","Igalamela-Odolu:2","Ijumu:1","Kabba/Bunu:0","Kogi:1","Lokoja:0","Mopa-Muro:1","Ofu:1","Ogori/Magongo:1","Okehi:1","Okene:0","Olamaboro:1","Omala:2","Yagba East:1","Yagba West:2"]},
-"Benue":{base:5000,lgas:["Ado:2","Agatu:2","Apa:2","Buruku:1","Gboko:0","Guma:1","Gwer East:1","Gwer West:1","Katsina-Ala:0","Konshisha:1","Kwande:1","Logo:2","Makurdi:0","Obi:2","Ogbadibo:2","Ohimini:2","Oju:1","Okpokwu:1","Otukpo:0","Tarka:1","Ukum:1","Ushongo:1","Vandeikya:1"]},
-"Lagos":{base:5000,lgas:["Agege:0","Ajeromi-Ifelodun:0","Alimosho:0","Amuwo-Odofin:0","Apapa:0","Badagry:1","Epe:2","Eti Osa:0","Ibeju-Lekki:1","Ifako-Ijaiye:0","Ikeja:0","Ikorodu:1","Kosofe:0","Lagos Island:0","Lagos Mainland:0","Mushin:0","Ojo:1","Oshodi-Isolo:0","Shomolu:0","Surulere:0"]},
-"Oyo":{base:5000,lgas:["Afijio:1","Akinyele:1","Atiba:0","Atisbo:2","Egbeda:1","Ibadan North:0","Ibadan North-East:0","Ibadan North-West:0","Ibadan South-East:0","Ibadan South-West:0","Ibarapa Central:1","Ibarapa East:1","Ibarapa North:2","Ido:1","Irepo:2","Iseyin:0","Itesiwaju:2","Iwajowa:2","Kajola:1","Lagelu:1","Ogbomosho North:0","Ogbomosho South:0","Ogo Oluwa:2","Olorunsogo:2","Ona Ara:1","Oorelope:2","Ori Ire:2","Oyo:0","Oyo East:1","Saki East:2","Saki West:1","Surulere:1"]},
-"Ogun":{base:5000,lgas:["Abeokuta North:0","Abeokuta South:0","Ado-Odo/Ota:0","Egbado North:1","Egbado South:1","Ewekoro:1","Ifo:0","Ijebu East:1","Ijebu North:0","Ijebu North East:1","Ijebu Ode:0","Ikenne:1","Imeko Afon:2","Ipokia:2","Obafemi Owode:1","Odeda:1","Odogbolu:1","Ogun Waterside:2","Remo North:1","Sagamu:0"]},
-"Osun":{base:5000,lgas:["Atakunmosa East:2","Atakunmosa West:1","Ayedaade:1","Ayedire:1","Boluwaduro:2","Boripe:1","Ede North:0","Ede South:1","Egbedore:1","Ejigbo:1","Ife Central:0","Ife East:1","Ife North:1","Ife South:2","Ifedayo:2","Ifelodun:1","Ila:1","Ilesa East:0","Ilesa West:0","Irepodun:1","Irewole:1","Isokan:1","Iwo:0","Obokun:1","Odo Otin:1","Ola Oluwa:2","Olorunda:0","Oriade:1","Orolu:1","Osogbo:0"]},
-"Ondo":{base:5000,lgas:["Akoko North-East:1","Akoko North-West:1","Akoko South-East:2","Akoko South-West:0","Akure North:1","Akure South:0","Ese Odo:2","Idanre:1","Ifedore:1","Ilaje:2","Ile Oluji/Okeigbo:1","Irele:2","Odigbo:1","Okitipupa:0","Ondo East:1","Ondo West:0","Ose:2","Owo:0"]},
-"Ekiti":{base:5000,lgas:["Ado Ekiti:0","Efon:1","Ekiti East:1","Ekiti South-West:1","Ekiti West:1","Emure:1","Gbonyin:1","Ido Osi:0","Ijero:0","Ikere:0","Ikole:0","Ilejemeje:2","Irepodun/Ifelodun:1","Ise/Orun:1","Moba:1","Oye:1"]},
-"Enugu":{base:5000,lgas:["Aninri:1","Awgu:1","Enugu East:0","Enugu North:0","Enugu South:0","Ezeagu:1","Igbo Etiti:1","Igbo Eze North:1","Igbo Eze South:2","Isi Uzo:2","Nkanu East:1","Nkanu West:1","Nsukka:0","Oji River:1","Udenu:1","Udi:0","Uzo-Uwani:2"]},
-"Anambra":{base:5000,lgas:["Aguata:0","Anambra East:1","Anambra West:2","Anaocha:1","Awka North:1","Awka South:0","Ayamelum:2","Dunukofia:1","Ekwusigo:1","Idemili North:0","Idemili South:1","Ihiala:1","Njikoka:1","Nnewi North:0","Nnewi South:1","Ogbaru:1","Onitsha North:0","Onitsha South:0","Orumba North:1","Orumba South:1","Oyi:1"]},
-"Imo":{base:5000,lgas:["Aboh Mbaise:1","Ahiazu Mbaise:1","Ehime Mbano:1","Ezinihitte:1","Ideato North:1","Ideato South:2","Ihitte/Uboma:2","Ikeduru:1","Isiala Mbano:1","Isu:2","Mbaitoli:1","Ngor Okpala:1","Njaba:1","Nkwerre:1","Nwangele:1","Obowo:1","Oguta:1","Ohaji/Egbema:2","Okigwe:0","Onuimo:2","Orlu:0","Orsu:2","Oru East:1","Oru West:1","Owerri Municipal:0","Owerri North:0","Owerri West:0"]},
-"Abia":{base:5000,lgas:["Aba North:0","Aba South:0","Arochukwu:2","Bende:1","Ikwuano:1","Isiala Ngwa North:1","Isiala Ngwa South:1","Isuikwuato:2","Obi Ngwa:1","Ohafia:1","Osisioma:0","Ugwunagbo:1","Ukwa East:2","Ukwa West:1","Umuahia North:0","Umuahia South:0","Umu Nneochi:2"]},
-"Ebonyi":{base:5000,lgas:["Abakaliki:0","Afikpo North:0","Afikpo South:1","Ebonyi:1","Ezza North:1","Ezza South:1","Ikwo:1","Ishielu:1","Ivo:2","Izzi:1","Ohaozara:1","Ohaukwu:1","Onicha:1"]},
-"Delta":{base:5000,lgas:["Aniocha North:1","Aniocha South:1","Bomadi:2","Burutu:2","Ethiope East:1","Ethiope West:1","Ika North East:1","Ika South:1","Isoko North:1","Isoko South:1","Ndokwa East:2","Ndokwa West:1","Okpe:1","Oshimili North:0","Oshimili South:0","Patani:2","Sapele:0","Udu:1","Ughelli North:0","Ughelli South:1","Ukwuani:1","Uvwie:0","Warri North:1","Warri South:0","Warri South West:2"]},
-"Edo":{base:5000,lgas:["Akoko-Edo:2","Egor:0","Esan Central:1","Esan North-East:1","Esan South-East:2","Esan West:1","Etsako Central:1","Etsako East:1","Etsako West:0","Igueben:1","Ikpoba Okha:0","Oredo:0","Orhionmwon:1","Ovia North-East:1","Ovia South-West:2","Owan East:2","Owan West:2","Uhunmwonde:1"]},
-"Rivers":{base:5000,lgas:["Abua/Odual:2","Ahoada East:1","Ahoada West:2","Akuku-Toru:2","Andoni:2","Asari-Toru:1","Bonny:2","Degema:2","Eleme:1","Emohua:1","Etche:1","Gokana:1","Ikwerre:1","Khana:1","Obio/Akpor:0","Ogba/Egbema/Ndoni:1","Ogu/Bolo:2","Okrika:1","Omuma:2","Opobo/Nkoro:2","Oyigbo:1","Port Harcourt:0","Tai:1"]},
-"Cross River":{base:5000,lgas:["Abi:2","Akamkpa:1","Akpabuyo:1","Bakassi:2","Bekwarra:2","Biase:2","Boki:2","Calabar Municipal:0","Calabar South:0","Etung:2","Ikom:1","Obanliku:2","Obubra:1","Obudu:1","Odukpani:1","Ogoja:0","Yakuur:1","Yala:1"]},
-"Akwa Ibom":{base:5000,lgas:["Abak:1","Eastern Obolo:2","Eket:0","Esit Eket:1","Essien Udim:1","Etim Ekpo:2","Etinan:1","Ibeno:2","Ibesikpo Asutan:1","Ibiono-Ibom:1","Ika:2","Ikono:1","Ikot Abasi:0","Ikot Ekpene:0","Ini:2","Itu:1","Mbo:2","Mkpat-Enin:1","Nsit Atai:1","Nsit Ibom:1","Nsit Ubium:1","Obot Akara:2","Okobo:1","Onna:1","Oron:0","Oruk Anam:1","Udung-Uko:2","Ukanafun:1","Uruan:1","Urue-Offong/Oruko:2","Uyo:0"]},
-"Bayelsa":{base:5000,lgas:["Brass:2","Ekeremor:2","Kolokuma/Opokuma:1","Nembe:1","Ogbia:1","Sagbama:1","Southern Ijaw:2","Yenagoa:0"]}
-};
-var PD_DAYS = {"Kano":[1,2],"Jigawa":[2,3],"Katsina":[2,3],"Kaduna":[2,3],"Bauchi":[2,4],"Sokoto":[3,5],"Zamfara":[3,5],"Kebbi":[3,5],"Borno":[3,6],"Yobe":[3,6],"Gombe":[3,5],"Adamawa":[3,6],"Taraba":[3,6],"Plateau":[3,5],"Nasarawa":[3,5],"Niger":[3,5],"FCT - Abuja":[3,5],"Kwara":[3,5],"Kogi":[3,5],"Benue":[3,6],"Lagos":[3,5],"Oyo":[3,5],"Ogun":[3,5],"Osun":[3,5],"Ondo":[3,6],"Ekiti":[3,5],"Enugu":[4,6],"Anambra":[4,6],"Imo":[4,6],"Abia":[4,6],"Ebonyi":[4,6],"Delta":[3,5],"Edo":[3,5],"Rivers":[3,6],"Cross River":[4,7],"Akwa Ibom":[4,7],"Bayelsa":[4,7]};
-var PD_CURRENT_SHIP = 2000;
-var PD_CURRENT_TIER = 0;
-var PD_CURRENT_LGA = "";
-function PD_fmtDate(d){ var m=["Jan.","Feb.","Mar.","Apr.","May","Jun.","Jul.","Aug.","Sep.","Oct.","Nov.","Dec."]; return m[d.getMonth()]+" "+d.getDate(); }
-function PD_showErr(inputId, errId, show){
-  var inp=document.getElementById(inputId); var err=document.getElementById(errId);
-  if(inp) inp.classList.toggle('pd-notfound', !!show);
-  if(err) err.style.display = show ? 'block' : 'none';
-  return !show;
-}
-function PD_getSavedShip(){
-  try{
-    var s=localStorage.getItem('PD_ship_state'); if(s && PD_SHIPPING[s]) return {state:s, lga:localStorage.getItem('PD_ship_lga')||"", tier:Number(localStorage.getItem('PD_ship_tier')||0)};
-    var oldS=localStorage.getItem('pd_state'); if(oldS && PD_SHIPPING[oldS]) return {state:oldS, lga:localStorage.getItem('pd_lga')||"", tier:0};
-  }catch(e){}
-  return {state:"Kano", lga:"Kano Municipal", tier:0};
-}
-function PD_initStates(){
-  var list=document.getElementById('PD_stateList'); if(!list) return;
-  list.innerHTML="";
-  Object.keys(PD_SHIPPING).forEach(function(st){ var o=document.createElement('option'); o.value=st; list.appendChild(o); });
-  var saved=PD_getSavedShip();
-  document.getElementById('PD_state').value=saved.state;
-  PD_onStateChange(true);
-}
-function PD_onStateInput(){
-  var state=document.getElementById('PD_state').value.trim();
-  if(!state){ PD_showErr('PD_state','PD_stateError',false); return; }
-  var ok = !!PD_SHIPPING[state];
-  PD_showErr('PD_state','PD_stateError', !ok);
-  if(ok) PD_onStateChange(false);
-}
-function PD_onLGAInput(){
-  var state=document.getElementById('PD_state').value.trim();
-  var lga=document.getElementById('PD_lga').value.trim();
-  if(!lga){ PD_showErr('PD_lga','PD_lgaError',false); return; }
-  var names = PD_SHIPPING[state] ? PD_SHIPPING[state].lgas.map(function(x){ return x.split(':')[0]; }) : [];
-  var ok = names.indexOf(lga) !== -1;
-  PD_showErr('PD_lga','PD_lgaError', !ok);
-  if(ok) PD_updateTotal();
-}
-function PD_onStateChange(fromInit){
-  var state=document.getElementById('PD_state').value.trim();
-  var lgaInput=document.getElementById('PD_lga');
-  var list=document.getElementById('PD_lgaList');
-  var shipLabel=document.getElementById('PD_shipLabel');
-  var shipDetail=document.getElementById('PD_shipDetail');
-  var delEl=document.getElementById('PD_deliveryDate');
-  if(!state || !PD_SHIPPING[state]){
-    if(state) PD_showErr('PD_state','PD_stateError',true);
-    PD_CURRENT_SHIP=2000; if(shipLabel) shipLabel.innerText=PD_fmtMoney(2000); PD_updateTotal(); return;
-  }
-  PD_showErr('PD_state','PD_stateError',false);
-  var info=PD_SHIPPING[state];
-  var saved=PD_getSavedShip();
-  var wantLGA = (fromInit && saved.state===state) ? saved.lga : "";
-  var wantTier = 0;
-  list.innerHTML="";
-  info.lgas.forEach(function(item){
-    var p=item.split(':'); var name=p[0]; var tier=Number(p[1]||0);
-    var o=document.createElement('option'); o.value=name; o.setAttribute('data-tier',tier); o.setAttribute('label', name+(tier===0?" - Near":tier===1?" - Middle":" - Far")); list.appendChild(o);
-    if(name===wantLGA) wantTier=tier;
-  });
-  if(!wantLGA && info.lgas.length){ var f=info.lgas[0].split(':'); wantLGA=f[0]; wantTier=Number(f[1]||0); }
-  lgaInput.value=wantLGA;
-  PD_showErr('PD_lga','PD_lgaError',false);
-  PD_CURRENT_LGA=wantLGA; PD_CURRENT_TIER=wantTier;
-  PD_CURRENT_SHIP = info.base + (wantTier*1000);
-  if(shipLabel) shipLabel.innerText=PD_fmtMoney(PD_CURRENT_SHIP);
-  if(shipDetail) shipDetail.innerText="("+state+" - "+wantLGA+(wantTier===0?" - Near":wantTier===1?" - Middle":" - Far")+")";
-  if(delEl){ var days=PD_DAYS[state]||[4,7]; var d1=new Date(); d1.setDate(d1.getDate()+days[0]); var d2=new Date(); d2.setDate(d2.getDate()+days[1]); delEl.innerText=PD_fmtDate(d1)+" - "+PD_fmtDate(d2); }
-  try{ localStorage.setItem('PD_ship_state',state); localStorage.setItem('PD_ship_lga',wantLGA); localStorage.setItem('PD_ship_tier',String(wantTier)); }catch(e){}
-  PD_updateTotal();
-}
-function PD_updateTotal(){
-  var qtyEl=document.getElementById('PD_qty');
-  var q=qtyEl ? Number(qtyEl.innerText||1) : (typeof PD_QTY!=='undefined'?PD_QTY:1);
-  var unit=(typeof PD_getBulkUnit==='function')?PD_getBulkUnit(q):(typeof PD_UNIT!=='undefined'?PD_UNIT:PD_basePrice);
-  var total=unit*q;
-  var lgaEl=document.getElementById('PD_lga');
-  var stateEl=document.getElementById('PD_state');
-  if(lgaEl && lgaEl.value && stateEl && PD_SHIPPING[stateEl.value.trim()]){
-    var st=stateEl.value.trim();
-    var found=null; PD_SHIPPING[st].lgas.forEach(function(it){ var p=it.split(':'); if(p[0]===lgaEl.value.trim()) found=Number(p[1]||0); });
-    if(found!==null){
-      PD_CURRENT_LGA=lgaEl.value.trim(); PD_CURRENT_TIER=found; PD_CURRENT_SHIP=PD_SHIPPING[st].base + (found*1000);
-      var shipLabel=document.getElementById('PD_shipLabel'); if(shipLabel) shipLabel.innerText=PD_fmtMoney(PD_CURRENT_SHIP);
-      var shipDetail=document.getElementById('PD_shipDetail'); if(shipDetail) shipDetail.innerText="("+st+" - "+PD_CURRENT_LGA+(PD_CURRENT_TIER===0?" - Near":PD_CURRENT_TIER===1?" - Middle":" - Far")+")";
-      try{ localStorage.setItem('PD_ship_state',st); localStorage.setItem('PD_ship_lga',PD_CURRENT_LGA); localStorage.setItem('PD_ship_tier',String(PD_CURRENT_TIER)); }catch(e){}
-      PD_showErr('PD_lga','PD_lgaError',false);
-    } else {
-      PD_showErr('PD_lga','PD_lgaError',true);
-    }
-  }
-  var shipForTotal = (total>=50000)?0:PD_CURRENT_SHIP;
-  var totalEl=document.getElementById('PD_totalPrice');
-  var grandEl=document.getElementById('PD_grandTotal');
-  if(totalEl) totalEl.innerText=PD_fmtMoney(total);
-  if(grandEl) grandEl.innerText=PD_fmtMoney(total+shipForTotal);
-  var b10El=document.getElementById('PD_bulk10Price'); if(b10El){ b10El.setAttribute('data-ngn', PD_bulk10); b10El.innerText=PD_fmtMoney(PD_bulk10); }
-  var b50El=document.getElementById('PD_bulk50Price'); if(b50El){ b50El.setAttribute('data-ngn', PD_bulk50); b50El.innerText=PD_fmtMoney(PD_bulk50); }
-  PD_applyCurrency();
-}
-document.addEventListener('DOMContentLoaded', PD_initStates);
-PD_initStates();
-PD_applyCurrency();
-PD_updateTotal();
-function PD_changeImg(el){
-  var main = document.getElementById('PD_mainImg');
-  var video = document.getElementById('PD_mainVideo');
-  if(video) video.style.display='none';
-  if(main && el.src){ main.src = el.src; main.style.display='block'; }
-  document.querySelectorAll('.pd-thumbs img').forEach(function(im){ im.classList.remove('active'); });
-  if(el.classList) el.classList.add('active');
-}
-function PD_showVideo(el){
-  var main = document.getElementById('PD_mainImg');
-  var video = document.getElementById('PD_mainVideo');
-  if(main) main.style.display='none';
-  if(video){ video.style.display='block'; video.play(); }
-}
-function PD_changeQty(d){
-  var qEl = document.getElementById('PD_qty');
-  var q = Number(qEl.innerText||1) + d;
-  if(q < 1) q = 1;
-  if(PD_MAX_STOCK > 0 && q > PD_MAX_STOCK) q = PD_MAX_STOCK;
-  PD_QTY = q; qEl.innerText = q;
-  PD_updateTotal();
-}
-function PD_addToCart(slug){
-  if(!PD_checkQtyOk()) return;
-  var qty = Number(document.getElementById('PD_qty').innerText||1);
-  fetch('/store/api/cart/add/', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json','X-CSRFToken': PD_getCookie('csrftoken')},
-    body: JSON.stringify({slug: slug, qty: qty, quantity: qty, form: PD_selForm, flavor: PD_selFlavor, strength: PD_selStrength, pack_size: PD_selPack})
-  }).then(function(r){ return r.json(); }).then(function(d){
-    PD_toast('Added to cart ✅');
-    PD_updateCartBadge();
-  }).catch(function(){ PD_toast('Could not add to cart, try again'); });
-}
-function PD_buyNow(slug){
-  if(!PD_checkQtyOk()) return;
-  var qty = Number(document.getElementById('PD_qty').innerText||1);
-  fetch('/store/api/cart/add/', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json','X-CSRFToken': PD_getCookie('csrftoken')},
-    body: JSON.stringify({slug: slug, qty: qty, quantity: qty, form: PD_selForm, flavor: PD_selFlavor, strength: PD_selStrength, pack_size: PD_selPack})
-  }).then(function(r){ return r.json(); }).then(function(d){
-    window.location.href = '/store/cart/';
-  }).catch(function(){ PD_toast('Could not add to cart'); });
-}
-function PD_pickOpt(btn, type, val){
-  btn.parentElement.querySelectorAll('.opt-btn').forEach(function(b){ b.classList.remove('active'); });
-  btn.classList.add('active');
-  if(type==='flavor') PD_selFlavor = val;
-  if(type==='strength') PD_selStrength = val;
-  if(type==='form') PD_selForm = val;
-  if(type==='pack') PD_selPack = val;
-  var labelMap = {flavor:'PD_selFlavor', strength:'PD_selStrength', form:'PD_selForm', pack:'PD_selPack'};
-  var lab = document.getElementById(labelMap[type]);
-  if(lab) lab.innerText = val;
-}
-function PD_pickVariant(btn, type, val, price, stock){
-  PD_pickOpt(btn, type, val);
-  if(price) { PD_basePrice = Number(price); PD_UNIT = Number(price); }
-  if(stock !== undefined && stock !== '') { PD_MAX_STOCK = Number(stock); PD_refreshStockUI(); }
-  PD_updateTotal();
-}
-function PD_pickBulk(el, qty){
-  document.querySelectorAll('.bulk-row').forEach(function(r){ r.classList.remove('active'); });
-  el.classList.add('active');
-  var qEl = document.getElementById('PD_qty');
-  PD_QTY = qty; qEl.innerText = qty;
-  PD_updateTotal();
-}
+function PD_fmtMoney(n){return typeof NC_format==='function'?NC_format(n):'₦'+Number(n||0).toLocaleString();}
+function PD_applyCurrency(){if(typeof NC_applyCurrency==='function')NC_applyCurrency();}
+function PD_pickStar(n){var i=document.getElementById('PD_ratingInput');if(!i)return;i.value=n;var l=document.getElementById('PD_starLabel');if(l)l.innerText=n+'/5';}
+function PD_getCookie(name){var v=document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)');return v?v.pop():'';}
+var PD_basePrice=Number("{{ p.price }}"),PD_QTY=1,PD_UNIT=PD_basePrice;
+var PD_selFlavor="{{ p.flavor|default:'' }}",PD_selForm="{{ p.form|default:'' }}",PD_selStrength="{{ p.strength|default:'' }}",PD_selPack="{{ p.pack_size|default:'' }}";
+var PD_bulk10=Math.round(PD_basePrice*0.985),PD_bulk50=Math.round(PD_basePrice*0.98);
+{% if p.variants.all %}var PD_MAX_STOCK=Number("{{ p.variants.all.0.stock }}");{% else %}var PD_MAX_STOCK=Number("{{ p.stock }}");{% endif %}
+function PD_getBulkUnit(q){return q>=50?PD_bulk50:q>=10?PD_bulk10:PD_basePrice;}
+function PD_toast(h){var t=document.getElementById('PD_toast');t.innerHTML=h;t.style.display='flex';setTimeout(function(){t.style.display='none';},2500);}
+function PD_updateCartBadge(){fetch('/store/api/get-cart/').then(r=>r.json()).then(d=>{var total=0;(d.cart||[]).forEach(i=>total+=Number(i.qty||i.quantity||0));var b=document.getElementById('cartCount');if(b){b.innerText=total;b.style.display=total>0?'inline-block':'none';}document.querySelectorAll('#cart-count,.cart-count').forEach(x=>x.innerText=total);}).catch(()=>{});}
+function PD_refreshStockUI(){var o=PD_MAX_STOCK<=0;var m=document.getElementById('PD_mainImg');if(m)m.classList.toggle('pd-oos-img',o);var bd=document.getElementById('PD_oosBadge');if(bd)bd.style.display=o?'block':'none';['PD_buyBtn','PD_cartBtn'].forEach(id=>{var btn=document.getElementById(id);if(btn){btn.disabled=o;btn.classList.toggle('pd-oos-btn',o);btn.innerText=o?'Out of Stock':(id==='PD_buyBtn'?'Buy Now':'Add to Cart');}});}
+function PD_checkQtyOk(){if(PD_MAX_STOCK<=0){PD_toast('Sorry, this product is OUT OF STOCK');return false;}if(PD_QTY>PD_MAX_STOCK){PD_toast('Sorry, only '+PD_MAX_STOCK+' available.');PD_QTY=PD_MAX_STOCK;PD_updateTotal();return false;}return true;}
+var PD_SHIPPING={"Kano":{base:2000,lgas:["Dala:0","Fagge:0","Gwale:0","Kano Municipal:0","Nasarawa:0","Tarauni:0","Ungogo:1","Kumbotso:1"]},"Lagos":{base:5000,lgas:["Ikeja:0","Lekki:0","Surulere:0","Ikorodu:1"]},"FCT - Abuja":{base:5000,lgas:["Municipal Area Council:0","Bwari:1","Gwagwalada:0","Kuje:1"]}};
+var PD_CURRENT_SHIP=2000,PD_CURRENT_TIER=0,PD_CURRENT_LGA="";
+function PD_showErr(a,b,s){var i=document.getElementById(a),e=document.getElementById(b);if(i)i.classList.toggle('pd-notfound',!!s);if(e)e.style.display=s?'block':'none';}
+function PD_initStates(){var l=document.getElementById('PD_stateList');if(!l)return;l.innerHTML="";Object.keys(PD_SHIPPING).forEach(st=>{var o=document.createElement('option');o.value=st;l.appendChild(o);});document.getElementById('PD_state').value="Kano";PD_onStateChange(true);}
+function PD_onStateInput(){var s=document.getElementById('PD_state').value.trim();if(PD_SHIPPING[s])PD_onStateChange(false);else PD_showErr('PD_state','PD_stateError',!!s);}
+function PD_onLGAInput(){PD_updateTotal();}
+function PD_onStateChange(init){var s=document.getElementById('PD_state').value.trim();if(!PD_SHIPPING[s])return;PD_showErr('PD_state','PD_stateError',false);var info=PD_SHIPPING[s],list=document.getElementById('PD_lgaList');list.innerHTML="";info.lgas.forEach(it=>{var o=document.createElement('option');o.value=it.split(':')[0];list.appendChild(o);});var f=info.lgas[0].split(':');document.getElementById('PD_lga').value=f[0];PD_CURRENT_LGA=f[0];PD_CURRENT_TIER=Number(f[1]||0);PD_CURRENT_SHIP=info.base+PD_CURRENT_TIER*1000;document.getElementById('PD_shipLabel').innerText=PD_fmtMoney(PD_CURRENT_SHIP);PD_updateTotal();}
+function PD_updateTotal(){var q=Number(document.getElementById('PD_qty').innerText||1);PD_QTY=q;var total=PD_getBulkUnit(q)*q;var ship=total>=50000?0:PD_CURRENT_SHIP;document.getElementById('PD_totalPrice').innerText=PD_fmtMoney(total);document.getElementById('PD_grandTotal').innerText=PD_fmtMoney(total+ship);PD_applyCurrency();}
+function PD_changeImg(el){var m=document.getElementById('PD_mainImg'),v=document.getElementById('PD_mainVideo');if(v)v.style.display='none';if(m&&el.src){m.src=el.src;m.style.display='block';}document.querySelectorAll('.pd-thumbs img').forEach(i=>i.classList.remove('active'));el.classList.add('active');}
+function PD_showVideo(el){var m=document.getElementById('PD_mainImg'),v=document.getElementById('PD_mainVideo');if(m)m.style.display='none';if(v){v.style.display='block';v.play();}}
+function PD_changeQty(d){var e=document.getElementById('PD_qty'),q=Number(e.innerText||1)+d;if(q<1)q=1;if(PD_MAX_STOCK>0&&q>PD_MAX_STOCK)q=PD_MAX_STOCK;PD_QTY=q;e.innerText=q;PD_updateTotal();}
+function PD_addToCart(slug){if(!PD_checkQtyOk())return;var qty=Number(document.getElementById('PD_qty').innerText||1);fetch('/store/api/cart/add/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':PD_getCookie('csrftoken')},body:JSON.stringify({slug:slug,qty:qty,quantity:qty,form:PD_selForm,flavor:PD_selFlavor,strength:PD_selStrength,pack_size:PD_selPack})}).then(r=>r.json()).then(d=>{if(d.ok){PD_toast('Added to cart ✅');PD_updateCartBadge();}else PD_toast(d.message||'Could not add to cart');}).catch(()=>PD_toast('Could not add to cart - CSRF / network'));}
+function PD_buyNow(slug){if(!PD_checkQtyOk())return;var qty=Number(document.getElementById('PD_qty').innerText||1);fetch('/store/api/cart/add/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':PD_getCookie('csrftoken')},body:JSON.stringify({slug:slug,qty:qty,quantity:qty,form:PD_selForm,flavor:PD_selFlavor,strength:PD_selStrength,pack_size:PD_selPack})}).then(r=>r.json()).then(d=>{if(d.ok)window.location.href='/store/cart/';else PD_toast(d.message||'Could not add to cart');}).catch(()=>PD_toast('Could not add to cart - CSRF / network'));}
+function PD_pickOpt(btn,type,val){btn.parentElement.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(type==='flavor')PD_selFlavor=val;if(type==='strength')PD_selStrength=val;if(type==='form')PD_selForm=val;if(type==='pack')PD_selPack=val;}
+function PD_pickVariant(btn,type,val,price,stock){PD_pickOpt(btn,type,val);if(price)PD_basePrice=Number(price);if(stock!=='') {PD_MAX_STOCK=Number(stock);PD_refreshStockUI();}PD_updateTotal();}
+function PD_pickBulk(el,qty){document.querySelectorAll('.bulk-row').forEach(r=>r.classList.remove('active'));el.classList.add('active');PD_QTY=qty;document.getElementById('PD_qty').innerText=qty;PD_updateTotal();}
+PD_initStates();PD_updateTotal();
 </script>
 {% endblock %}
