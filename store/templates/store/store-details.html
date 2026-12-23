@@ -23,18 +23,18 @@
 <div class="pd-wrap">
   <div class="pd-left">
     <div class="pd-thumbs">
-      <img src="{{ p.image.url }}" class="active {% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">
+      {% if p.image %}<img src="{{ p.image.url }}" class="active {% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
       {% if p.image2 %}<img src="{{ p.image2.url }}" class="{% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
       {% if p.image3 %}<img src="{{ p.image3.url }}" class="{% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
       {% if p.image4 %}<img src="{{ p.image4.url }}" class="{% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}" onclick="PD_changeImg(this)" onmouseover="PD_changeImg(this)">{% endif %}
       {% if p.video %}
       <div class="pd-thumb-video" onclick="PD_showVideo(this)">
-        <img src="{{ p.image.url }}"><span class="pd-play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><polygon points="6 3 20 12 6 21 6 3"/></svg></span>
+        {% if p.image %}<img src="{{ p.image.url }}">{% endif %}<span class="pd-play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><polygon points="6 3 20 12 6 21 6 3"/></svg></span>
       </div>
       {% endif %}
     </div>
     <div class="pd-main" style="position:relative;">
-      <img id="PD_mainImg" src="{{ p.image.url }}" alt="{{ p.name }}" class="{% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}">
+      {% if p.image %}<img id="PD_mainImg" src="{{ p.image.url }}" alt="{{ p.name }}" class="{% if p.stock <= 0 and not p.variants.all %}pd-oos-img{% endif %}">{% endif %}
       {% if p.stock <= 0 and not p.variants.all %}
       <div id="PD_oosBadge" class="pd-oos-badge">OUT OF STOCK</div>
       {% else %}
@@ -247,7 +247,7 @@
   <div class="related-grid">
     {% for r in related %}
     <a href="/store/product/{{ r.slug }}/" class="related-card">
-      <img src="{{ r.image.url }}" alt="{{ r.name }}">
+      {% if r.image %}<img src="{{ r.image.url }}" alt="{{ r.name }}">{% endif %}
       <h4>{{ r.name }}</h4>
       <div class="r-price"><span data-ngn="{{ r.price }}">{{ r.price }}</span> {% if r.old_price %}<s data-ngn="{{ r.old_price }}">{{ r.old_price }}</s>{% endif %}</div>
       {% if r.review_count > 0 %}
@@ -501,4 +501,68 @@ document.addEventListener('DOMContentLoaded', PD_initStates);
 PD_initStates();
 PD_applyCurrency();
 PD_updateTotal();
-</script> {% endblock %}
+function PD_changeImg(el){
+  var main = document.getElementById('PD_mainImg');
+  var video = document.getElementById('PD_mainVideo');
+  if(video) video.style.display='none';
+  if(main && el.src){ main.src = el.src; main.style.display='block'; }
+  document.querySelectorAll('.pd-thumbs img').forEach(function(im){ im.classList.remove('active'); });
+  if(el.classList) el.classList.add('active');
+}
+function PD_showVideo(el){
+  var main = document.getElementById('PD_mainImg');
+  var video = document.getElementById('PD_mainVideo');
+  if(main) main.style.display='none';
+  if(video){ video.style.display='block'; video.play(); }
+}
+function PD_changeQty(d){
+  var qEl = document.getElementById('PD_qty');
+  var q = Number(qEl.innerText||1) + d;
+  if(q < 1) q = 1;
+  if(PD_MAX_STOCK > 0 && q > PD_MAX_STOCK) q = PD_MAX_STOCK;
+  PD_QTY = q; qEl.innerText = q;
+  PD_updateTotal();
+}
+function PD_addToCart(slug){
+  if(!PD_checkQtyOk()) return;
+  var qty = Number(document.getElementById('PD_qty').innerText||1);
+  fetch('/store/api/add-to-cart/', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken': PD_getCookie('csrftoken')},
+    body: JSON.stringify({slug: slug, qty: qty, form: PD_selForm, flavor: PD_selFlavor, strength: PD_selStrength, pack_size: PD_selPack})
+  }).then(function(r){ return r.json(); }).then(function(d){
+    PD_toast('Added to cart ✅');
+    PD_updateCartBadge();
+  }).catch(function(){ PD_toast('Could not add to cart, try again'); });
+}
+function PD_buyNow(slug){
+  if(!PD_checkQtyOk()) return;
+  PD_addToCart(slug);
+  setTimeout(function(){ window.location.href='/store/cart/'; }, 600);
+}
+function PD_pickOpt(btn, type, val){
+  btn.parentElement.querySelectorAll('.opt-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  if(type==='flavor') PD_selFlavor = val;
+  if(type==='strength') PD_selStrength = val;
+  if(type==='form') PD_selForm = val;
+  if(type==='pack') PD_selPack = val;
+  var labelMap = {flavor:'PD_selFlavor', strength:'PD_selStrength', form:'PD_selForm', pack:'PD_selPack'};
+  var lab = document.getElementById(labelMap[type]);
+  if(lab) lab.innerText = val;
+}
+function PD_pickVariant(btn, type, val, price, stock){
+  PD_pickOpt(btn, type, val);
+  if(price) { PD_basePrice = Number(price); PD_UNIT = Number(price); }
+  if(stock !== undefined && stock !== '') { PD_MAX_STOCK = Number(stock); PD_refreshStockUI(); }
+  PD_updateTotal();
+}
+function PD_pickBulk(el, qty){
+  document.querySelectorAll('.bulk-row').forEach(function(r){ r.classList.remove('active'); });
+  el.classList.add('active');
+  var qEl = document.getElementById('PD_qty');
+  PD_QTY = qty; qEl.innerText = qty;
+  PD_updateTotal();
+}
+</script>
+{% endblock %}
