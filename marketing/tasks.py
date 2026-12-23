@@ -1,9 +1,7 @@
 import json
 import os
-import re
 import urllib.request
 import urllib.error
-from django.conf import settings
 from django.template.loader import render_to_string
 from django.contrib.auth import get_user_model
 from .models import Customer, MarketingMessage
@@ -48,7 +46,6 @@ def send_marketing_message(message_id=None, message_text=None):
         'products': products_list,
         'has_logo': True,
     })
-    # Replace cid: images with public URLs, Brevo no need attachment
     html_content = html_content.replace('cid:logo', logo_url)
     for p in products_list:
         if p.has_image:
@@ -65,15 +62,13 @@ def send_marketing_message(message_id=None, message_text=None):
         campaign.save(update_fields=['sent_to_count', 'is_sent'])
         return 0
 
-    sender_email = os.getenv('BREVO_SENDER_EMAIL', 'naturescuresupplements@gmail.com')
+    sender_email = os.getenv('BREVO_SENDER_EMAIL', 'customer_care@naturescurehealth.com')
     sent = 0
 
-    for i in range(0, len(recipients), 20):
-        batch = recipients[i:i + 20]
+    for email in recipients:
         payload = {
             "sender": {"name": "NaturesCure", "email": sender_email},
-            "to": [{"email": sender_email}],
-            "bcc": [{"email": e} for e in batch],
+            "to": [{"email": email}],
             "subject": campaign.subject,
             "htmlContent": html_content,
             "textContent": campaign.message,
@@ -90,12 +85,12 @@ def send_marketing_message(message_id=None, message_text=None):
         )
         try:
             with urllib.request.urlopen(req, timeout=15) as resp:
-                print(f"Batch {i} sent: {resp.status} {resp.read().decode()}", flush=True)
-                sent += len(batch)
+                print(f"Sent to {email}: {resp.status}", flush=True)
+                sent += 1
         except urllib.error.HTTPError as e:
-            print(f"Batch {i} failed: {e.code} {e.read().decode()}", flush=True)
+            print(f"Failed {email}: {e.code} {e.read().decode()}", flush=True)
         except Exception as e:
-            print(f"Batch {i} failed: {e}", flush=True)
+            print(f"Failed {email}: {e}", flush=True)
 
     campaign.sent_to_count = sent
     campaign.is_sent = True
