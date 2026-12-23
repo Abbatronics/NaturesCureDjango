@@ -1,3 +1,4 @@
+import threading
 from django.core.mail import send_mail
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -14,24 +15,31 @@ MESSAGES = {
     'cancelled': ("Order Cancelled ❌", "Sorry, your order {order_number} don cancel. Contact us if you no understand."),
 }
 
+def _send_email_async(subject, message, recipient):
+    try:
+        send_mail(
+            subject=subject,
+            message=message,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[recipient],
+            fail_silently=True,
+        )
+    except Exception as e:
+        print(f"Email failed: {e}")
+
 def notify_order_status(order, old_status=None):
     status = order.status
     if old_status == status:
         return
     if status not in MESSAGES:
         return
-
     title, msg_template = MESSAGES[status]
     message = msg_template.format(order_number=order.order_number)
-
-    # No duplicate - if same message don send for this order, stop
     if Notification.objects.filter(order_number=order.order_number, title=title).exists():
         return
-
     user = None
     if order.email:
         user = User.objects.filter(email__iexact=order.email).first()
-
     Notification.objects.create(
         user=user,
         email=order.email,
@@ -40,15 +48,13 @@ def notify_order_status(order, old_status=None):
         message=message,
         order_number=order.order_number,
     )
-
     if order.email:
-        try:
-            send_mail(
-                subject=f"{title} - Order {order.order_number}",
-                message=f"Hi {order.customer_name},\n\n{message}\n\nTrack your order for your dashboard.",
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[order.email],
-                fail_silently=True,
-            )
-        except Exception as e:
-            print(f"Email failed: {e}")
+        threading.Thread(
+            target=_send_email_async,
+            args=(
+                f"{title} - Order {order.order_number}",
+                f"Hi {order.customer_name},\n\n{message}\n\nTrack your order for your dashboard.",
+                order.email,
+            ),
+            daemon=True,
+        ).start()

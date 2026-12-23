@@ -209,3 +209,4 @@ STORAGES = {
     "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
+EMAIL_TIMEOUT = 5
