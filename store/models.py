@@ -123,6 +123,7 @@ class Product(models.Model):
     image3 = models.ImageField(upload_to="products/", blank=True, null=True)
     image4 = models.ImageField(upload_to="products/", blank=True, null=True)
     video = models.FileField(upload_to="products/videos/", blank=True, null=True)
+    video_url = models.URLField(blank=True, null=True, help_text="Paste Cloudinary video link here. No upload needed.")
     description = models.TextField(blank=True)
     stock = models.IntegerField(default=10)
     related_products = models.ManyToManyField("self", blank=True, symmetrical=False, related_name="related_to")
