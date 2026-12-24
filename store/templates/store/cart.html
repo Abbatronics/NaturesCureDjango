@@ -231,5 +231,27 @@ function CT_load(){
 }
 CT_initStates();
 CT_load();
+function CT_changeQty(slug,delta){
+ var it=CT_CART.filter(function(x){return x.slug==slug})[0];
+ if(!it)return;
+ fetch('/store/api/cart/update/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CT_getCookie('csrftoken')},body:JSON.stringify({item_id:it.id,qty:Number(it.qty)+delta})}).then(function(r){return r.json()}).then(function(d){if(!d.ok)CT_toast(d.message||'Try again');CT_load()});
+}
+function CT_remove(slug){
+ var it=CT_CART.filter(function(x){return x.slug==slug})[0];
+ if(!it)return;
+ fetch('/store/api/cart/remove/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CT_getCookie('csrftoken')},body:JSON.stringify({item_id:it.id})}).then(function(r){return r.json()}).then(function(){CT_load()});
+}
+var CT_oldCalc=CT_calc;
+CT_calc=function(){
+ var r=CT_oldCalc();
+ document.querySelectorAll('.cart-qty button').forEach(function(b){
+  if(b.textContent.trim()=='Remove'){
+   b.style.display='inline-flex';b.style.alignItems='center';b.style.gap='4px';
+   b.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E00" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>Remove';
+  }
+ });
+ return r;
+};
+CT_load();
 </script>
 {% endblock %}
