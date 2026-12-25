@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
-{% block seo_title %}{{ product.name }} - {{ product.price }} | Buy in Nigeria - Nature's Cure{% endblock %}
-{% block seo_desc %}Buy original {{ product.name }} in Nigeria. {{ product.price }}, fast delivery Lagos & Abuja. {{ product.description|truncatechars:140 }}{% endblock %}
+{% block seo_title %}{{ p.name }} - {{ p.price }} | Buy in Nigeria - Nature's Cure{% endblock %}
+{% block seo_desc %}Buy original {{ p.name }} in Nigeria. {{ p.price }}, fast delivery Lagos & Abuja. {{ p.description|truncatechars:140 }}{% endblock %}
 
 {% block content %}
 
@@ -18,6 +18,14 @@
 .pd-star-pick span[data-v]{display:inline-flex;cursor:pointer;}
 .pd-star-pick span[data-v] svg{width:30px;height:30px;}
 .pd-play-btn{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pd-collapse{border-top:1px solid #eee;margin-top:14px}
+.pd-collapse details{border-bottom:1px solid #eee}
+.pd-collapse summary{list-style:none;cursor:pointer;padding:13px 2px;font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.pd-collapse summary::-webkit-details-marker{display:none}
+.pd-collapse summary::after{content:"+";font-size:22px;font-weight:300;color:#111;line-height:1}
+.pd-collapse details[open] summary::after{content:"-"}
+.pd-collapse .pd-body{padding:0 2px 14px;font-size:13.5px;line-height:1.7;color:#444;white-space:pre-line}
+.pd-ship-select{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;font-size:14px;background:#fff;margin-bottom:8px}
 </style>
 
 <div class="pd-wrap">
@@ -41,7 +49,7 @@
       <div id="PD_oosBadge" class="pd-oos-badge" style="display:none;">OUT OF STOCK</div>
       {% endif %}
       {% if p.video or p.video_url %}
-      <video id="PD_mainVideo" controls playsinline preload="none"><source src="{% if p.video_url %}{{ p.video_url }}{% else %}{% if p.video_url %}{{ p.video_url }}{% else %}{% if p.video_url %}{{ p.video_url }}{% else %}{% if p.video_url %}{{ p.video_url }}{% else %}{{ p.video.url }}{% endif %}{% endif %}{% endif %}{% endif %}" type="video/mp4"></video>
+      <video id="PD_mainVideo" controls playsinline preload="none"><source src="{% if p.video_url %}{{ p.video_url }}{% else %}{{ p.video.url }}{% endif %}" type="video/mp4"></video>
       {% endif %}
     </div>
   </div>
@@ -107,16 +115,6 @@
       {% endif %}
     {% endif %}
 
-    <style>
-    .pd-collapse{border-top:1px solid #eee;margin-top:14px}
-    .pd-collapse details{border-bottom:1px solid #eee}
-    .pd-collapse summary{list-style:none;cursor:pointer;padding:13px 2px;font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:center}
-    .pd-collapse summary::-webkit-details-marker{display:none}
-    .pd-collapse summary::after{content:"+";font-size:22px;font-weight:300;color:#111;line-height:1}
-    .pd-collapse details[open] summary::after{content:"-"}
-    .pd-collapse .pd-body{padding:0 2px 14px;font-size:13.5px;line-height:1.7;color:#444;white-space:pre-line}
-    .pd-ship-select{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;font-size:14px;background:#fff;margin-bottom:8px}
-    </style>
     <div class="pd-collapse">
       <details>
         <summary>Product Description</summary>
@@ -152,9 +150,9 @@
     <p><b>Security &amp; Privacy:</b> Secure payments, we do not share your personal details.</p>
     <div class="pd-label">Buy Bulk &amp; Save</div>
     <div class="bulk-box">
-      <div class="bulk-row active" id="PD_bulk1" onclick="PD_pickBulk(this,1)"><span>1 piece</span><b><span data-ngn="{{ p.price }}">{{ p.price }}</span> each</b></div>
+      <div class="bulk-row active" id="PD_bulk1" onclick="PD_pickBulk(this,1)"><span>1 piece</span><b><span id="PD_bulk1Price" data-ngn="{{ p.price }}">{{ p.price }}</span> each</b></div>
       <div class="bulk-row" id="PD_bulk10" onclick="PD_pickBulk(this,10)"><span>10 pieces <small>- Save 1.5%</small></span><b><span id="PD_bulk10Price" data-ngn="{{ p.price }}">{{ p.price }}</span> each</b><span class="PD_bulkNote" style="font-size:11px;color:#E00;display:none;"></span></div>
-      <div class="bulk-row" id="PD_bulk50" onclick="PD_pickBulk(this,50)"><span>50 pieces <small>- Save 2%</small></span><b><span id="PD_bulk50Price" data-ngn="{{ p.price }}">{{ p.price }}</span> each</b><span class="PD_bulkNote" style="font-size:11px;color:#E00;display:none;"></span></span></div>
+      <div class="bulk-row" id="PD_bulk50" onclick="PD_pickBulk(this,50)"><span>50 pieces <small>- Save 2%</small></span><b><span id="PD_bulk50Price" data-ngn="{{ p.price }}">{{ p.price }}</span> each</b><span class="PD_bulkNote" style="font-size:11px;color:#E00;display:none;"></span></div>
     </div>
     <div class="pd-label">Quantity</div>
     <div class="pd-qty">
@@ -175,13 +173,7 @@
 <div style="max-width:1200px;margin:24px auto 0;background:#fff;border:1px solid #eee;border-radius:12px;padding:20px">
   <h2 style="margin:0 0 4px">Customer Reviews</h2>
   {% if p.review_count > 0 %}
-  <p style="color:#666;font-size:13px;margin:0 0 16px;display:flex;align-items:center;gap:6px;"><span class="pd-star-row">
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 1 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 2 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 3 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 4 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <svg viewBox="0 0 24 24" fill="{% if p.avg_rating >= 5 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-    </span> <b>{{ p.avg_rating }} / 5</b> &bull; Based on {{ p.review_count }} review{% if p.review_count != 1 %}s{% endif %}</p>
+  <p style="color:#666;font-size:13px;margin:0 0 16px"><b>{{ p.avg_rating }} / 5</b> &bull; Based on {{ p.review_count }} review{% if p.review_count != 1 %}s{% endif %}</p>
   {% endif %}
   {% if messages %}
     {% for m in messages %}<p style="background:#E8F5E9;color:#2E7D32;padding:10px;border-radius:8px;font-size:13px">{{ m }}</p>{% endfor %}
@@ -192,14 +184,7 @@
         <b style="font-size:14px">{{ r.name|default:"Customer" }}</b>
         <span style="font-size:12px;color:#999">{{ r.created_at|date:"M d, Y" }}</span>
       </div>
-      <div style="color:#F68B1E;font-size:13px;margin:4px 0;display:flex;align-items:center;gap:2px;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="{% if r.rating >= 1 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="{% if r.rating >= 2 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="{% if r.rating >= 3 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="{% if r.rating >= 4 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="{% if r.rating >= 5 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <span style="color:#111;font-weight:700;margin-left:4px">{{ r.rating }}/5</span>
-      </div>
+      <div style="color:#F68B1E;font-size:13px;margin:4px 0"><b>{{ r.rating }}/5</b></div>
       {% if r.title %}<div style="font-weight:700;font-size:13px">{{ r.title }}</div>{% endif %}
       {% if r.comment %}<p style="margin:6px 0 0;color:#555;font-size:14px;line-height:1.6">{{ r.comment }}</p>{% endif %}
     </div>
@@ -211,7 +196,7 @@
 <div style="max-width:1200px;margin:16px auto 0;background:#fff;border:1px solid #eee;border-radius:12px;padding:20px">
   <h2 style="margin:0 0 6px">Write a Review</h2>
   {% if can_review %}
-    <p style="color:#666;font-size:13px;margin:0 0 16px">Thanks for buying {{ p.name }} - share your experience. It will appear on this page after you submit.</p>
+    <p style="color:#666;font-size:13px;margin:0 0 16px">Thanks for buying {{ p.name }} - share your experience.</p>
     <form method="POST" action="{% url 'submit_review' p.slug %}">
       {% csrf_token %}
       <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px">Your Name *</label>
@@ -234,9 +219,9 @@
     </form>
   {% else %}
     {% if not request.user.is_authenticated %}
-      <p style="color:#666;font-size:14px;line-height:1.6">Only customers with a completed order can review this product.<br><a href="/accounts/login/?next=/store/product/{{ p.slug }}/" style="color:#00A651;font-weight:800;display:inline-flex;align-items:center;gap:6px;">Log in to check if you can review <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00A651" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></p>
+      <p style="color:#666;font-size:14px;line-height:1.6">Only customers with a completed order can review this product.<br><a href="/accounts/login/?next=/store/product/{{ p.slug }}/" style="color:#00A651;font-weight:800">Log in to check if you can review</a></p>
     {% else %}
-      <p style="color:#666;font-size:14px;line-height:1.6">Only customers with a <b>completed / delivered</b> order for this product can review.<br>You have not bought this product yet, or your order has not been delivered yet.</p>
+      <p style="color:#666;font-size:14px;line-height:1.6">Only customers with a <b>completed / delivered</b> order for this product can review.</p>
       <a href="{% url 'my_orders' %}" style="display:inline-block;margin-top:10px;background:#111;color:#fff;padding:11px 20px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none">View My Orders</a>
     {% endif %}
   {% endif %}
@@ -251,9 +236,9 @@
       <h4>{{ r.name }}</h4>
       <div class="r-price"><span data-ngn="{{ r.price }}">{{ r.price }}</span> {% if r.old_price %}<s data-ngn="{{ r.old_price }}">{{ r.old_price }}</s>{% endif %}</div>
       {% if r.review_count > 0 %}
-      <div class="r-sold"><span class="pd-star-row" style="gap:1px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="{% if r.avg_rating >= 1 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="{% if r.avg_rating >= 2 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="{% if r.avg_rating >= 3 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="{% if r.avg_rating >= 4 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="{% if r.avg_rating >= 5 %}#F68B1E{% else %}#e5e7eb{% endif %}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> {{ r.avg_rating }} &bull; {{ r.review_count }} review{% if r.review_count != 1 %}s{% endif %}</div>
+      <div class="r-sold">{{ r.avg_rating }} &bull; {{ r.review_count }} review{% if r.review_count != 1 %}s{% endif %}</div>
       {% else %}
-      <div class="r-sold" style="color:#999;display:flex;align-items:center;gap:4px;"><span class="pd-star-row" style="gap:1px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#e5e7eb"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> No reviews yet</div>
+      <div class="r-sold" style="color:#999">No reviews yet</div>
       {% endif %}
     </a>
     {% empty %}<p>No related items yet.</p>{% endfor %}
@@ -266,15 +251,12 @@
 function PD_fmtMoney(ngn){ if(typeof NC_format === 'function') return NC_format(ngn); return '₦' + Number(ngn||0).toLocaleString(); }
 function PD_applyCurrency(){ if(typeof NC_applyCurrency === 'function') NC_applyCurrency(); }
 function PD_pickStar(n){
-  var inp = document.getElementById('PD_ratingInput');
-  if(!inp) return;
+  var inp = document.getElementById('PD_ratingInput'); if(!inp) return;
   inp.value = n;
   var labels = ['','Poor','Fair','Good','Very Good','Excellent'];
-  var lab = document.getElementById('PD_starLabel');
-  if(lab) lab.innerText = labels[n] + ' (' + n + '/5)';
+  var lab = document.getElementById('PD_starLabel'); if(lab) lab.innerText = labels[n] + ' (' + n + '/5)';
   document.querySelectorAll('#PD_starPick span[data-v]').forEach(function(s){
-    var v = Number(s.getAttribute('data-v'));
-    var svg = s.querySelector('svg');
+    var v = Number(s.getAttribute('data-v')); var svg = s.querySelector('svg');
     if(svg) svg.setAttribute('fill', v <= n ? '#F68B1E' : '#e5e7eb');
   });
 }
@@ -294,19 +276,21 @@ var PD_bulk50 = Math.round(PD_basePrice * 0.98);
 {% endif %}
 function PD_getBulkUnit(qty){ if(qty >= 50) return PD_bulk50; if(qty >= 10) return PD_bulk10; return PD_basePrice; }
 function PD_toast(html){
-  var t = document.getElementById('PD_toast');
-  t.innerHTML = html;
-  t.style.display = 'flex';
+  var t = document.getElementById('PD_toast'); t.innerHTML = html; t.style.display = 'flex';
   setTimeout(function(){ t.style.display = 'none'; }, 2500);
 }
 function PD_updateCartBadge(){
   fetch('/store/api/get-cart/').then(function(r){ return r.json(); }).then(function(d){
-    var cart = d.cart || [];
-    var total = 0; cart.forEach(function(i){ total += Number(i.qty||0); });
+    var cart = d.cart || []; var total = 0; cart.forEach(function(i){ total += Number(i.qty||0); });
     var badge = document.getElementById('cartCount');
     if(badge){ badge.innerText = total; badge.style.display = total > 0 ? 'inline-block' : 'none'; }
     document.querySelectorAll('#cart-count, .cart-count').forEach(function(b){ b.innerText = total; });
   }).catch(function(){});
+}
+function PD_syncBulkActive(){
+  document.querySelectorAll('.bulk-row').forEach(function(r){ r.classList.remove('active'); });
+  var id = PD_QTY >= 50 ? 'PD_bulk50' : PD_QTY >= 10 ? 'PD_bulk10' : PD_QTY === 1 ? 'PD_bulk1' : '';
+  if(id && document.getElementById(id)) document.getElementById(id).classList.add('active');
 }
 function PD_refreshStockUI(){
   var mainImg = document.getElementById('PD_mainImg');
@@ -323,35 +307,36 @@ function PD_refreshStockUI(){
   document.querySelectorAll('.pd-thumbs img').forEach(function(im){ im.classList.toggle('pd-oos-img', isOOS); });
   if(badge) badge.style.display = isOOS ? 'block' : 'none';
   if(stockMsg){
-    if(isOOS){ stockMsg.style.display='block'; stockMsg.style.color='#E00'; stockMsg.innerText='This product is OUT OF STOCK'; }
-    else { stockMsg.style.display='block'; stockMsg.style.color='#0a7a2f'; stockMsg.innerText='Only ' + PD_MAX_STOCK + ' available'; }
+    stockMsg.style.display='block';
+    stockMsg.style.color = isOOS ? '#E00' : '#0a7a2f';
+    stockMsg.innerText = isOOS ? 'This product is OUT OF STOCK' : 'Only ' + PD_MAX_STOCK + ' available';
   }
-  var b10 = document.getElementById('PD_bulk10');
-  var b50 = document.getElementById('PD_bulk50');
-  var b1 = document.getElementById('PD_bulk1');
+  var b1 = document.getElementById('PD_bulk1'), b10 = document.getElementById('PD_bulk10'), b50 = document.getElementById('PD_bulk50');
   if(b1) b1.classList.toggle('pd-disabled', isOOS);
   if(b10){
-    var dis10 = PD_MAX_STOCK < 10;
-    b10.classList.toggle('pd-disabled', dis10);
+    var dis10 = PD_MAX_STOCK < 10; b10.classList.toggle('pd-disabled', dis10);
     var n10 = b10.querySelector('.PD_bulkNote');
     if(n10){ n10.style.display = dis10 ? 'inline' : 'none'; n10.innerText = dis10 ? ' (Only ' + PD_MAX_STOCK + ' left)' : ''; }
   }
   if(b50){
-    var dis50 = PD_MAX_STOCK < 50;
-    b50.classList.toggle('pd-disabled', dis50);
+    var dis50 = PD_MAX_STOCK < 50; b50.classList.toggle('pd-disabled', dis50);
     var n50 = b50.querySelector('.PD_bulkNote');
     if(n50){ n50.style.display = dis50 ? 'inline' : 'none'; n50.innerText = dis50 ? ' (Only ' + PD_MAX_STOCK + ' left)' : ''; }
   }
   [buyBtn, cartBtn].forEach(function(btn){
     if(!btn) return;
     if(isOOS){ btn.classList.add('pd-oos-btn'); btn.innerText = 'Out of Stock'; btn.disabled = true; }
-    else { btn.classList.remove('pd-oos-btn'); btn.disabled = false; if(btn.id==='PD_buyBtn') btn.innerText='Buy Now'; if(btn.id==='PD_cartBtn') btn.innerText='Add to Cart'; }
+    else { btn.classList.remove('pd-oos-btn'); btn.disabled = false; btn.innerText = btn.id==='PD_buyBtn' ? 'Buy Now' : 'Add to Cart'; }
   });
-  if(PD_QTY > PD_MAX_STOCK && PD_MAX_STOCK > 0){ PD_QTY = PD_MAX_STOCK; }
+  if(PD_QTY > PD_MAX_STOCK && PD_MAX_STOCK > 0){
+    PD_QTY = PD_MAX_STOCK;
+    document.getElementById('PD_qty').innerText = PD_QTY;
+    PD_syncBulkActive();
+  }
 }
 function PD_checkQtyOk(){
   if(PD_MAX_STOCK <= 0){ PD_toast('Sorry, this product is OUT OF STOCK'); return false; }
-  if(PD_QTY > PD_MAX_STOCK){ PD_toast('Sorry, only ' + PD_MAX_STOCK + ' available.'); PD_QTY = PD_MAX_STOCK; PD_updateTotal(); return false; }
+  if(PD_QTY > PD_MAX_STOCK){ PD_toast('Sorry, only ' + PD_MAX_STOCK + ' available.'); PD_QTY = PD_MAX_STOCK; document.getElementById('PD_qty').innerText = PD_QTY; PD_updateTotal(); return false; }
   return true;
 }
 var PD_SHIPPING = {
@@ -453,7 +438,7 @@ function PD_onStateChange(fromInit){
   var wantTier = 0;
   list.innerHTML="";
   info.lgas.forEach(function(item){
-    var p=item.split(':'); var name=p[0]; var tier=Number(p[1]||0);
+    var parts=item.split(':'); var name=parts[0]; var tier=Number(parts[1]||0);
     var o=document.createElement('option'); o.value=name; o.setAttribute('data-tier',tier); o.setAttribute('label', name+(tier===0?" - Near":tier===1?" - Middle":" - Far")); list.appendChild(o);
     if(name===wantLGA) wantTier=tier;
   });
@@ -469,15 +454,15 @@ function PD_onStateChange(fromInit){
   PD_updateTotal();
 }
 function PD_updateTotal(){
-  var qtyEl=document.getElementById('PD_qty');
-  var q=qtyEl ? Number(qtyEl.innerText||1) : (typeof PD_QTY!=='undefined'?PD_QTY:1);
-  var unit=(typeof PD_getBulkUnit==='function')?PD_getBulkUnit(q):(typeof PD_UNIT!=='undefined'?PD_UNIT:PD_basePrice);
-  var total=unit*q;
+  var q = PD_QTY;
+  var unit = PD_getBulkUnit(q);
+  PD_UNIT = unit;
+  var total = unit * q;
   var lgaEl=document.getElementById('PD_lga');
   var stateEl=document.getElementById('PD_state');
   if(lgaEl && lgaEl.value && stateEl && PD_SHIPPING[stateEl.value.trim()]){
     var st=stateEl.value.trim();
-    var found=null; PD_SHIPPING[st].lgas.forEach(function(it){ var p=it.split(':'); if(p[0]===lgaEl.value.trim()) found=Number(p[1]||0); });
+    var found=null; PD_SHIPPING[st].lgas.forEach(function(it){ var parts=it.split(':'); if(parts[0]===lgaEl.value.trim()) found=Number(parts[1]||0); });
     if(found!==null){
       PD_CURRENT_LGA=lgaEl.value.trim(); PD_CURRENT_TIER=found; PD_CURRENT_SHIP=PD_SHIPPING[st].base + (found*1000);
       var shipLabel=document.getElementById('PD_shipLabel'); if(shipLabel) shipLabel.innerText=PD_fmtMoney(PD_CURRENT_SHIP);
@@ -493,14 +478,12 @@ function PD_updateTotal(){
   var grandEl=document.getElementById('PD_grandTotal');
   if(totalEl) totalEl.innerText=PD_fmtMoney(total);
   if(grandEl) grandEl.innerText=PD_fmtMoney(total+shipForTotal);
+  var showPrice=document.getElementById('PD_showPrice'); if(showPrice){ showPrice.setAttribute('data-ngn', unit); showPrice.innerText=PD_fmtMoney(unit); }
+  var b1El=document.getElementById('PD_bulk1Price'); if(b1El){ b1El.setAttribute('data-ngn', PD_basePrice); b1El.innerText=PD_fmtMoney(PD_basePrice); }
   var b10El=document.getElementById('PD_bulk10Price'); if(b10El){ b10El.setAttribute('data-ngn', PD_bulk10); b10El.innerText=PD_fmtMoney(PD_bulk10); }
   var b50El=document.getElementById('PD_bulk50Price'); if(b50El){ b50El.setAttribute('data-ngn', PD_bulk50); b50El.innerText=PD_fmtMoney(PD_bulk50); }
   PD_applyCurrency();
 }
-document.addEventListener('DOMContentLoaded', PD_initStates);
-PD_initStates();
-PD_applyCurrency();
-PD_updateTotal();
 function PD_changeImg(el){
   var main = document.getElementById('PD_mainImg');
   var video = document.getElementById('PD_mainVideo');
@@ -516,32 +499,33 @@ function PD_showVideo(el){
   if(video){ video.style.display='block'; video.play(); }
 }
 function PD_changeQty(d){
-  var qEl = document.getElementById('PD_qty');
-  var q = Number(qEl.innerText||1) + d;
+  var q = PD_QTY + d;
   if(q < 1) q = 1;
   if(PD_MAX_STOCK > 0 && q > PD_MAX_STOCK) q = PD_MAX_STOCK;
-  PD_QTY = q; qEl.innerText = q;
+  PD_QTY = q;
+  document.getElementById('PD_qty').innerText = q;
+  PD_syncBulkActive();
   PD_updateTotal();
 }
 function PD_addToCart(slug){
   if(!PD_checkQtyOk()) return;
-  var qty = Number(document.getElementById('PD_qty').innerText||1);
+  var qty = PD_QTY;
   fetch('/store/api/cart/add/', {
     method: 'POST',
     headers: {'Content-Type':'application/json','X-CSRFToken': PD_getCookie('csrftoken')},
-    body: JSON.stringify({slug: slug, qty: qty, quantity: qty, form: PD_selForm, flavor: PD_selFlavor, strength: PD_selStrength, pack_size: PD_selPack})
+    body: JSON.stringify({slug: slug, qty: qty, quantity: qty, unit_price: PD_getBulkUnit(qty), form: PD_selForm, flavor: PD_selFlavor, strength: PD_selStrength, pack_size: PD_selPack})
   }).then(function(r){ return r.json(); }).then(function(d){
-    PD_toast('Added to cart ✅');
+    PD_toast('Added ' + qty + ' to cart ✅');
     PD_updateCartBadge();
   }).catch(function(){ PD_toast('Could not add to cart, try again'); });
 }
 function PD_buyNow(slug){
   if(!PD_checkQtyOk()) return;
-  var qty = Number(document.getElementById('PD_qty').innerText||1);
+  var qty = PD_QTY;
   fetch('/store/api/cart/add/', {
     method: 'POST',
     headers: {'Content-Type':'application/json','X-CSRFToken': PD_getCookie('csrftoken')},
-    body: JSON.stringify({slug: slug, qty: qty, quantity: qty, form: PD_selForm, flavor: PD_selFlavor, strength: PD_selStrength, pack_size: PD_selPack})
+    body: JSON.stringify({slug: slug, qty: qty, quantity: qty, unit_price: PD_getBulkUnit(qty), form: PD_selForm, flavor: PD_selFlavor, strength: PD_selStrength, pack_size: PD_selPack})
   }).then(function(r){ return r.json(); }).then(function(d){
     window.location.href = '/store/cart/';
   }).catch(function(){ PD_toast('Could not add to cart'); });
@@ -559,16 +543,26 @@ function PD_pickOpt(btn, type, val){
 }
 function PD_pickVariant(btn, type, val, price, stock){
   PD_pickOpt(btn, type, val);
-  if(price) { PD_basePrice = Number(price); PD_UNIT = Number(price); }
+  if(price) {
+    PD_basePrice = Number(price);
+    PD_bulk10 = Math.round(PD_basePrice * 0.985);
+    PD_bulk50 = Math.round(PD_basePrice * 0.98);
+  }
   if(stock !== undefined && stock !== '') { PD_MAX_STOCK = Number(stock); PD_refreshStockUI(); }
   PD_updateTotal();
 }
 function PD_pickBulk(el, qty){
+  if(PD_MAX_STOCK <= 0){ PD_toast('Sorry, this product is OUT OF STOCK'); return; }
+  if(qty > PD_MAX_STOCK){ PD_toast('Sorry, only ' + PD_MAX_STOCK + ' available.'); return; }
   document.querySelectorAll('.bulk-row').forEach(function(r){ r.classList.remove('active'); });
   el.classList.add('active');
-  var qEl = document.getElementById('PD_qty');
-  PD_QTY = qty; qEl.innerText = qty;
+  PD_QTY = qty;
+  document.getElementById('PD_qty').innerText = qty;
   PD_updateTotal();
 }
+PD_refreshStockUI();
+PD_initStates();
+PD_applyCurrency();
+PD_updateTotal();
 </script>
 {% endblock %}
