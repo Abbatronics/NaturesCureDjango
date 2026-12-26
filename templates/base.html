@@ -593,6 +593,23 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 });
 </script>
-
+<script>
+(function(){
+  if(!window.isLoggedIn) return;
+  var raw = localStorage.getItem('pending_cart_add');
+  if(!raw) return;
+  localStorage.removeItem('pending_cart_add');
+  var payload;
+  try{ payload = JSON.parse(raw); }catch(e){ return; }
+  function cookie(n){ var v=document.cookie.match('(^|;)\\s*'+n+'\\s*=\\s*([^;]+)'); return v?v.pop():''; }
+  fetch('/store/api/cart/add/', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-CSRFToken':cookie('csrftoken')},
+    body: JSON.stringify(payload)
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if(d.ok) window.location.href='/store/cart/';
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
