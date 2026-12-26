@@ -4739,3 +4739,5 @@ body{
     height:42px !important;
   }
 }
+.discover-img{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}
+.discover-img img{width:100%;height:100%;object-fit:contain !important;padding:6px;box-sizing:border-box}
