@@ -79,6 +79,7 @@ class EmailOTP(models.Model):
     code = models.CharField(max_length=6)
     created_at = models.DateTimeField(auto_now_add=True)
     is_used = models.BooleanField(default=False)
+    attempts = models.IntegerField(default=0)
 
     def is_expired(self):
         # OTP go expire after 5 minutes

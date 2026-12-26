@@ -2,6 +2,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+  window.isLoggedIn = {{ user.is_authenticated|yesno:"true,false" }};
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/x-icon" href="{% static 'favicon.jpg' %}">
@@ -101,8 +104,7 @@
           <a class="drop-link" href="{% url 'dashboard' %}#message-center"><i class="fa-solid fa-envelope"></i> Message Center {% if global_unread_count > 0 %}<span class="badge-red">{{ global_unread_count }}</span>{% endif %}</a>
           <hr>
           <a class="drop-link" href="/dashboard/"><i class="fa-solid fa-gear"></i> Settings</a>
-          <a class="drop-link" href="/store/my-orders/"><i class="fa-solid fa-truck-fast"></i> Track Order</a>
-          <a class="drop-link" href="/dashboard/"><i class="fa-solid fa-circle-question"></i> Help Center</a>
+          <a class="drop-link" href="/store/track-order/"><i class="fa-solid fa-truck-fast"></i> Track Order</a>
         </div>
       </div>
       <a href="/store/cart/" class="aliex-cart-wrap"><span style="position:relative"><i class="fa-solid fa-cart-shopping icon"></i><span class="cart-badge" id="cartCount">0</span></span></a>

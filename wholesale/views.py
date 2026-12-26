@@ -97,6 +97,16 @@ def wholesale_detail(request, slug):
 @require_POST
 def add_wholesale_to_cart(request, slug=None):
     # Works for BOTH: POST /wholesale/add/<slug>/ AND JSON {"slug": "...", "cartons": 2}
+    if not request.user.is_authenticated:
+        if request.content_type and 'application/json' in request.content_type:
+            return JsonResponse({
+                "ok": False,
+                "requires_login": True,
+                "message": "Please login or register to use cart.",
+                "login_url": "/accounts/login/?next=/store/cart/",
+            }, status=401)
+        return redirect('/accounts/login/?next=/wholesale/')
+
     data = _parse_body(request)
     if not slug:
         slug = data.get("slug") or data.get("product_id") or data.get("id")

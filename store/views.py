@@ -19,6 +19,21 @@ from django.core.paginator import Paginator
 from .models import Product, ProductVariant, Category, Order, OrderItem, Coupon, Brand, HeroBanner, Cart, CartItem, FlashSale, FlashSaleItem, Review, Notification, Wishlist
 
 STOP_WORDS = {'img','image','photo','screenshot','whatsapp','download','picture','pic','jpg','jpeg','png','webp','wa','u','file','video','camera','gallery','dcim','snap','shot','edit','copy','new','final','untitled','document'}
+from functools import wraps
+
+def login_required_json(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return JsonResponse({
+                "ok": False,
+                "success": False,
+                "requires_login": True,
+                "message": "Please login or register to use cart.",
+                "login_url": "/accounts/login/?next=/store/cart/",
+            }, status=401)
+        return view_func(request, *args, **kwargs)
+    return wrapper
 
 def _clean_search_keywords(filename):
     if not filename:
@@ -42,21 +57,9 @@ def _normalize_phone(phone):
 
 def _get_user_orders(user):
     user_email = (getattr(user, 'email', '') or "").strip()
-    user_phone = _normalize_phone(getattr(user, 'phone', '') or "")
-    full_name = (getattr(user, 'full_name', '') or "").strip()
-    q = Q()
-    if user_email:
-        q |= Q(email__iexact=user_email)
-    if user_phone:
-        q |= Q(phone__iexact=user_phone)
-        if user_phone.startswith("0"):
-            q |= Q(phone__iexact="+234" + user_phone[1:])
-            q |= Q(phone__iexact="234" + user_phone[1:])
-    if full_name:
-        q |= Q(customer_name__iexact=full_name)
-    if not q:
+    if not user_email:
         return Order.objects.none()
-    return Order.objects.filter(q).distinct()
+    return Order.objects.filter(email__iexact=user_email).distinct()
 
 # === NEW: SAVED ADDRESS HELPER ===
 def _get_saved_address(request):
@@ -79,21 +82,13 @@ def _get_saved_address(request):
 # === END SAVED ADDRESS HELPER ===
 
 def _get_user_notifications_q(user):
-    user_email = (getattr(user, 'email', '') or "").strip()
-    user_phone = _normalize_phone(getattr(user, 'phone', '') or "")
-    q = Q(user=user)
-    if user_email:
-        q |= Q(email__iexact=user_email)
-    if user_phone:
-        q |= Q(phone__iexact=user_phone)
-        if user_phone.startswith("0"):
-            q |= Q(phone__iexact="+234" + user_phone[1:])
-            q |= Q(phone__iexact="234" + user_phone[1:])
-    return q
+    return Q(user=user)
+
 
 def _user_can_review(user, product):
     if not user or not user.is_authenticated:
         return False
+    
     orders = _get_user_orders(user)
     return orders.filter(status__iexact='delivered', items__product_id=product.pk).distinct().exists()
 
@@ -420,10 +415,13 @@ def _cart_item_for(product, qty, form="", flavor="", strength="", pack=""):
     variant = _get_product_variant(product, form, flavor, strength, pack)
     base_price = variant.display_price if variant else product.price
     base_price = Decimal(str(base_price))
-    if qty >= 50:
-        unit_price = (base_price * Decimal("0.80")).quantize(Decimal("0.01"))
+    flash_price = _get_flash_sale_price(product)
+    if flash_price is not None:
+        unit_price = Decimal(str(flash_price)).quantize(Decimal("0.01"))
+    elif qty >= 50:
+        unit_price = (base_price * Decimal("0.98")).quantize(Decimal("0.01"))
     elif qty >= 10:
-        unit_price = (base_price * Decimal("0.90")).quantize(Decimal("0.01"))
+        unit_price = (base_price * Decimal("0.985")).quantize(Decimal("0.01"))
     else:
         unit_price = base_price
     return {"id": str(product.slug), "slug": str(product.slug), "product_pk": product.pk, "name": product.name, "price": float(unit_price), "basePrice": float(base_price), "qty": qty, "form": form or "Capsule", "flavor": flavor or "Original", "strength": strength or "500mg", "pack": pack or "1 Pack", "image": product.image.url if product.image else ""}
@@ -460,6 +458,7 @@ def _parse_body(request):
         pass
     return request.POST
 
+@login_required_json
 @require_POST
 def add_to_cart(request):
     data = _parse_body(request)
@@ -611,6 +610,7 @@ def update_cart_qty_alias(request):
 def remove_cart_item(request):
     return remove_from_cart(request)
 
+@login_required
 def cart_page(request):
     cart = _get_db_cart(request)
     items = cart.items.select_related('product', 'wholesale_product').all()
@@ -624,7 +624,8 @@ def cart_page(request):
             it.review_count = it.product.review_count
             it.stars_display = it.product.stars_display
             it.latest_review = it.product.latest_review
-            total += it.product.price * it.quantity
+            verified = _cart_item_for(it.product, it.quantity, it.size, it.color, "", it.weight)
+            total += Decimal(str(verified["price"])) * it.quantity
     return render(request, 'store/cart.html', {'cart': cart, 'items': items, 'total': total, 'cart_items': _db_cart_to_list(cart)})
 
 @require_POST
@@ -638,6 +639,8 @@ def save_checkout_meta(request):
     request.session.modified = True
     return JsonResponse({"ok": True})
 
+
+@login_required
 @ensure_csrf_cookie
 def cart_view(request):
     more_to_love = get_more_to_love(10)
@@ -690,6 +693,8 @@ def _add_product_to_db_cart(request, slug, qty, form="", flavor="", strength="",
     item.save()
     return True
 
+
+@login_required
 @transaction.atomic
 @ensure_csrf_cookie
 def checkout(request):
@@ -882,13 +887,30 @@ def checkout(request):
         order.save(update_fields=["flash_sale_updated"])
     cart.items.all().delete()
     request.session["checkout_coupon"] = ""
+    request.session["last_order_number"] = order.order_number
     request.session.modified = True
     if payment_method == "paystack":
         return JsonResponse({"success": True, "message": "Order placed! Redirecting to Paystack...", "order_number": order.order_number, "total": float(total), "payment_method": "paystack", "paystack_url": f"/store/paystack/pay/{order.order_number}/"})
     return JsonResponse({"success": True, "message": "Order placed!", "order_number": order.order_number, "total": float(total), "payment_method": payment_method})
 
+def _can_access_order(request, order):
+    if request.user.is_staff:
+        return True
+    if request.session.get("last_order_number") == order.order_number:
+        return True
+    if request.user.is_authenticated:
+        return _get_user_orders(request.user).filter(pk=order.pk).exists()
+    return False
+
+def _pay_error_response(request, order, message):
+    if not _can_access_order(request, order):
+        return redirect("track_order")
+    return render(request, "store/order_success.html", {"order": order, "pay_error": message})
+
 def order_success_view(request, order_number):
     order = get_object_or_404(Order, order_number=order_number)
+    if not _can_access_order(request, order):
+        return redirect("track_order")
     return render(request, "store/order_success.html", {"order": order})
 
 @login_required(login_url='/accounts/login/')
@@ -963,7 +985,10 @@ def my_orders_view(request):
 
 @login_required(login_url='/accounts/login/')
 def order_detail_view(request, order_number):
-    order = get_object_or_404(Order, order_number=order_number)
+    if request.user.is_staff:
+        order = get_object_or_404(Order, order_number=order_number)
+    else:
+        order = get_object_or_404(_get_user_orders(request.user), order_number=order_number)
     return render(request, "store/order_detail.html", {"order": order})
 
 def _paystack_headers():
@@ -971,6 +996,8 @@ def _paystack_headers():
 
 def paystack_init(request, order_number):
     order = get_object_or_404(Order, order_number=order_number)
+    if not _can_access_order(request, order):
+        return redirect("track_order")
     if order.payment_status == "paid":
         return redirect("order_success", order_number=order.order_number)
     email = order.email or "customer@naturescure.ng"
@@ -997,8 +1024,14 @@ def paystack_verify(request, order_number):
         res = requests.get(f"https://api.paystack.co/transaction/verify/{reference}", headers=_paystack_headers(), timeout=20)
         data = res.json()
     except Exception:
-        return render(request, "store/order_success.html", {"order": order, "pay_error": "Verify fail, contact us."})
+        return _pay_error_response(request, order, "Verify fail, contact us.")
     if data.get("status") and data["data"].get("status") == "success":
+        expected_amount = int((Decimal(str(order.total)) * 100).to_integral_value())
+        paid_amount = data["data"].get("amount")
+        paid_currency = data["data"].get("currency")
+        paid_reference = data["data"].get("reference")
+        if paid_amount != expected_amount or paid_currency != "NGN" or paid_reference != reference:
+            return _pay_error_response(request, order, "Payment amount no match order total. Contact us.")
         if order.payment_status == "paid":
             return redirect("order_success", order_number=order.order_number)
         with transaction.atomic():
@@ -1072,10 +1105,10 @@ def paystack_verify(request, order_number):
             order.flash_sale_updated = True
             order.save(update_fields=["flash_sale_updated"])
         return redirect("order_success", order_number=order.order_number)
-    if order.payment_status != "paid":
+    if order.payment_status != "paid" and _can_access_order(request, order):
         order.payment_status = "failed"
         order.save(update_fields=["payment_status"])
-    return render(request, "store/order_success.html", {"order": order, "pay_error": "Payment no complete. Try again."})
+    return _pay_error_response(request, order, "Payment no complete. Try again.")
 
 @login_required(login_url='/accounts/login/')
 def payment_view(request):
@@ -1244,3 +1277,28 @@ def privacy_policy_view(request):
 
 def terms_view(request):
     return render(request, "store/terms.html")
+
+
+def track_order_view(request):
+    order = None
+    error = ""
+    order_number = ""
+    phone = ""
+    if request.method == "POST":
+        order_number = request.POST.get("order_number", "").strip()
+        phone = request.POST.get("phone", "").strip()
+        normalized = _normalize_phone(phone)
+        candidate = Order.objects.filter(order_number__iexact=order_number).prefetch_related("items").first()
+        if candidate and normalized and _normalize_phone(candidate.phone) == normalized:
+            order = candidate
+        else:
+            error = "Order no found. Check order number and phone number wey you use checkout."
+    steps = ["pending", "confirmed", "shipped", "out_for_delivery", "delivered"]
+    current_step = -1
+    if order:
+        status = (order.status or "pending").lower()
+        if status == "in_transit":
+            status = "shipped"
+        if status in steps:
+            current_step = steps.index(status)
+    return render(request, "store/track_order.html", {"order": order, "error": error, "order_number": order_number, "phone": phone, "steps": steps, "current_step": current_step})

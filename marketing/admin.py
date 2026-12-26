@@ -1,10 +1,14 @@
-from django.contrib import admin
-from .models import Customer, MarketingMessage
+import threading
 
-from django.contrib import admin
-from django.utils import timezone
-from .models import MarketingMessage, Customer
+from django.contrib import admin, messages
+from .models import Customer, MarketingMessage
 from .tasks import send_marketing_message
+
+def _send_in_background(campaign_id):
+    try:
+        send_marketing_message(campaign_id)
+    except Exception as e:
+        print(f"Marketing send failed {campaign_id}: {e}")
 
 @admin.register(MarketingMessage)
 class MarketingMessageAdmin(admin.ModelAdmin):
@@ -14,17 +18,27 @@ class MarketingMessageAdmin(admin.ModelAdmin):
 
     def send_now(self, request, queryset):
         for obj in queryset:
-            send_marketing_message.delay(obj.id)
+            threading.Thread(
+                target=_send_in_background,
+                args=(obj.id,),
+                daemon=True,
+            ).start()
         self.message_user(request, f"{queryset.count()} campaign(s) sending now!")
     send_now.short_description = "Send Now to All Users"
 
     def schedule_it(self, request, queryset):
         for obj in queryset:
             if obj.send_at:
-                send_marketing_message.apply_async(args=[obj.id], eta=obj.send_at)
+                # Cron job go pick am when time reach
+                obj.is_sent = False
+                obj.save(update_fields=['is_sent'])
                 self.message_user(request, f"Scheduled for {obj.send_at}")
             else:
-                self.message_user(request, "Pick send_at date/time first!", level='error')
+                self.message_user(
+                    request,
+                    "Pick send_at date/time first!",
+                    level=messages.ERROR,
+                )
     schedule_it.short_description = "Schedule for send_at time"
 
 @admin.register(Customer)

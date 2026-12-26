@@ -507,29 +507,46 @@ function PD_changeQty(d){
   PD_syncBulkActive();
   PD_updateTotal();
 }
-function PD_addToCart(slug){
-  if(!PD_checkQtyOk()) return;
+function PD_pendingPayload(slug, goCart){
   var qty = PD_QTY;
-  fetch('/store/api/cart/add/', {
+  return {slug: slug, qty: qty, quantity: qty, unit_price: PD_getBulkUnit(qty), form: PD_selForm, flavor: PD_selFlavor, strength: PD_selStrength, pack_size: PD_selPack, go_cart: !!goCart};
+}
+function PD_postAdd(payload){
+  return fetch('/store/api/cart/add/', {
     method: 'POST',
     headers: {'Content-Type':'application/json','X-CSRFToken': PD_getCookie('csrftoken')},
-    body: JSON.stringify({slug: slug, qty: qty, quantity: qty, unit_price: PD_getBulkUnit(qty), form: PD_selForm, flavor: PD_selFlavor, strength: PD_selStrength, pack_size: PD_selPack})
-  }).then(function(r){ return r.json(); }).then(function(d){
-    PD_toast('Added ' + qty + ' to cart ✅');
+    body: JSON.stringify(payload)
+  }).then(function(r){ return r.json().then(function(d){ return {status:r.status, d:d}; }); });
+}
+function PD_handleAdd(payload){
+  PD_postAdd(payload).then(function(res){
+    if(res.status === 401 || res.d.requires_login){
+      localStorage.setItem('pending_cart_add', JSON.stringify(payload));
+      window.location.href = '/accounts/login/?next=' + encodeURIComponent(window.location.pathname);
+      return;
+    }
+    if(!res.d.ok){ PD_toast(res.d.message || 'Could not add to cart'); return; }
+    PD_toast('Added ' + payload.qty + ' to cart ✅');
     PD_updateCartBadge();
+    if(payload.go_cart) window.location.href = '/store/cart/';
   }).catch(function(){ PD_toast('Could not add to cart, try again'); });
+}
+function PD_addToCart(slug){
+  if(!PD_checkQtyOk()) return;
+  PD_handleAdd(PD_pendingPayload(slug, false));
 }
 function PD_buyNow(slug){
   if(!PD_checkQtyOk()) return;
-  var qty = PD_QTY;
-  fetch('/store/api/cart/add/', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json','X-CSRFToken': PD_getCookie('csrftoken')},
-    body: JSON.stringify({slug: slug, qty: qty, quantity: qty, unit_price: PD_getBulkUnit(qty), form: PD_selForm, flavor: PD_selFlavor, strength: PD_selStrength, pack_size: PD_selPack})
-  }).then(function(r){ return r.json(); }).then(function(d){
-    window.location.href = '/store/cart/';
-  }).catch(function(){ PD_toast('Could not add to cart'); });
+  PD_handleAdd(PD_pendingPayload(slug, true));
 }
+// Resume pending add after login
+(function(){
+  if(!window.isLoggedIn) return;
+  var raw = localStorage.getItem('pending_cart_add');
+  if(!raw) return;
+  localStorage.removeItem('pending_cart_add');
+  try{ PD_handleAdd(JSON.parse(raw)); }catch(e){}
+})();
 function PD_pickOpt(btn, type, val){
   btn.parentElement.querySelectorAll('.opt-btn').forEach(function(b){ b.classList.remove('active'); });
   btn.classList.add('active');

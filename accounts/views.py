@@ -104,8 +104,12 @@ def verify_otp_view(request):
         return redirect("send_otp")
     if request.method == "POST":
         entered_code = (request.POST.get("code") or "").strip()
+        otp_record = EmailOTP.objects.filter(email=email, is_used=False).order_by("-created_at").first()
+        if otp_record and not otp_record.is_expired() and not constant_time_compare(otp_record.code, entered_code):
+            otp_record.attempts += 1
+            otp_record.save(update_fields=["attempts"])
         otp = EmailOTP.objects.filter(email=email, code=entered_code, is_used=False).order_by("-created_at").first()
-        if otp and not otp.is_expired() and constant_time_compare(otp.code, entered_code):
+        if otp and otp.attempts < 5 and not otp.is_expired() and constant_time_compare(otp.code, entered_code):
             otp.is_used = True
             otp.save(update_fields=["is_used"])
             name = request.session.get("otp_name", "")

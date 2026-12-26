@@ -46,6 +46,7 @@ urlpatterns = [
     # Coupon / Checkout / Orders
     path('api/coupon/validate/', views.validate_coupon, name='validate_coupon'),
     path('checkout/', views.checkout, name='checkout'),
+    path('track-order/', views.track_order_view, name='track_order'),
     path('order/success/<str:order_number>/', views.order_success_view, name='order_success'),
     path('order-success/<str:order_number>/', views.order_success_view, name='order_success_alias'),
     path('dashboard/', views.dashboard_view, name='dashboard'),

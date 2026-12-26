@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:720px;margin:30px auto;padding:16px">
+  <div style="background:#fff;border-radius:16px;padding:24px;box-shadow:0 4px 24px rgba(0,0,0,.08)">
+    <h2 style="margin:0 0 8px">Track Your Order</h2>
+    <p style="color:#666;margin:0 0 20px">Enter your order number and the phone number you used at checkout.</p>
+    <form method="post">
+      {% csrf_token %}
+      <label style="font-weight:700">Order Number</label>
+      <input name="order_number" value="{{ order_number }}" required placeholder="e.g. NC123456" style="width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:7px 0 15px;box-sizing:border-box">
+      <label style="font-weight:700">Phone Number</label>
+      <input name="phone" value="{{ phone }}" required placeholder="e.g. 08012345678" style="width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:7px 0 15px;box-sizing:border-box">
+      <button type="submit" style="width:100%;padding:14px;border:0;border-radius:10px;background:#0A7A42;color:#fff;font-weight:800;cursor:pointer">Track Order</button>
+    </form>
+    {% if error %}
+      <p style="background:#fef2f2;color:#dc2626;padding:12px;border-radius:10px;margin-top:16px">{{ error }}</p>
+    {% endif %}
+    {% if order %}
+      <hr style="border:0;border-top:1px solid #eee;margin:24px 0">
+      <h3 style="margin:0 0 6px">Order {{ order.order_number }}</h3>
+      <p style="color:#666;margin:0 0 18px">Placed {{ order.created_at|date:"d M Y, h:i A" }} · Payment: {{ order.payment_status|title }}</p>
+      {% if order.status == "cancelled" %}
+        <p style="background:#fef2f2;color:#dc2626;padding:12px;border-radius:10px;font-weight:800">This order has been cancelled.</p>
+      {% else %}
+        {% for step in steps %}
+          <div style="display:flex;gap:12px;align-items:center;padding:10px 0">
+            <span style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;background:{% if forloop.counter0 <= current_step %}#0A7A42{% else %}#d1d5db{% endif %}">{% if forloop.counter0 <= current_step %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+            <b style="color:{% if forloop.counter0 <= current_step %}#111{% else %}#999{% endif %}">{% if step == "out_for_delivery" %}Out for Delivery{% else %}{{ step|title }}{% endif %}
+          </div>
+        {% endfor %}
+      {% endif %}
+      <h4 style="margin:20px 0 8px">Items</h4>
+      {% for item in order.items.all %}
+        <div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f3f4f6">
+          <span>{{ item.product_name }} x {{ item.quantity }}</span>
+          <b>₦{{ item.subtotal|floatformat:0 }}</b>
+        </div>
+      {% endfor %}
+      <div style="display:flex;justify-content:space-between;padding:14px 0;font-size:18px">
+        <b>Total</b><b>₦{{ order.total|floatformat:0 }}</b>
+      </div>
+      <p style="color:#666">Delivery: {{ order.address }}, {{ order.state }}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

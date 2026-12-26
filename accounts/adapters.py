@@ -2,7 +2,11 @@ from allauth.account.adapter import DefaultAccountAdapter
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 
 
+    
+
 class CustomAccountAdapter(DefaultAccountAdapter):
+    def is_open_for_signup(self, request):
+        return False
     def get_logout_redirect_url(self, request):
         return '/accounts/login/'
 
