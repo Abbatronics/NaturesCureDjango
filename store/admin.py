@@ -40,7 +40,7 @@ class CategoryAdmin(admin.ModelAdmin):
     list_filter = ['parent']
     search_fields = ['name']
     prepopulated_fields = {'slug': ('name',)}
-    list_per_page = 20
+    list_per_page = 5
     autocomplete_fields = ['parent']
     def full_name(self, obj):
         return obj.get_full_path()
@@ -58,15 +58,15 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ['image_thumb', 'name', 'category', 'price', 'stock', 'stock_badge', 'is_flash_sale', 'is_best_seller', 'is_new', 'show_in_beauty', 'beauty_section', 'nutrition_information']
+    list_display = ['image_thumb', 'name', 'category', 'price', 'stock', 'stock_badge', 'is_flash_sale', 'is_best_seller','is_active', 'is_new', 'show_in_beauty', 'beauty_section']
     # FIX: is_flash_sale REMOVED from list_editable - list_editable uses queryset.update() and NEVER calls Product.save(), so tick from list would never create FlashSaleItem. Tick it inside Product detail page only.
-    list_editable = ['show_in_beauty', 'beauty_section']
+    list_editable = ['show_in_beauty', 'beauty_section', 'is_active', 'is_best_seller', 'is_new', 'is_flash_sale', 'price', 'stock']
     list_filter = ['category', 'is_flash_sale', 'show_in_beauty', LowStockFilter]
     search_fields = ['name']
     prepopulated_fields = {'slug': ('name',)}
     inlines = [ProductVariantInline]
     ordering = ['stock']
-    list_per_page = 20
+    list_per_page = 5
     autocomplete_fields = ['category']
     # FIX: Always call save() even from admin, so sync runs
     def save_model(self, request, obj, form, change):
