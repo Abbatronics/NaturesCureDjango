@@ -1,0 +1,10 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<p>Categories CSV <input type="file" name="categories" accept=".csv"></p>
+<p>Products CSV <input type="file" name="products" accept=".csv"></p>
+<p>Variants CSV <input type="file" name="variants" accept=".csv"></p>
+<p>Images ZIP <input type="file" name="images" accept=".zip"></p>
+<input type="submit" value="Import" class="default">
+</form>
+{% endblock %}

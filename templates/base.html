@@ -139,7 +139,7 @@
           <div id="cat-{{ cat.id }}" class="mega-cat-content" style="{% if not forloop.first %}display:none{% endif %}">
             <h4>Recommended</h4>
             <div class="mega-grid">
-              {% for p in cat.products.all|slice:":8" %}
+              {% for p in cat.active_products|slice:":8" %}
               <a class="mega-item" href="/store/shop/?q={{ p.name|urlencode }}">
                 {% if p.image %}<img src="{{ p.image.url }}" width="60" height="60" alt="{{ p.name }}">{% else %}<img src="{% static 'Natures-cure-logo.jpg' %}" width="60" height="60">{% endif %}
                 <span>{{ p.name }}</span>

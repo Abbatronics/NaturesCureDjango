@@ -1,7 +1,10 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from .models import Category, Product, ProductVariant, Coupon, Order, OrderItem, Cart, CartItem, FlashSale, FlashSaleItem, Brand, HeroBanner, Review, Notification
-
+from django.contrib import messages
+from django.shortcuts import render, redirect
+from django.urls import path
+from .importer import run_import
 LOW_STOCK_LIMIT = 5
 
 class LowStockFilter(admin.SimpleListFilter):
@@ -49,7 +52,7 @@ class CategoryAdmin(admin.ModelAdmin):
                 url = img.url
             except Exception:
                 url = str(img)
-            return format_html('<img src="{}" style="width:50px; height:50px; object-fit:cover; border-radius:8px;" />', url)
+            return format_html('<img src="{}" style="width:50px; height:50px; object-fit:contain; background:#fff; border-radius:8px;" />', url)
         return format_html('<span style="color:#999;">{}</span>', 'No image')
     image_thumb.short_description = 'Image'
 
@@ -60,6 +63,7 @@ class ProductAdmin(admin.ModelAdmin):
     list_editable = ['show_in_beauty', 'beauty_section']
     list_filter = ['category', 'is_flash_sale', 'show_in_beauty', LowStockFilter]
     search_fields = ['name']
+    prepopulated_fields = {'slug': ('name',)}
     inlines = [ProductVariantInline]
     ordering = ['stock']
     list_per_page = 20
@@ -72,9 +76,27 @@ class ProductAdmin(admin.ModelAdmin):
     stock_badge.short_description = 'Stock Alert'
     def image_thumb(self, obj):
         if getattr(obj, 'image', None):
-            return format_html('<img src="{}" style="width:50px; height:50px; object-fit:cover; border-radius:8px;" />', obj.image.url)
+            return format_html('<img src="{}" style="width:50px; height:50px; object-fit:contain; background:#fff; border-radius:8px;" />', obj.image.url)
         return format_html('<span style="color:#999;">{}</span>', 'No image')
     image_thumb.short_description = 'Image'
+
+    change_list_template = "admin/store/product/change_list.html"
+
+    def get_urls(self):
+        return [path("import/", self.admin_site.admin_view(self.import_view),
+                     name="store_product_import")] + super().get_urls()
+
+    def import_view(self, request):
+        if request.method == "POST":
+            try:
+                report = run_import(request.FILES.get("categories"), request.FILES.get("products"),
+                                    request.FILES.get("variants"), request.FILES.get("images"))
+                messages.success(request, " | ".join(report))
+            except Exception as e:
+                messages.error(request, f"Import failed: {e}")
+            return redirect("..")
+        return render(request, "admin/store_import.html",
+                      {**self.admin_site.each_context(request), "title": "Import Categories / Products"})
 
 @admin.register(ProductVariant)
 class ProductVariantAdmin(admin.ModelAdmin):

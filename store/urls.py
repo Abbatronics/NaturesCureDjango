@@ -9,8 +9,7 @@ urlpatterns = [
     path('flash-sale/', views.flash_sale_page, name='flash_sale'),
 
     # ===== SELLER PAGE - FOR FOREIGN SELLERS =====
-    path('sell-with-us/', views.seller_page, name='seller_page'),
-    path('seller/', views.seller_page, name='seller_page_alias'),
+    
 
     # ===== SEARCH - BOTH URLS, SO base.html + old code go work =====
     path('api/live-search/', views.live_search, name='live_search'),
@@ -63,9 +62,7 @@ urlpatterns = [
     path('beauty/', views.beauty_page, name='beauty'),
 
     # Seller Payment - Option 1
-    path('sell-with-us/pay/', views.seller_pay, name='seller_pay'),
-    path('sell-with-us/pay/<str:plan>/', views.seller_pay_init, name='seller_pay_init'),
-    path('sell-with-us/pay/verify/<str:reference>/', views.seller_pay_verify, name='seller_pay_verify'),
+    
     path('dashboard/notifications/read/', views.mark_notifications_read, name='mark_notifications_read'),
     path('return-policy/', views.return_policy_view, name='return_policy'),
     path("wishlist/", views.wishlist_view, name="wishlist"),

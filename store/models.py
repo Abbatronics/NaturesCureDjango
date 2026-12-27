@@ -114,6 +114,9 @@ class Category(models.Model):
 
 class Product(models.Model):
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True, related_name="products")
+    sku = models.CharField(max_length=50, unique=True, blank=True, null=True)
+    brand = models.CharField(max_length=100, blank=True, default="Nature's Cure Health")
+    is_active = models.BooleanField(default=True)
     name = models.CharField(max_length=200)
     slug = models.SlugField(unique=True, blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2)
@@ -190,6 +193,10 @@ class Product(models.Model):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.name)
+        if not self.sku:
+            self.sku = self.slug.upper()[:50]
+        if not self.brand:
+            self.brand = "Nature's Cure"
         super().save(*args, **kwargs)
         # FIX: Auto-sync Product tick -> FlashSaleItem, both directions
         try:

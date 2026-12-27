@@ -27,7 +27,7 @@ def send_marketing_message(message_id=None, message_text=None):
             recipients.add(e.strip().lower())
     recipients = list(recipients)
 
-    products = campaign.products.all()
+    products = campaign.products.filter(is_active=True)
     if not products.exists():
         from store.models import Product
         products = Product.objects.all().order_by('-created_at')[:9]

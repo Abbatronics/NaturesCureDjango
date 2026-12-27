@@ -14,7 +14,7 @@ def send_marketing_email(campaign):
     if not recipients:
         return 0
 
-    products = campaign.products.all()
+    products = campaign.products.filter(is_active=True)
     # If you no select products, use Best Sellers automatically
     if not products.exists():
         from store.models import Product
