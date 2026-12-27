@@ -270,12 +270,30 @@ def shop_page(request):
         products = products.order_by('-price')
     elif sort == 'name':
         products = products.order_by('name')
+    else:
+        import random
+        from django.db.models import Case, When, IntegerField
+        page_number = request.GET.get('page', '1')
+        filter_key = f"{q}|{cat}|{fmt}|{dietary}|{price}|{tag}"
+        if page_number in ('', '1') or request.session.get('shop_random_key') != filter_key:
+            product_ids = list(products.values_list('pk', flat=True))
+            random.shuffle(product_ids)
+            request.session['shop_random_ids'] = product_ids
+            request.session['shop_random_key'] = filter_key
+        else:
+            product_ids = request.session.get('shop_random_ids', [])
+        if product_ids:
+            preserved = Case(
+                *[When(pk=pk, then=pos) for pos, pk in enumerate(product_ids)],
+                output_field=IntegerField()
+            )
+            products = products.filter(pk__in=product_ids).order_by(preserved)
     categories = Category.objects.all().order_by("name")
     paginator = Paginator(products, 24)
     page_obj = paginator.get_page(request.GET.get('page'))
     _attach_ratings_and_sold(list(page_obj))
     return render(request, "store/shop.html", {"products": page_obj, "page_obj": page_obj, "categories": categories, "q": q, "current_cat": cat, "current_format": fmt, "current_dietary": dietary, "current_price": price, "current_sort": sort})
-
+    
 @ensure_csrf_cookie
 def product_detail(request, slug):
     product = get_object_or_404(Product, slug=slug, is_active=True)
