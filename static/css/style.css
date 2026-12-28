@@ -4908,11 +4908,21 @@ td img{
     object-fit:contain !important;
     border-radius:10px !important;
   }
-}@media (max-width:768px){
+}
+@media (max-width:768px){
   #productPopup .popup-card img{
     width:64px !important;
     height:64px !important;
     object-fit:contain !important;
     border:3px solid red !important;
   }
+}
+@media(max-width:600px){
+  .discover-grid .discover-card:nth-child(n+5){display:none}
+  .discover-grid.show-all .discover-card:nth-child(n+5){display:block}
+}@media(max-width:600px){
+  .iherb-scroll{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+  .iherb-scroll .iherb-card{min-width:0;max-width:none;width:auto}
+  .iherb-scroll .iherb-card:nth-child(n+5){display:none}
+  .iherb-scroll.show-all .iherb-card:nth-child(n+5){display:block}
 }
