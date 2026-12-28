@@ -4926,3 +4926,18 @@ td img{
   .iherb-scroll .iherb-card:nth-child(n+5){display:none}
   .iherb-scroll.show-all .iherb-card:nth-child(n+5){display:block}
 }
+@media(max-width:600px){
+  .footer{padding:28px 16px !important}
+  footer.footer .footer-top{display:grid !important;grid-template-columns:1fr 1fr !important;gap:20px !important}
+  .footer-top>div:first-child{grid-column:1/-1}
+  .footer-top>div:last-child{grid-column:1/-1}
+  .footer-bottom{flex-direction:column;align-items:center;gap:6px;text-align:center}
+}
+@media(max-width:600px){
+  .footer{padding:28px 16px !important}
+  footer.footer .footer-top{display:grid !important;grid-template-columns:1fr 1fr !important;gap:20px !important}
+  .footer-top>div:first-child{grid-column:1/-1}
+  .footer-top>div:last-child{grid-column:1/-1}
+  .footer-bottom{flex-direction:column !important;align-items:center !important;gap:8px !important;text-align:center}
+  .footer-bottom span{white-space:nowrap}
+}

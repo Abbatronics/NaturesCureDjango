@@ -31,6 +31,7 @@
 <script src="{% static 'js/lang.js' %}"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {% block extra_css %}{% endblock %}
+
 </head>
 <body>
 <div class="aliex-topbar">
@@ -228,11 +229,25 @@
   <div class="footer-top" style="max-width:1300px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px">
     <div><div class="footer-logo" style="display:flex;gap:10px;align-items:center"><img src="{% static 'Natures-cure-logo.jpg' %}" style="width:48px;height:48px;border-radius:10px"><b>NATURE'S CURE</b></div><p style="margin:12px 0;color:#BBB">Learn, Heal, Live Better. 100% Original Supplements in Kano City.</p><div class="socials" style="display:flex;gap:12px;font-size:20px"><a href="#" style="color:#fff"><i class="fab fa-whatsapp"></i></a><a href="#" style="color:#fff"><i class="fab fa-instagram"></i></a><a href="#" style="color:#fff"><i class="fab fa-facebook"></i></a><a href="#" style="color:#fff"><i class="fab fa-tiktok"></i></a><a href="#" style="color:#fff"><i class="fab fa-youtube"></i></a></div><div class="newsletter" style="display:flex;margin-top:12px"><input placeholder="Your email for health tips" style="flex:1;padding:10px;border-radius:10px 0 0 10px;border:none"><button style="background:#0A7A42;color:#fff;border:none;padding:10px 16px;border-radius:0 10px 10px 0">Join</button></div></div>
     <div><h3>Shop</h3><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Best Sellers</a><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Vitamins</a><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Collagen</a><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Omega 3</a></div>
-    <div><h3>Company</h3><a href="{% url 'home' %}#learn" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Learn</a><a href="{% url 'home' %}#consult" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Consult</a><a href="{% url 'home' %}#subscribe" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Subscribe</a></div>
-    <div><h3>Contact</h3><p>Kano City, Nigeria</p><p>WhatsApp: 09069064553/09067786259</p><p>Same Day Delivery</p></div>
+    <div><h3>Company</h3><a href="{% url 'home' %}#learn" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Learn</a><a href="{% url 'home' %}#consult" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Consult</a><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Wholesale</a><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Nature's Cure Cosmetics</a></div>
+    <div><h3>Contact</h3><p>Sabon Gari Market, Kano State</p><p>WhatsApp: 09069064553/09067786259</p><p>Open: Mon - Sunday, 9am - 6pm</p><p>Same Day Delivery in Kano, Nationwide Delivery Available</p><p>Payment: Pay on Delivery, Bank Transfer</p><a href="https://www.google.com/maps/search/?api=1&query=Sabon+Gari+Market+Kano" target="_blank" style="color:#0A7A42;display:block;margin:6px 0;text-decoration:none">Get Directions</a></div>
   </div>
-  <div class="footer-bottom" style="max-width:1300px;margin:24px auto 0;display:flex;justify-content:space-between;border-top:1px solid #333;padding-top:16px;font-size:13px;color:#888"><span>&copy; 2026 ABBATRONICS</span><span>NAFDAC APPROVED - PAY ON DELIVERY</span></div>
+  <div class="footer-bottom" style="max-width:1300px;margin:24px auto 0;display:flex;justify-content:space-between;border-top:1px solid #333;padding-top:16px;font-size:13px;color:#888"><span>&copy; 2026 ABBATRONICS</span><span><a href="#" style="color:#888;text-decoration:none">FAQ</a> &nbsp;|&nbsp; <a href="#" style="color:#888;text-decoration:none">Privacy Policy</a> &nbsp;|&nbsp; <a href="#" style="color:#888;text-decoration:none">Terms</a></span><span>NAFDAC APPROVED - PAY ON DELIVERY</span></div>
 </footer>
+<style>
+footer.footer .footer-top{display:grid !important;grid-template-columns:2fr 1fr 1fr 1fr !important;gap:24px !important}
+footer.footer .footer-bottom{display:flex !important;flex-direction:row !important;justify-content:space-between !important;align-items:center !important}
+footer.footer .footer-bottom a{display:inline !important}
+@media(max-width:600px){
+  .footer{padding:28px 16px !important}
+  footer.footer .footer-top{grid-template-columns:1fr 1fr !important;gap:20px !important}
+  .footer-top>div:first-child{grid-column:1/-1}
+  .footer-top>div:last-child{grid-column:1/-1}
+  footer.footer .footer-bottom{flex-direction:column !important;justify-content:center !important;gap:8px !important;text-align:center}
+  .footer-bottom span{white-space:nowrap}
+}
+</style>
+
 <div class="toast" id="toast">Added to cart!</div>
 <div class="live-popup" id="livePopup"><img src="https://i.pravatar.cc/100?img=12"><div><b>Aisha from Kano</b><br><span class="live-popup-sub">Just bought Vitamin C - 2 mins ago</span></div></div>
 <div id="leaves"></div>
