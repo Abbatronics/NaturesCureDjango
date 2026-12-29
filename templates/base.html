@@ -227,12 +227,46 @@
 {% block content %}{% endblock %}
 <footer class="footer" style="background:#111;color:#fff;padding:40px;margin-top:40px">
   <div class="footer-top" style="max-width:1300px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px">
-    <div><div class="footer-logo" style="display:flex;gap:10px;align-items:center"><img src="{% static 'Natures-cure-logo.jpg' %}" style="width:48px;height:48px;border-radius:10px"><b>NATURE'S CURE</b></div><p style="margin:12px 0;color:#BBB">Learn, Heal, Live Better. 100% Original Supplements in Kano City.</p><div class="socials" style="display:flex;gap:12px;font-size:20px"><a href="#" style="color:#fff"><i class="fab fa-whatsapp"></i></a><a href="#" style="color:#fff"><i class="fab fa-instagram"></i></a><a href="#" style="color:#fff"><i class="fab fa-facebook"></i></a><a href="#" style="color:#fff"><i class="fab fa-tiktok"></i></a><a href="#" style="color:#fff"><i class="fab fa-youtube"></i></a></div><div class="newsletter" style="display:flex;margin-top:12px"><input placeholder="Your email for health tips" style="flex:1;padding:10px;border-radius:10px 0 0 10px;border:none"><button style="background:#0A7A42;color:#fff;border:none;padding:10px 16px;border-radius:0 10px 10px 0">Join</button></div></div>
-    <div><h3>Shop</h3><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Best Sellers</a><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Vitamins</a><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Collagen</a><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Omega 3</a></div>
-    <div><h3>Company</h3><a href="{% url 'home' %}#learn" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Learn</a><a href="{% url 'home' %}#consult" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Consult</a><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Wholesale</a><a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Nature's Cure Cosmetics</a></div>
-    <div><h3>Contact</h3><p>Sabon Gari Market, Kano State</p><p>WhatsApp: 09069064553/09067786259</p><p>Open: Mon - Sunday, 9am - 6pm</p><p>Same Day Delivery in Kano, Nationwide Delivery Available</p><p>Payment: Pay on Delivery, Bank Transfer</p><a href="https://www.google.com/maps/search/?api=1&query=Sabon+Gari+Market+Kano" target="_blank" style="color:#0A7A42;display:block;margin:6px 0;text-decoration:none">Get Directions</a></div>
+    <div>
+      <a href="{% url 'home' %}" style="color:#fff;text-decoration:none"><div class="footer-logo" style="display:flex;gap:10px;align-items:center"><img src="{% static 'Natures-cure-logo.jpg' %}" style="width:48px;height:48px;border-radius:10px"><b>NATURE'S CURE</b></div></a>
+      <p style="margin:12px 0;color:#BBB">Learn, Heal, Live Better. 100% Original Supplements in Kano City.</p>
+      <div class="socials" style="display:flex;gap:12px;font-size:20px">
+        <a href="https://wa.me/2349069064553?text=Hello%20Nature%27s%20Cure" target="_blank" aria-label="WhatsApp" style="color:#fff"><i class="fab fa-whatsapp"></i></a>
+        <a href="https://www.instagram.com/naturescurepharmaceutical" target="_blank" aria-label="Instagram" style="color:#fff"><i class="fab fa-instagram"></i></a>
+        <a href="https://www.facebook.com/61596635492465" target="_blank" aria-label="Facebook" style="color:#fff"><i class="fab fa-facebook"></i></a>
+        <a href="https://www.youtube.com/channel/UCNtVsZdFw3TcJZGhbYsDj3Q" target="_blank" aria-label="YouTube" style="color:#fff"><i class="fab fa-youtube"></i></a>
+      </div>
+      <form class="newsletter" style="display:flex;margin-top:12px" onsubmit="window.open('https://wa.me/2349069064553?text='+encodeURIComponent('Hello, add me for health tips. My email: '+this.email.value),'_blank');return false">
+        <input name="email" type="email" required placeholder="Your email for health tips" style="flex:1;padding:10px;border-radius:10px 0 0 10px;border:none">
+        <button type="submit" style="background:#0A7A42;color:#fff;border:none;padding:10px 16px;border-radius:0 10px 10px 0">Join</button>
+      </form>
+    </div>
+    <div><h3>Shop</h3>
+      <a href="/store/shop/" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Best Sellers</a>
+      <a href="/store/shop/?q=vitamins" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Vitamins</a>
+      <a href="/store/shop/?q=collagen" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Collagen</a>
+      <a href="/store/shop/?q=omega+3" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Omega 3</a>
+    </div>
+    <div><h3>Company</h3>
+      <a href="{% url 'home' %}#learn" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Learn</a>
+      <a href="{% url 'home' %}#consult" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Consult</a>
+      <a href="https://wa.me/2349069064553?text=Hello%2C%20I%20want%20wholesale%20price" target="_blank" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Wholesale</a>
+      <a href="/store/shop/?q=cosmetics" style="color:#BBB;display:block;margin:6px 0;text-decoration:none">Nature's Cure Cosmetics</a>
+    </div>
+    <div><h3>Contact</h3>
+      <p><a href="https://www.google.com/maps/search/?api=1&query=Sabon+Gari+Market+Kano" target="_blank" style="color:#BBB;text-decoration:none">Sabon Gari Market, Kano State</a></p>
+      <p>WhatsApp: <a href="https://wa.me/2349069064553" target="_blank" style="color:#BBB">09069064553</a>/<a href="https://wa.me/2349067786259" target="_blank" style="color:#BBB">09067786259</a></p>
+      <p>Open: Mon - Sunday, 9am - 6pm</p>
+      <p>Same Day Delivery in Kano, Nationwide Delivery Available</p>
+      <p>Payment: Pay on Delivery, Bank Transfer</p>
+      <a href="https://www.google.com/maps/search/?api=1&query=Sabon+Gari+Market+Kano" target="_blank" style="color:#0A7A42;display:block;margin:6px 0;text-decoration:none">Get Directions</a>
+    </div>
   </div>
-  <div class="footer-bottom" style="max-width:1300px;margin:24px auto 0;display:flex;justify-content:space-between;border-top:1px solid #333;padding-top:16px;font-size:13px;color:#888"><span>&copy; 2026 ABBATRONICS</span><span><a href="#" style="color:#888;text-decoration:none">FAQ</a> &nbsp;|&nbsp; <a href="#" style="color:#888;text-decoration:none">Privacy Policy</a> &nbsp;|&nbsp; <a href="#" style="color:#888;text-decoration:none">Terms</a></span><span>NAFDAC APPROVED - PAY ON DELIVERY</span></div>
+  <div class="footer-bottom" style="max-width:1300px;margin:24px auto 0;display:flex;justify-content:space-between;border-top:1px solid #333;padding-top:16px;font-size:13px;color:#888">
+    <span>&copy; 2026 ABBATRONICS</span>
+    <span><a href="https://wa.me/2349069064553?text=Hello%2C%20I%20have%20a%20question" target="_blank" style="color:#888;text-decoration:none">FAQ</a> &nbsp;|&nbsp; <a href="{% url 'home' %}#learn" style="color:#888;text-decoration:none">Privacy Policy</a> &nbsp;|&nbsp; <a href="{% url 'home' %}#consult" style="color:#888;text-decoration:none">Terms</a></span>
+    <span>NAFDAC APPROVED - PAY ON DELIVERY</span>
+  </div>
 </footer>
 <style>
 footer.footer .footer-top{display:grid !important;grid-template-columns:2fr 1fr 1fr 1fr !important;gap:24px !important}
