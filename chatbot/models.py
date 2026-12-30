@@ -15,6 +15,7 @@ class LiveChatSession(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     is_new_request = models.BooleanField(default=False)
+    current_page = models.CharField(max_length=500, blank=True, default='')
 
     def __str__(self):
         return f"{self.customer_name} - {self.status}"

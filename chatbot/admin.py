@@ -3,6 +3,8 @@ from django.shortcuts import render, get_object_or_404
 from django.http import JsonResponse
 from django.urls import path
 from django.utils.html import format_html
+from django.utils import timezone
+from django.db.models import Case, When, Value, IntegerField
 import json
 from .models import AgentProfile, LiveChatSession, LiveChatMessage
 
@@ -32,15 +34,82 @@ class AgentProfileAdmin(admin.ModelAdmin):
 
 @admin.register(LiveChatSession)
 class LiveChatSessionAdmin(admin.ModelAdmin):
-    list_display = ['id', 'customer_name', 'phone', 'status_colored', 'updated_at', 'open_chat_btn']
+    list_display = ['id', 'status_colored', 'customer_display', 'page_display', 'last_message', 'waiting_for', 'updated_at', 'open_chat_btn']
     list_filter = ['status']
-    search_fields = ['customer_name', 'phone']
-    ordering = ['-updated_at']
+    search_fields = ['customer_name', 'phone', 'email']
+    ordering = []
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.annotate(priority=Case(
+            When(status='waiting', then=Value(0)),
+            When(status='active', then=Value(1)),
+            When(status='ai', then=Value(2)),
+            default=Value(3), output_field=IntegerField(),
+        )).order_by('priority', '-updated_at')
 
     def status_colored(self, obj):
-        colors = {'waiting': 'orange', 'active': 'green', 'closed': 'grey'}
-        return format_html('<b style="color:{}">{}</b>', colors.get(obj.status, 'black'), obj.status.upper())
+        labels = {
+            'waiting': ('WAITING FOR AGENT', '#c0392b'),
+            'active': ('ACTIVE', '#1e8449'),
+            'ai': ('AI ONLY', '#5d6d7e'),
+            'closed': ('CLOSED', '#999999'),
+        }
+        label, color = labels.get(obj.status, (obj.status.upper(), 'black'))
+        if obj.status == 'waiting' and obj.is_new_request:
+            label = 'NEW - WAITING FOR AGENT'
+        return format_html('<b style="background:{};color:#fff;padding:3px 8px;border-radius:10px;white-space:nowrap">{}</b>', color, label)
     status_colored.short_description = 'Status'
+
+    def customer_display(self, obj):
+        name = obj.customer_name or 'Guest'
+        contact = obj.phone or obj.email or ''
+        if contact:
+            return format_html('<b>{}</b><br><span style="color:#666">{}</span>', name, contact)
+        return format_html('<b>{}</b>', name)
+    customer_display.short_description = 'Customer'
+
+    def page_display(self, obj):
+        page = (obj.current_page or '').strip()
+        if not page:
+            return '-'
+        names = {
+            '/': 'Home',
+            '/shop/': 'Shop',
+            '/cart/': 'Cart',
+            '/checkout/': 'Checkout',
+            '/login/': 'Login',
+            '/register/': 'Register',
+            '/account/': 'My Account',
+            '/orders/': 'My Orders',
+        }
+        label = names.get(page)
+        if not label:
+            if '/product/' in page:
+                label = 'Product: ' + page.strip('/').split('/')[-1].replace('-', ' ').title()
+            elif '/category/' in page:
+                label = 'Category: ' + page.strip('/').split('/')[-1].replace('-', ' ').title()
+            else:
+                label = page
+        return format_html('<b>{}</b>', label)
+    page_display.short_description = 'Page'
+
+    def last_message(self, obj):
+        m = obj.messages.exclude(sender='system').order_by('-id').first()
+        if not m:
+            return '-'
+        text = m.message[:70] + ('...' if len(m.message) > 70 else '')
+        return format_html('<span style="color:#888">{}:</span> {}', m.sender, text)
+    last_message.short_description = 'Last Message'
+
+    def waiting_for(self, obj):
+        if obj.status != 'waiting':
+            return '-'
+        mins = int((timezone.now() - obj.updated_at).total_seconds() // 60)
+        if mins < 1:
+            return format_html('<b style="color:#c0392b">just now</b>')
+        return format_html('<b style="color:#c0392b">{} min</b>', mins)
+    waiting_for.short_description = 'Waiting'
 
     def open_chat_btn(self, obj):
         return format_html('<a class="button" href="chat/{}/">💬 OPEN CHAT</a>', obj.id)

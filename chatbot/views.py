@@ -1,4 +1,5 @@
 import json
+from urllib.parse import urlparse
 import re
 import requests
 from django.http import JsonResponse
@@ -101,6 +102,22 @@ def chat_api(request):
     session_id = data.get('session_id')
     client_id = data.get('client_id') or f"anon-{request.session.session_key}"
     low = message.lower()
+    if request.user.is_authenticated:
+        cust_name = getattr(request.user, 'full_name', '') or request.user.email
+        cust_phone = getattr(request.user, 'phone', '') or ''
+        cust_email = request.user.email
+    else:
+        cust_name = data.get('name', 'Customer')
+        cust_phone = data.get('phone', '')
+        cust_email = data.get('email', '')
+    if request.user.is_authenticated and session_id:
+        upd = {'customer_name': cust_name, 'email': cust_email}
+        if cust_phone:
+            upd['phone'] = cust_phone
+        LiveChatSession.objects.filter(id=session_id).update(**upd)
+    page_path = data.get('page') or urlparse(request.META.get('HTTP_REFERER', '')).path
+    if session_id and page_path:
+        LiveChatSession.objects.filter(id=session_id).update(current_page=page_path)
     if not message:
         return JsonResponse({'reply': 'Please type a message.', 'session_id': session_id})
 
@@ -135,7 +152,17 @@ def chat_api(request):
             try: session.save()
             except: pass
             return JsonResponse({'reply': 'You are already connected to a live agent. Please wait, a real person will reply soon.', 'session_id': session.id, 'is_live': True, 'live_chat': True})
-        session = LiveChatSession.objects.create(customer_name=data.get('name', 'Customer'), phone=data.get('phone', ''), status='waiting', is_new_request=True)
+        if session:
+            session.status = 'waiting'
+            session.is_new_request = True
+            if cust_name and cust_name != 'Customer':
+                session.customer_name = cust_name
+            if cust_phone:
+                session.phone = cust_phone
+            if cust_email:
+                session.email = cust_email
+        else:
+            session = LiveChatSession.objects.create(customer_name=cust_name, phone=cust_phone, email=cust_email, current_page=page_path, status='waiting', is_new_request=True)
         try:
             session.client_id = client_id
             session.save()
@@ -151,7 +178,7 @@ def chat_api(request):
 
     if not session:
         try:
-            session = LiveChatSession.objects.create(customer_name=data.get('name', 'Customer'), phone=data.get('phone', ''), status='ai', is_new_request=False)
+            session = LiveChatSession.objects.create(customer_name=cust_name, phone=cust_phone, email=cust_email, current_page=page_path, status='ai', is_new_request=False)
             try:
                 session.client_id = client_id
                 session.save()
