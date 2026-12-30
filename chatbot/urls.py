@@ -9,6 +9,7 @@ urlpatterns = [
 
     # Live Chat - Customer polling
     path('live-chat/poll/<int:session_id>/', views.live_chat_poll, name='live_chat_poll'),
+    path('live-chat/page-ping/', views.page_ping, name='page_ping'),
     path('live-chat/send-agent/<int:session_id>/', views.live_chat_send_agent, name='live_chat_send_agent'),
 
     # Agent Dashboard

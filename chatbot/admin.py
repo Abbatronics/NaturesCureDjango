@@ -39,6 +39,9 @@ class LiveChatSessionAdmin(admin.ModelAdmin):
     search_fields = ['customer_name', 'phone', 'email']
     ordering = []
 
+    class Media:
+        js = ('chatbot/admin_live.js',)
+
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.annotate(priority=Case(
@@ -73,6 +76,11 @@ class LiveChatSessionAdmin(admin.ModelAdmin):
         page = (obj.current_page or '').strip()
         if not page:
             return '-'
+        # the shop lives under /store/, so /store/ is Home, /store/cart/ is Cart
+        if page == '/store' or page == '/store/':
+            page = '/'
+        elif page.startswith('/store/'):
+            page = page[len('/store'):]
         names = {
             '/': 'Home',
             '/shop/': 'Shop',

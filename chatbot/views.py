@@ -341,6 +341,26 @@ def create_payment(request):
         return JsonResponse({'error': 'Could not create payment link - check PAYSTACK_SECRET_KEY'}, status=400)
     return JsonResponse({'error': 'POST only'}, status=405)
 
+@csrf_exempt
+def page_ping(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+        except:
+            data = {}
+        sid = data.get('session_id')
+        page = (data.get('page') or '')[:500]
+        if sid and page:
+            upd = {'current_page': page}
+            if request.user.is_authenticated:
+                upd['customer_name'] = getattr(request.user, 'full_name', '') or request.user.email
+                upd['email'] = request.user.email
+                if getattr(request.user, 'phone', ''):
+                    upd['phone'] = request.user.phone
+            LiveChatSession.objects.filter(id=sid).update(**upd)
+        return JsonResponse({'ok': True})
+    return JsonResponse({'ok': False})
+
 def live_chat_poll(request, session_id):
     messages = LiveChatMessage.objects.filter(session_id=session_id).order_by('id')
     data = [{'id': m.id, 'sender': m.sender, 'message': m.message, 'time': m.created_at.strftime('%H:%M')} for m in messages]
