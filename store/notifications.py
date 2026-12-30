@@ -7,12 +7,12 @@ from .models import Notification
 User = get_user_model()
 
 MESSAGES = {
-    'pending': ("Order Received ✅", "We don receive your order {order_number}. We go confirm am soon."),
-    'confirmed': ("Payment Confirmed ✅", "We don confirm your payment for order {order_number}. Thank you!"),
-    'processing': ("Order Dey Process ⚙️", "Your order {order_number} dey process now. We dey prepare am."),
-    'shipped': ("Order Don Leave 🚚", "Good news! Your order {order_number} don leave our shop, e dey on the way."),
-    'delivered': ("Delivered 🎉", "Your order {order_number} don deliver. Thank you for shopping with NaturesCure!"),
-    'cancelled': ("Order Cancelled ❌", "Sorry, your order {order_number} don cancel. Contact us if you no understand."),
+    'pending': ("Order Received ✅", "We have received your order {order_number}. We will confirm it shortly."),
+    'confirmed': ("Payment Confirmed ✅", "We have confirmed your payment for order {order_number}. Thank you!"),
+    'processing': ("Order Processing ⚙️", "Your order {order_number} is now being processed. We are preparing it for delivery."),
+    'shipped': ("Order Shipped 🚚", "Good news! Your order {order_number} has left our store and is on its way to you."),
+    'delivered': ("Delivered 🎉", "Your order {order_number} has been delivered. Thank you for shopping with NaturesCure!"),
+    'cancelled': ("Order Cancelled ❌", "Sorry, your order {order_number} has been cancelled. Please contact us if you need assistance."),
 }
 
 def _send_email_async(subject, message, recipient):
@@ -53,7 +53,7 @@ def notify_order_status(order, old_status=None):
             target=_send_email_async,
             args=(
                 f"{title} - Order {order.order_number}",
-                f"Hi {order.customer_name},\n\n{message}\n\nTrack your order for your dashboard.",
+                f"Hi {order.customer_name},\n\n{message}\n\nYou can track your order from your dashboard.",
                 order.email,
             ),
             daemon=True,

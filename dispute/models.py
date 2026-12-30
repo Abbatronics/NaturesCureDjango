@@ -49,3 +49,16 @@ class Dispute(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.product_name} - {self.status}"
+
+class WalletTransaction(models.Model):
+    TYPE_CHOICES = [('credit', 'Credit'), ('debit', 'Debit')]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='wallet_transactions')
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    transaction_type = models.CharField(max_length=10, choices=TYPE_CHOICES)
+    description = models.CharField(max_length=255, blank=True)
+    order = models.ForeignKey('store.Order', on_delete=models.SET_NULL, null=True, blank=True, related_name='wallet_transactions')
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        ordering = ['-created_at']
+    def __str__(self):
+        return f"{self.user} {self.transaction_type} ₦{self.amount}"

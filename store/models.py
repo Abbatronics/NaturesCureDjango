@@ -264,10 +264,11 @@ class Coupon(models.Model):
 class Order(models.Model):
     STATUS_CHOICES = [('pending', 'Pending - New Order'), ('confirmed', 'Confirmed'), ('processing', 'Processing'), ('shipped', 'Shipped - On The Way'), ('delivered', 'Delivered'), ('cancelled', 'Cancelled')]
     PAYMENT_CHOICES = [('cod', 'Pay on Delivery'), ('paystack', 'Paystack - Pay Now'), ('flutterwave', 'Flutterwave - Pay Now'), ('transfer', 'Direct Bank Transfer'), ('opay', 'OPay'), ('wallet', 'Wallet')]
-    PAYMENT_STATUS = [('unpaid', 'Not Paid'), ('paid', 'Paid'), ('failed', 'Failed')]
+    PAYMENT_STATUS = [('unpaid', 'Not Paid'), ('paid', 'Paid'), ('failed', 'Failed'), ('refunded', 'Refunded')]
     def generate_ref_number():
         return datetime.now().strftime("%Y%m%d") + ''.join(str(random.randint(0, 9)) for _ in range(8))
     order_number = models.CharField(max_length=20, unique=True, default=generate_ref_number, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='orders')
     customer_name = models.CharField(max_length=200)
     phone = models.CharField(max_length=50)
     email = models.EmailField(blank=True, null=True)
@@ -296,12 +297,10 @@ class Order(models.Model):
         return f"{self.order_number} - {self.customer_name} - ₦{self.total}"
     def save(self, *args, **kwargs):
         old_status = None
-        old_restored = False
         if self.pk:
-            old = Order.objects.filter(pk=self.pk).first()
+            old = Order.objects.filter(pk=self.pk).values("status").first()
             if old:
-                old_status = old.status
-                old_restored = old.stock_restored
+                old_status = old["status"]
         if not self.order_number:
             while True:
                 code = "NC-" + "".join(random.choices(string.digits, k=4))
@@ -311,10 +310,22 @@ class Order(models.Model):
         super().save(*args, **kwargs)
         new_status = (self.status or "").lower()
         is_becoming_cancelled = new_status == "cancelled" and (old_status or "").lower() != "cancelled"
-        if is_becoming_cancelled and not old_restored and not self.stock_restored:
-            self._restore_stock_for_cancel()
-            Order.objects.filter(pk=self.pk).update(stock_restored=True)
-            self.stock_restored = True
+        if is_becoming_cancelled:
+            claimed = Order.objects.filter(pk=self.pk, stock_restored=False).update(stock_restored=True)
+            if claimed:
+                self.stock_restored = True
+                stock_was_deducted = not (self.payment_method == "paystack" and self.payment_status != "paid")
+                if stock_was_deducted:
+                    self._restore_stock_for_cancel()
+                if self.coupon_code:
+                    Coupon.objects.filter(code__iexact=self.coupon_code, used_count__gt=0).update(used_count=F("used_count") - 1)
+                if self.payment_method == "wallet" and self.payment_status == "paid" and self.user_id:
+                    from dispute.models import Wallet, WalletTransaction
+                    wallet, _ = Wallet.objects.get_or_create(user_id=self.user_id)
+                    Wallet.objects.filter(pk=wallet.pk).update(balance=F("balance") + self.total)
+                    WalletTransaction.objects.create(user_id=self.user_id, amount=self.total, transaction_type="credit", description=f"Order {self.order_number} cancelled - Wallet refund", order=self)
+                    Order.objects.filter(pk=self.pk).update(payment_status="refunded")
+                    self.payment_status = "refunded"
         if old_status != self.status:
             from .notifications import notify_order_status
             notify_order_status(self, old_status)
@@ -322,7 +333,7 @@ class Order(models.Model):
         for item in self.items.all():
             try:
                 qty = int(item.quantity or 0)
-            except:
+            except Exception:
                 qty = 0
             if qty <= 0:
                 continue
@@ -332,28 +343,30 @@ class Order(models.Model):
                     wp_name = (item.product_name or "").replace(" - WHOLESALE", "").strip()
                     wp = WholesaleProduct.objects.filter(name__iexact=wp_name).first()
                     if wp:
-                        WholesaleProduct.objects.filter(pk=wp.pk).update(stock_cartons=F("stock_cartons") + qty)
-                    continue
+                        WholesaleProduct.objects.filter(pk=wp.pk).update(stock_cartons=F("stock_cartons") + qty, sold_count=F("sold_count") - qty)
                 except Exception:
-                    continue
+                    pass
+                continue
+            if not item.product_id:
+                continue
             variant = None
-            try:
-                v_text = (item.variant or "").strip()
-                if v_text and v_text != "Default":
-                    parts = [p.strip() for p in v_text.split(" / ") if p.strip()]
-                    candidates = ProductVariant.objects.filter(product_id=item.product_id)
-                    for cand in candidates:
-                        cand_vals = [str(getattr(cand, f) or "").strip() for f in ["form", "flavor", "strength", "pack_size"]]
-                        if parts and all(p in cand_vals for p in parts):
-                            variant = cand
-                            break
-            except:
-                variant = None
+            v_text = (item.variant or "").strip()
+            if v_text and v_text != "Default":
+                parts = [p.strip() for p in v_text.split(" / ") if p.strip()]
+                for cand in ProductVariant.objects.filter(product_id=item.product_id):
+                    cand_vals = [str(getattr(cand, f) or "").strip() for f in ["form", "flavor", "strength", "pack_size"]]
+                    if parts and all(p in cand_vals for p in parts):
+                        variant = cand
+                        break
             if variant:
                 ProductVariant.objects.filter(pk=variant.pk).update(stock=F("stock") + qty)
             else:
-                if item.product_id:
-                    Product.objects.filter(pk=item.product_id).update(stock=F("stock") + qty)
+                Product.objects.filter(pk=item.product_id).update(stock=F("stock") + qty)
+            if self.flash_sale_updated:
+                try:
+                    FlashSaleItem.objects.filter(product_id=item.product_id, flash_sale__is_active=True).update(sold_count=F("sold_count") - qty)
+                except Exception:
+                    pass
     class Meta:
         ordering = ['-created_at']
 

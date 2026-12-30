@@ -200,7 +200,7 @@
     <form method="POST" action="{% url 'submit_review' p.slug %}">
       {% csrf_token %}
       <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px">Your Name *</label>
-      <input type="text" name="name" required value="{{ request.user.username }}" placeholder="e.g. Abba" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;margin-bottom:14px">
+      <input type="text" name="name" required value="{{ request.user.full_name|default:request.user.email }}" placeholder="e.g. Abba" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;margin-bottom:14px">
       <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px">Your Rating *</label>
       <div id="PD_starPick" class="pd-star-pick">
         <span data-v="1" onclick="PD_pickStar(1)"><svg viewBox="0 0 24 24" fill="#F68B1E"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>

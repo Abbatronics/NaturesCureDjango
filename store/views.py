@@ -13,8 +13,10 @@ import requests
 import random
 import re
 import os
+import uuid
 from django.utils import timezone
 from django.conf import settings
+from django.db import transaction
 from django.core.paginator import Paginator
 from .models import Product, ProductVariant, Category, Order, OrderItem, Coupon, Brand, HeroBanner, Cart, CartItem, FlashSale, FlashSaleItem, Review, Notification, Wishlist
 
@@ -57,10 +59,9 @@ def _normalize_phone(phone):
 
 def _get_user_orders(user):
     user_email = (getattr(user, 'email', '') or "").strip()
-    if not user_email:
-        return Order.objects.none()
-    return Order.objects.filter(email__iexact=user_email).distinct()
-
+    if user_email:
+        return Order.objects.filter(Q(user=user) | Q(email__iexact=user_email, user__isnull=True)).distinct()
+    return Order.objects.filter(user=user).distinct()
 # === NEW: SAVED ADDRESS HELPER ===
 def _get_saved_address(request):
     if request.user.is_authenticated:
@@ -319,7 +320,7 @@ def product_detail(request, slug):
         comment = request.POST.get('comment', '').strip()
         title = request.POST.get('title', '').strip()
         if 1 <= rating <= 5 and comment:
-            Review.objects.create(product=product, user=request.user if request.user.is_authenticated else None, name=name or (request.user.username if request.user.is_authenticated else 'Guest'), rating=rating, title=title, comment=comment, is_approved=True)
+            Review.objects.create(product=product, user=request.user if request.user.is_authenticated else None, name=name or ((request.user.full_name or request.user.email) if request.user.is_authenticated else 'Guest'), rating=rating, title=title, comment=comment, is_approved=True)
             return redirect('product_detail', slug=slug)
     available_stock = product.stock
     is_out_of_stock = product.stock <= 0
@@ -351,7 +352,7 @@ def submit_review(request, slug):
         if is_json:
             return JsonResponse({"ok": False, "message": "Rating 1-5 and comment required"}, status=400)
         return redirect('product_detail', slug=slug)
-    Review.objects.create(product=product, user=request.user if request.user.is_authenticated else None, name=name or (request.user.username if request.user.is_authenticated else 'Guest'), rating=rating, title=title, comment=comment, is_approved=True)
+    Review.objects.create(product=product, user=request.user if request.user.is_authenticated else None, name=name or ((request.user.full_name or request.user.email) if request.user.is_authenticated else 'Guest'), rating=rating, title=title, comment=comment, is_approved=True) 
     _attach_ratings_to_product(product)
     if is_json:
         return JsonResponse({"ok": True, "message": "Review added", "avg_rating": product.avg_rating, "review_count": product.review_count, "stars": product.stars_display})
@@ -708,7 +709,7 @@ def _add_product_to_db_cart(request, slug, qty, form="", flavor="", strength="",
 @login_required
 @transaction.atomic
 @ensure_csrf_cookie
-def checkout(request):
+def _checkout_inner(request):
     if request.method == "GET":
         product_slug = request.GET.get("product")
         if product_slug:
@@ -761,7 +762,7 @@ def checkout(request):
     name = str(data.get("name", "")).strip()
     phone = str(data.get("phone", "")).strip()
     address = str(data.get("address", "")).strip()
-    email = str(data.get("email", "")).strip()
+    email = str(data.get("email", "")).strip() or (request.user.email or "")
     state = str(data.get("state", request.session.get("checkout_state", "Lagos"))).strip() or "Lagos"
     note = str(data.get("note", "")).strip()
     payment_method = str(data.get("pay", "cod")).strip().lower()
@@ -841,19 +842,17 @@ def checkout(request):
         try:
             from dispute.models import Wallet
             wallet_obj, _ = Wallet.objects.get_or_create(user=request.user, defaults={"balance": Decimal("0.00")})
-        except Exception as e:
+            wallet_obj = Wallet.objects.select_for_update().get(pk=wallet_obj.pk)
+        except Exception:
             return JsonResponse({"success": False, "message": "Wallet not available."}, status=400)
         if wallet_obj.balance < total:
             return JsonResponse({"success": False, "message": f"Wallet balance ₦{wallet_obj.balance} not enough for ₦{total}."}, status=400)
-    order = Order.objects.create(customer_name=name, phone=phone, email=email or None, address=address, state=state, note=note, subtotal=subtotal, shipping_fee=shipping, extra_discount=extra_discount, coupon_code=coupon.code if coupon else "", coupon_discount=coupon_discount, total=total, payment_method=payment_method, payment_status="unpaid", status="pending")
+    order = Order.objects.create(user=request.user, customer_name=name, phone=phone, email=email or None, address=address, state=state, note=note, subtotal=subtotal, shipping_fee=shipping, extra_discount=extra_discount, coupon_code=coupon.code if coupon else "", coupon_discount=coupon_discount, total=total, payment_method=payment_method, payment_status="unpaid", status="pending")
     if payment_method == "wallet" and wallet_obj is not None:
         wallet_obj.balance -= total
         wallet_obj.save(update_fields=["balance"])
-        try:
-            from store.models import WalletTransaction
-            WalletTransaction.objects.create(user=request.user, amount=-total, transaction_type="debit", description=f"Order {order.order_number} - Paid with Wallet", order=order)
-        except Exception:
-            pass
+        from dispute.models import WalletTransaction
+        WalletTransaction.objects.create(user=request.user, amount=total, transaction_type="debit", description=f"Order {order.order_number} - Paid with Wallet", order=order)
         order.payment_status = "paid"
         order.save(update_fields=["payment_status"])
     for kind, product, item, unit_price, qty, line_total in verified_items:
@@ -906,6 +905,12 @@ def checkout(request):
         return JsonResponse({"success": True, "message": "Order placed! Redirecting to Paystack...", "order_number": order.order_number, "total": float(total), "payment_method": "paystack", "paystack_url": f"/store/paystack/pay/{order.order_number}/"})
     return JsonResponse({"success": True, "message": "Order placed!", "order_number": order.order_number, "total": float(total), "payment_method": payment_method})
 
+def checkout(request):
+    try:
+        return _checkout_inner(request)
+    except ValueError as e:
+        return JsonResponse({"success": False, "message": str(e)}, status=400)
+    
 def _can_access_order(request, order):
     if request.user.is_staff:
         return True
@@ -942,11 +947,9 @@ def dashboard_view(request):
     google_name = None
     try:
         from allauth.socialaccount.models import SocialAccount
-        acc = SocialAccount.objects.filter(user=user, provider='google').first()
+        acc = SocialAccount.objects.filter(user=user, provider__icontains='google').first()
         if acc:
-            google_avatar = acc.get_avatar_url()
-            if not google_avatar:
-                google_avatar = acc.extra_data.get('picture')
+            google_avatar = acc.extra_data.get('picture')
             google_name = acc.extra_data.get('name')
     except Exception:
         pass
@@ -1012,7 +1015,8 @@ def paystack_init(request, order_number):
         return redirect("order_success", order_number=order.order_number)
     email = order.email or "customer@naturescure.ng"
     callback_url = request.build_absolute_uri(f"/store/paystack/verify/{order.order_number}/")
-    payload = {"email": email, "amount": int(order.total * 100), "reference": f"{order.order_number}-{order.id}", "callback_url": callback_url, "metadata": {"order_number": order.order_number, "customer_name": order.customer_name}}
+    reference = f"{order.order_number}-{order.id}-{uuid.uuid4().hex[:12]}"
+    payload = {"email": email, "amount": int((Decimal(str(order.total)) * 100).to_integral_value()), "reference": reference, "callback_url": callback_url, "metadata": {"order_number": order.order_number, "customer_name": order.customer_name}}
     try:
         res = requests.post("https://api.paystack.co/transaction/initialize", json=payload, headers=_paystack_headers(), timeout=20)
         data = res.json()
@@ -1029,7 +1033,11 @@ def paystack_init(request, order_number):
 
 def paystack_verify(request, order_number):
     order = get_object_or_404(Order, order_number=order_number)
-    reference = request.GET.get("reference") or getattr(order, "payment_reference", "") or f"{order.order_number}-{order.id}"
+    if order.payment_status == "paid":
+        return redirect("order_success", order_number=order.order_number)
+    reference = request.GET.get("reference") or getattr(order, "payment_reference", "")
+    if not reference or not reference.startswith(f"{order.order_number}-{order.id}"):
+        return _pay_error_response(request, order, "Invalid payment reference. Contact us.")
     try:
         res = requests.get(f"https://api.paystack.co/transaction/verify/{reference}", headers=_paystack_headers(), timeout=20)
         data = res.json()
@@ -1037,13 +1045,9 @@ def paystack_verify(request, order_number):
         return _pay_error_response(request, order, "Verify fail, contact us.")
     if data.get("status") and data["data"].get("status") == "success":
         expected_amount = int((Decimal(str(order.total)) * 100).to_integral_value())
-        paid_amount = data["data"].get("amount")
-        paid_currency = data["data"].get("currency")
-        paid_reference = data["data"].get("reference")
-        if paid_amount != expected_amount or paid_currency != "NGN" or paid_reference != reference:
+        if data["data"].get("amount") != expected_amount or data["data"].get("currency") != "NGN" or data["data"].get("reference") != reference:
             return _pay_error_response(request, order, "Payment amount no match order total. Contact us.")
-        if order.payment_status == "paid":
-            return redirect("order_success", order_number=order.order_number)
+        notify = None
         with transaction.atomic():
             locked_order = Order.objects.select_for_update().get(pk=order.pk)
             if locked_order.payment_status != "paid":
@@ -1054,7 +1058,7 @@ def paystack_verify(request, order_number):
                     if order_item.product_id is None and "WHOLESALE" in (order_item.product_name or ""):
                         try:
                             from wholesale.models import WholesaleProduct
-                            wp = WholesaleProduct.objects.filter(name__iexact=order_item.product_name.replace(" - WHOLESALE","")).first()
+                            wp = WholesaleProduct.objects.filter(name__iexact=order_item.product_name.replace(" - WHOLESALE", "")).first()
                             if wp:
                                 lwp = WholesaleProduct.objects.select_for_update().get(pk=wp.pk)
                                 lwp.stock_cartons = max(0, lwp.stock_cartons - qty)
@@ -1063,61 +1067,53 @@ def paystack_verify(request, order_number):
                         except Exception:
                             pass
                         continue
+                    if not order_item.product_id:
+                        continue
                     variant = None
-                    try:
-                        v_text = (order_item.variant or "").strip()
-                        if v_text and v_text != "Default":
-                            parts = [p.strip() for p in v_text.split(" / ") if p.strip()]
-                            for cand in ProductVariant.objects.filter(product_id=order_item.product_id):
-                                cand_vals = [str(getattr(cand, f) or "").strip() for f in ["form", "flavor", "strength", "pack_size"]]
-                                if parts and all(p in cand_vals for p in parts):
-                                    variant = cand
-                                    break
-                    except:
-                        variant = None
+                    v_text = (order_item.variant or "").strip()
+                    if v_text and v_text != "Default":
+                        parts = [p.strip() for p in v_text.split(" / ") if p.strip()]
+                        for cand in ProductVariant.objects.filter(product_id=order_item.product_id):
+                            cand_vals = [str(getattr(cand, f) or "").strip() for f in ["form", "flavor", "strength", "pack_size"]]
+                            if parts and all(p in cand_vals for p in parts):
+                                variant = cand
+                                break
                     if variant:
                         lv = ProductVariant.objects.select_for_update().get(pk=variant.pk)
-                        if lv.stock < qty:
-                            lv.stock = 0
-                            lv.save(update_fields=["stock"])
-                        else:
-                            lv.stock -= qty
-                            lv.save(update_fields=["stock"])
+                        lv.stock = max(0, lv.stock - qty)
+                        lv.save(update_fields=["stock"])
                     else:
-                        lp = Product.objects.select_for_update().get(pk=order_item.product_id)
-                        if lp.stock < qty:
-                            lp.stock = 0
+                        lp = Product.objects.select_for_update().filter(pk=order_item.product_id).first()
+                        if lp:
+                            lp.stock = max(0, lp.stock - qty)
                             lp.save(update_fields=["stock"])
-                        else:
-                            lp.stock -= qty
-                            lp.save(update_fields=["stock"])
+                    if not locked_order.flash_sale_updated:
+                        flash_item = FlashSaleItem.objects.filter(product_id=order_item.product_id, flash_sale__is_active=True).first()
+                        if flash_item:
+                            FlashSaleItem.objects.filter(id=flash_item.id).update(sold_count=F('sold_count') + qty)
                 old_status = locked_order.status
                 card = data["data"].get("authorization") or {}
                 locked_order.payment_status = "paid"
                 locked_order.status = "confirmed"
-                locked_order.payment_reference = data["data"].get("reference") or reference
+                locked_order.payment_reference = reference
                 locked_order.card_brand = card.get("brand", "") or ""
                 locked_order.card_last4 = card.get("last4", "") or ""
                 locked_order.card_expiry = f"{card.get('exp_month','')}/{card.get('exp_year','')}" if card.get("exp_month") else ""
                 locked_order.bonus_earned = Decimal("0")
                 locked_order.stock_restored = False
+                locked_order.flash_sale_updated = True
                 locked_order.save()
-                order = locked_order
+                notify = (locked_order, old_status)
+            order = locked_order
+        if notify:
+            try:
                 from .notifications import notify_order_status
-                notify_order_status(order, old_status=old_status)
-        if not order.flash_sale_updated:
-            for order_item in order.items.all():
-                if order_item.product_id is None:
-                    continue
-                flash_item = FlashSaleItem.objects.filter(product_id=order_item.product_id, flash_sale__is_active=True).first()
-                if flash_item:
-                    FlashSaleItem.objects.filter(id=flash_item.id).update(sold_count=F('sold_count') + order_item.quantity)
-            order.flash_sale_updated = True
-            order.save(update_fields=["flash_sale_updated"])
+                notify_order_status(notify[0], old_status=notify[1])
+            except Exception:
+                pass
         return redirect("order_success", order_number=order.order_number)
     if order.payment_status != "paid" and _can_access_order(request, order):
-        order.payment_status = "failed"
-        order.save(update_fields=["payment_status"])
+        Order.objects.filter(pk=order.pk).exclude(payment_status="paid").update(payment_status="failed")
     return _pay_error_response(request, order, "Payment no complete. Try again.")
 
 @login_required(login_url='/accounts/login/')

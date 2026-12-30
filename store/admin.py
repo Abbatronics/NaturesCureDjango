@@ -132,7 +132,7 @@ class OrderAdmin(admin.ModelAdmin):
     search_fields = ('order_number', 'customer_name', 'phone', 'address', 'payment_reference')
     list_editable = ('status', 'payment_status')
     list_per_page = 20
-    date_hierarchy = 'created_at'
+    # date_hierarchy = 'created_at'
     inlines = [OrderItemInline]
     readonly_fields = ('order_number', 'created_at', 'updated_at', 'stock_restored', 'payment_reference')
     fieldsets = (

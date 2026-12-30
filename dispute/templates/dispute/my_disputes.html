@@ -41,6 +41,23 @@
     </a>
   </div>
 
+  {% if transactions %}
+  <div class="card">
+    <b style="font-size:16px;">Wallet History</b>
+    {% for t in transactions %}
+    <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #f3f4f6;">
+      <div>
+        <div style="font-size:14px;">{{ t.description|default:"Wallet transaction" }}</div>
+        <small style="color:#9ca3af;">{{ t.created_at }}</small>
+      </div>
+      <b style="white-space:nowrap;{% if t.transaction_type == 'credit' %}color:#16a34a;{% else %}color:#dc2626;{% endif %}">
+        {% if t.transaction_type == 'credit' %}+{% else %}-{% endif %}₦{{ t.amount }}
+      </b>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   {% for d in disputes %}
   <div class="card">
     <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><b style="font-size:15px;">{{ d.product_name }}</b><span class="badge {{ d.status }}"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></span>{{ d.get_status_display }}</span></div>

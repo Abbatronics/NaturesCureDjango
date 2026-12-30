@@ -10,7 +10,7 @@ class UserAdmin(BaseUserAdmin):
     list_filter = ("country_code", "currency", "is_active", "is_staff", "date_joined")
     search_fields = ("email", "full_name", "phone")
     ordering = ("-date_joined",)
-    date_hierarchy = "date_joined"
+    # date_hierarchy = "date_joined"  # MySQL timezone tables not loaded
     readonly_fields = ("date_joined", "last_login")
 
     # When you click one user, wetin you go see

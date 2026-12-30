@@ -348,6 +348,7 @@ function ncFormatBotText(text){
   t = t.replace(/\n/g, '<br>');
   return t;
 }
+function getCookie(name){var v=null;if(document.cookie){document.cookie.split(';').forEach(function(c){c=c.trim();if(c.substring(0,name.length+1)===(name+'=')){v=decodeURIComponent(c.substring(name.length+1));}});}return v;}
 function ncAddMsg(sender, text, msgId){
   var box=document.getElementById('chatMessages');
   if(!box) return;
