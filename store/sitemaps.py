@@ -5,13 +5,27 @@ from wholesale.models import WholesaleProduct
 
 class StaticSitemap(Sitemap):
     changefreq = "daily"
-    priority = 0.9
+    priority = 1.0
+    protocol = "https"
     def items(self):
-        return ['home', 'wholesale_list']
+        return [
+            '/',
+            '/store/shop/',
+            '/wholesale/',
+            '/store/flash-sale/',
+            '/store/beauty/',
+            '/store/track-order/',
+            '/store/returns/',
+            '/store/privacy-policy/',
+            '/store/terms/',
+        ]
     def location(self, item):
-        return reverse(item)
+        return item
+    def priority(self, item):
+        return 1.0 if item == '/' else 0.9
 
 class ProductSitemap(Sitemap):
+    protocol = "https"
     changefreq = "daily"
     priority = 0.8
     def items(self):
@@ -20,6 +34,7 @@ class ProductSitemap(Sitemap):
         return f"/store/product/{obj.slug}/"
 
 class WholesaleSitemap(Sitemap):
+    protocol = "https"
     changefreq = "daily"
     priority = 0.9
     def items(self):
