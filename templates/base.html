@@ -9,20 +9,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/x-icon" href="{% static 'favicon.jpg' %}">
   <link rel="shortcut icon" type="image/x-icon" href="{% static 'favicon.jpg' %}">
-  <title>{% block seo_title %}Nature's Cure - Supplements, Beauty & Wholesale in Nigeria{% endblock %}</title>
+  <title>{% block seo_title %}Natures Cure Health - Supplements, Beauty & Wholesale in Nigeria{% endblock %}</title>
   <meta name="description" content="{% block seo_desc %}Buy original supplements, collagen, gummies, beauty & wholesale cartons in Nigeria. Fast delivery in Lagos, Abuja & nationwide. Best wholesale price for resellers.{% endblock %}">
   <meta name="keywords" content="{% block seo_keywords %}supplements Nigeria, collagen Nigeria, wholesale supplements, Juliet Eve wholesale, beauty products Nigeria{% endblock %}">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="{{ request.build_absolute_uri }}">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="{% block og_title %}Nature's Cure - Supplements & Wholesale{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}Natures Cure Health - Supplements & Wholesale{% endblock %}">
   <meta property="og:description" content="{% block og_desc %}Original supplements & wholesale cartons at best price in Nigeria.{% endblock %}">
-  <meta property="og:image" content="{% block og_image %}{{ request.build_absolute_uri }}{% static 'logo.png' %}{% endblock %}">
+  <meta property="og:image" content="{% block og_image %}https://naturescurehealth.com{% static 'Natures-cure-logo.jpg' %}{% endblock %}">
   <meta property="og:url" content="{{ request.build_absolute_uri }}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{% block twitter_title %}Nature's Cure{% endblock %}">
+  <meta name="twitter:title" content="{% block twitter_title %}Natures Cure Health{% endblock %}">
   <meta name="twitter:description" content="{% block twitter_desc %}Supplements & Wholesale in Nigeria{% endblock %}">
-<title>{% block title %}Natures Cure Pharmaceutical | Learn, Heal, Live Better{% endblock %}</title>
 <style>html{visibility:hidden;opacity:0}</style>
 <script>try{var _l=localStorage.getItem('nc_lang')||'EN';document.documentElement.setAttribute('data-lang',_l);}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -32,6 +31,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {% block extra_css %}{% endblock %}
 
+
+  <meta property="og:site_name" content="Natures Cure Health">
+  <meta name="application-name" content="Natures Cure Health">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://naturescurehealth.com/#organization",
+        "name": "Natures Cure Health",
+        "alternateName": "Natures Cure Pharmaceutical",
+        "url": "https://naturescurehealth.com/",
+        "logo": "https://naturescurehealth.com{% static 'Natures-cure-logo.jpg' %}"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://naturescurehealth.com/#website",
+        "name": "Natures Cure Health",
+        "alternateName": "naturescurehealth.com",
+        "url": "https://naturescurehealth.com/",
+        "publisher": {"@id": "https://naturescurehealth.com/#organization"}
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 <div class="aliex-topbar">
