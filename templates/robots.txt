@@ -7,4 +7,4 @@ Disallow: /cart/
 Disallow: /store/checkout/
 Disallow: /accounts/
 
-Sitemap: https://naturescuresupplements.com/sitemap.xml
+Sitemap: https://naturescurehealth.com/sitemap.xml
