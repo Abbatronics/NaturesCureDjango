@@ -172,10 +172,9 @@ def _attach_ratings_to_dict_item(d):
         d['stars_display'] = "☆☆☆☆☆"
         d['latest_review'] = None
     return d
-
 def home(request):
     products = list(Product.objects.filter(is_active=True).order_by('-id')[:12])
-    categories = Category.objects.all().order_by("name")
+    categories = Category.objects.filter(products__is_active=True).distinct().order_by("name")
     best_sellers = list(Product.objects.filter(is_active=True, is_best_seller=True).order_by('-id')[:20])
     new_products = list(Product.objects.filter(is_active=True, is_new=True).order_by('-id')[:20])
     banners = HeroBanner.objects.filter(is_active=True).order_by('order')
@@ -183,11 +182,8 @@ def home(request):
     all_products = list(Product.objects.filter(is_active=True, stock__gt=0).order_by('-id')[:50])
     random_products = random.sample(all_products, min(6, len(all_products)))
     db_brands = Brand.objects.filter(is_active=True).order_by('order', 'name')
-    try:
-        home_parents = Category.objects.filter(parent__isnull=True).order_by("name")
-    except Exception:
-        home_parents = categories
-    specialty_diets = Category.objects.filter(slug__in=['vegan','organic','gluten-free','collagen','probiotics']).order_by("name")
+    home_parents = Category.objects.filter(parent__isnull=True).filter(Q(products__is_active=True) | Q(children__products__is_active=True)).distinct().order_by("name")
+    specialty_diets = Category.objects.filter(slug__in=['vegan','organic','gluten-free','collagen','probiotics'], products__is_active=True).distinct().order_by("name")
     _attach_ratings_and_sold(products)
     _attach_ratings_and_sold(best_sellers)
     _attach_ratings_and_sold(new_products)
@@ -289,7 +285,7 @@ def shop_page(request):
                 output_field=IntegerField()
             )
             products = products.filter(pk__in=product_ids).order_by(preserved)
-    categories = Category.objects.all().order_by("name")
+        categories = Category.objects.filter(products__is_active=True).distinct().order_by("name")
     paginator = Paginator(products, 24)
     page_obj = paginator.get_page(request.GET.get('page'))
     _attach_ratings_and_sold(list(page_obj))
