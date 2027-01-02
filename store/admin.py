@@ -34,17 +34,31 @@ class ProductVariantInline(admin.TabularInline):
     extra = 1
     autocomplete_fields = ['product']
 
+from django.db.models import Count
+
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ['image_thumb', 'full_name', 'parent', 'slug']
+    list_display = ['image_thumb', 'full_name', 'parent', 'slug', 'product_count']
     list_filter = ['parent']
     search_fields = ['name']
     prepopulated_fields = {'slug': ('name',)}
-    list_per_page = 5
+    list_per_page = 50
     autocomplete_fields = ['parent']
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(
+            _product_count=Count('product', distinct=True)
+        )
+
+    def product_count(self, obj):
+        return obj._product_count
+    product_count.short_description = 'Products'
+    product_count.admin_order_field = '_product_count'
+
     def full_name(self, obj):
         return obj.get_full_path()
     full_name.short_description = "Full Path - Parent > Child > Grand-Child..."
+
     def image_thumb(self, obj):
         img = getattr(obj, 'image', None) or getattr(obj, 'icon', None) or getattr(obj, 'banner', None) or getattr(obj, 'cover', None)
         if img:
@@ -55,7 +69,7 @@ class CategoryAdmin(admin.ModelAdmin):
             return format_html('<img src="{}" style="width:50px; height:50px; object-fit:contain; background:#fff; border-radius:8px;" />', url)
         return format_html('<span style="color:#999;">{}</span>', 'No image')
     image_thumb.short_description = 'Image'
-
+    
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     list_display = ['image_thumb', 'name', 'category', 'price', 'stock', 'stock_badge', 'is_flash_sale', 'is_best_seller','is_active', 'is_new', 'show_in_beauty', 'beauty_section']
