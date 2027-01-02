@@ -47,7 +47,7 @@ class CategoryAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(
-            _product_count=Count('product', distinct=True)
+            _product_count=Count('products', distinct=True)
         )
 
     def product_count(self, obj):
@@ -69,7 +69,7 @@ class CategoryAdmin(admin.ModelAdmin):
             return format_html('<img src="{}" style="width:50px; height:50px; object-fit:contain; background:#fff; border-radius:8px;" />', url)
         return format_html('<span style="color:#999;">{}</span>', 'No image')
     image_thumb.short_description = 'Image'
-    
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     list_display = ['image_thumb', 'name', 'category', 'price', 'stock', 'stock_badge', 'is_flash_sale', 'is_best_seller','is_active', 'is_new', 'show_in_beauty', 'beauty_section']
